@@ -42,12 +42,6 @@
         }
       ],
       [
-        "expo-location",
-        {
-          "locationWhenInUsePermission": "O Elder usa sua localização para mostrar no mapa os serviços perto de você."
-        }
-      ],
-      [
         "@react-native-google-signin/google-signin",
         {
           "iosUrlScheme": "com.googleusercontent.apps.PLACEHOLDER"
