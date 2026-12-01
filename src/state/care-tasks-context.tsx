@@ -43,7 +43,15 @@ type CareTasksValue = {
   tasksLoading: boolean
   /** Create a task. Throws on failure so the form stays open to show the error. */
   create: (input: NewTaskInput, createdByName: string) => Promise<void>
+  /** The viewer may conclude tasks (`concluir-tarefas`); without it they can only report their own as done. */
+  canComplete: boolean
+  /** The viewer's uid and name, to tell who an awaiting report is from. */
+  me: { uid: string; name: string } | null
   complete: (taskId: string) => Promise<void>
+  /** The person in charge reports the task as done; a manager must confirm. */
+  report: (taskId: string) => Promise<void>
+  /** Takes a report back: a manager returning the task to pending, or the reporter undoing it. */
+  clearReport: (taskId: string) => Promise<void>
   uncomplete: (taskId: string) => Promise<void>
   rescheduleTime: (taskId: string, time: string) => Promise<void>
   /** Assign a circle member (by uid) as the responsible person. */
@@ -128,6 +136,30 @@ export function CareTasksProvider({ children }: { children: ReactNode }) {
         await tasks.completeTask(circleId, taskId)
       } catch (e) {
         console.warn('completeTask failed', e)
+      }
+    },
+    [circleId]
+  )
+
+  const report = useCallback(
+    async (taskId: string): Promise<void> => {
+      if (!circleId || !membership) return
+      try {
+        await tasks.reportTaskDone(circleId, taskId, { uid: membership.uid, name: membership.name })
+      } catch (e) {
+        console.warn('reportTaskDone failed', e)
+      }
+    },
+    [circleId, membership]
+  )
+
+  const clearReport = useCallback(
+    async (taskId: string): Promise<void> => {
+      if (!circleId) return
+      try {
+        await tasks.clearTaskReport(circleId, taskId)
+      } catch (e) {
+        console.warn('clearTaskReport failed', e)
       }
     },
     [circleId]
@@ -218,15 +250,19 @@ export function CareTasksProvider({ children }: { children: ReactNode }) {
       tasks: docs.map((d) => toTask(d, names)),
       doneIds: new Set(docs.filter((d) => d.done).map((d) => d.id)),
       tasksLoading,
+      canComplete: hasPermission(membership, 'concluir-tarefas'),
+      me: membership ? { uid: membership.uid, name: membership.name } : null,
       create,
       complete,
+      report,
+      clearReport,
       uncomplete,
       rescheduleTime,
       assignTo,
       changeCategory,
       remove,
     }),
-    [docs, names, tasksLoading, create, complete, uncomplete, rescheduleTime, assignTo, changeCategory, remove]
+    [docs, names, tasksLoading, membership, create, complete, report, clearReport, uncomplete, rescheduleTime, assignTo, changeCategory, remove]
   )
 
   return <CareTasksContext.Provider value={value}>{children}</CareTasksContext.Provider>

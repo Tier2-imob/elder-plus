@@ -26,7 +26,7 @@ scenario('circle-inactivation', async () => {
     await env.withSecurityRulesDisabled(async (c) => { out = await fn(c.firestore()) })
     return out
   }
-  const FIVE = ['ver-rotina', 'editar-rotina', 'ver-saude', 'editar-saude', 'gerenciar-membros']
+  const FIVE = ['ver-rotina', 'editar-rotina', 'concluir-tarefas', 'ver-saude', 'editar-saude', 'gerenciar-membros']
   const member = (db, uid) => doc(db, 'circles', 'c1', 'members', uid)
 
   // ana manages a circle around a nominal person; bia edits routine and health; cris only sees the
@@ -43,7 +43,7 @@ scenario('circle-inactivation', async () => {
     })
     await setDoc(doc(db, 'persons', 'p1'), { name: 'Dona Maria', uid: null, circleId: 'c1', createdBy: 'ana' })
     await setDoc(member(db, 'ana'), { name: 'ana', role: 'admin', permissions: FIVE, status: 'ativo' })
-    await setDoc(member(db, 'bia'), { name: 'bia', role: 'familiar', permissions: ['ver-rotina', 'editar-rotina', 'ver-saude', 'editar-saude'], status: 'ativo' })
+    await setDoc(member(db, 'bia'), { name: 'bia', role: 'familiar', permissions: ['ver-rotina', 'editar-rotina', 'concluir-tarefas', 'ver-saude', 'editar-saude'], status: 'ativo' })
     await setDoc(member(db, 'cris'), { name: 'cris', role: 'observador', permissions: ['ver-rotina'], status: 'ativo' })
     await setDoc(member(db, 'dino'), { name: 'dino', role: 'familiar', permissions: ['ver-rotina'], status: 'ativo' })
     await setDoc(member(db, 'pend'), { name: 'pend', role: 'familiar', permissions: ['ver-rotina'], status: 'pendente' })
@@ -78,7 +78,7 @@ scenario('circle-inactivation', async () => {
     }))
 
   // ─── Antes: um círculo ativo funciona normalmente ───
-  await check('ativo: bia edita uma tarefa', true, () => updateDoc(doc(bia, 'circles', 'c1', 'tasks', 't1'), { done: true }))
+  await check('ativo: bia edita uma tarefa', true, () => updateDoc(doc(bia, 'circles', 'c1', 'tasks', 't1'), { time: '10:00' }))
 
   // ─── Só quem gerencia inativa ───
   await check('bia (sem gerenciar) nao inativa', false, () => setActive(bia, 'bia', false))

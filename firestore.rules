@@ -123,7 +123,7 @@ service cloud.firestore {
     }
 
     function allPermissions() {
-      return ['ver-rotina', 'editar-rotina', 'ver-saude', 'editar-saude', 'emergencia', 'gerenciar-membros'];
+      return ['ver-rotina', 'editar-rotina', 'concluir-tarefas', 'ver-saude', 'editar-saude', 'emergencia', 'gerenciar-membros'];
     }
 
     // Circle creator: every permission, `emergencia` optional (granted later, once there is a phone;
@@ -368,10 +368,45 @@ service cloud.firestore {
 
       // ─── Dados do círculo (migração na etapa 3) ──────────────────────────────
 
+      // Tarefas. Concluir (done) e confirmar o aviso de "feita" são decisões de quem tem
+      // `concluir-tarefas`; quem só edita a rotina não mexe nesses campos. A pessoa responsável pela
+      // tarefa pode avisar que a fez (awaitingBy/awaitingAt) e desfazer o próprio aviso: o gestor então
+      // confirma (done = true) ou devolve (apaga o aviso, a tarefa volta a pendente).
       match /tasks/{taskId} {
         allow read: if can(circleId, 'ver-rotina');
         // Inativo = somente leitura; apagar só na exclusão definitiva do círculo.
-        allow create, update: if can(circleId, 'editar-rotina') && isCircleActive(circleId);
+        allow create: if can(circleId, 'editar-rotina') && isCircleActive(circleId)
+          && request.resource.data.get('done', false) == false
+          && request.resource.data.get('awaitingBy', null) == null;
+        allow update: if isCircleActive(circleId) && (
+          // Editar a tarefa (horário, responsável, categoria...), sem tocar na conclusão.
+          (
+            can(circleId, 'editar-rotina')
+            && !changed().hasAny(['done', 'awaitingBy', 'awaitingAt'])
+          )
+          // Concluir, desmarcar, confirmar ou devolver um aviso.
+          || (
+            can(circleId, 'concluir-tarefas')
+            && changed().hasOnly(['done', 'awaitingBy', 'awaitingAt'])
+          )
+          // A pessoa responsável avisa que fez (só se ainda não está concluída).
+          || (
+            can(circleId, 'ver-rotina')
+            && resource.data.get('assigneeId', null) == request.auth.uid
+            && resource.data.get('done', false) == false
+            && changed().hasOnly(['awaitingBy', 'awaitingAt'])
+            && request.resource.data.get('awaitingBy', null) != null
+            && request.resource.data.awaitingBy.uid == request.auth.uid
+          )
+          // Quem avisou desfaz o próprio aviso.
+          || (
+            can(circleId, 'ver-rotina')
+            && resource.data.get('awaitingBy', null) != null
+            && resource.data.awaitingBy.uid == request.auth.uid
+            && changed().hasOnly(['awaitingBy', 'awaitingAt'])
+            && request.resource.data.get('awaitingBy', null) == null
+          )
+        );
         allow delete: if (can(circleId, 'editar-rotina') && isCircleActive(circleId))
           || (canDeleteCircle(circleId) && !isCircleActive(circleId));
       }

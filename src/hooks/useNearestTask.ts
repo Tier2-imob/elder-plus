@@ -17,7 +17,9 @@ export function useNearestTask(uid: string | undefined) {
   // to the next one, so "Concluída" can still be undone. Keyed by uid so it never leaks across accounts.
   const [pinned, setPinned] = useState<{ uid: string | undefined; id: string } | null>(null)
   const pinnedTask = pinned && pinned.uid === uid ? tasks.find((t) => t.id === pinned.id) : undefined
-  const task = pinnedTask ?? pickNearestPending(tasks, doneIds)
+  // A task already reported as done (waiting for confirmation) is not "next" any more.
+  const handled = new Set([...doneIds, ...tasks.filter((t) => t.awaiting).map((t) => t.id)])
+  const task = pinnedTask ?? pickNearestPending(tasks, handled)
 
   const pin = (id: string) => setPinned({ uid, id })
 

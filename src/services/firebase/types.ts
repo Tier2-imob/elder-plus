@@ -42,6 +42,9 @@ export type TaskDoc = {
   assignee?: string
   /** TaskCategory key (consulta, medicacao, ...). Absent on the initial seeded tasks. */
   category?: string
+  /** Set while the person in charge has reported the task as done and a manager must confirm it. */
+  awaitingBy?: { uid: string; name: string }
+  awaitingAt?: Timestamp | null
   /** A user-made category (name + color); the task then also has category 'outro'. */
   customCategory?: { label: string; color: string }
   /** Free-text details (optional). */

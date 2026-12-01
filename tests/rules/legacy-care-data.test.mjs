@@ -3,7 +3,7 @@ import { doc, collection, writeBatch, serverTimestamp, setDoc, getDocs, query, o
 
 scenario('legacy-care-data', async () => {
   const env = await setup('legacy-care-data')
-  const ALL = ['ver-rotina','editar-rotina','ver-saude','editar-saude','emergencia','gerenciar-membros']
+  const ALL = ['ver-rotina','editar-rotina', 'concluir-tarefas','ver-saude','editar-saude','emergencia','gerenciar-membros']
   await env.withSecurityRulesDisabled(async (c) => {
     const db = c.firestore()
     await setDoc(doc(db, 'users', 'alice'), { name: 'Alice', role: 'family', termsVersion: '1.0' })

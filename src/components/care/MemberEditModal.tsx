@@ -16,6 +16,7 @@ import { CancelButton, Chip, ModalSheet } from './TaskPickers'
 import {
   ALL_PERMISSIONS,
   CIRCLE_ROLE_LABELS,
+  PERMISSION_HINTS,
   PERMISSION_LABELS,
   type CircleRole,
   type FamilyMember,
@@ -30,11 +31,14 @@ function togglePermission(current: PermissionKey[], key: PermissionKey): Permiss
   const set = new Set(current)
   if (set.has(key)) {
     set.delete(key)
-    if (key === 'ver-rotina') set.delete('editar-rotina')
+    if (key === 'ver-rotina') {
+      set.delete('editar-rotina')
+      set.delete('concluir-tarefas')
+    }
     if (key === 'ver-saude') set.delete('editar-saude')
   } else {
     set.add(key)
-    if (key === 'editar-rotina') set.add('ver-rotina')
+    if (key === 'editar-rotina' || key === 'concluir-tarefas') set.add('ver-rotina')
     if (key === 'editar-saude') set.add('ver-saude')
   }
   return ALL_PERMISSIONS.filter((p) => set.has(p))
@@ -136,6 +140,8 @@ export function MemberEditModal({
                     <Text className="font-hanken text-ink text-base">{PERMISSION_LABELS[p]}</Text>
                     {disabled ? (
                       <Text className="font-hanken text-muted text-sm">Sem telefone cadastrado</Text>
+                    ) : PERMISSION_HINTS[p] ? (
+                      <Text className="font-hanken text-muted text-sm leading-5">{PERMISSION_HINTS[p]}</Text>
                     ) : null}
                   </View>
                 </Pressable>

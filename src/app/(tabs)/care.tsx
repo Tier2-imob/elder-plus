@@ -127,7 +127,7 @@ export default function Care() {
   const weekSummary = weekTaskSummary(
     tasks,
     doneIds,
-    new Set<string>(),
+    new Set(tasks.filter((t) => t.awaiting).map((t) => t.id)),
     weekDays(now).map((d) => d.key),
     now
   )

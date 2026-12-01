@@ -16,7 +16,7 @@ export type CustomCategory = { label: string; color: string }
 /** Colors offered for a custom category. */
 export const CUSTOM_CATEGORY_COLORS = ['#1B61E9', '#237952', '#B14D23', '#906222', '#844CD2', '#C0392B']
 
-export type TaskStatus = 'pendente' | 'em_andamento' | 'concluida'
+export type TaskStatus = 'pendente' | 'em_andamento' | 'aguardando' | 'concluida'
 
 export type CategoryMeta = {
   label: string
@@ -44,6 +44,7 @@ export function categoryMetaOf(task: { category?: TaskCategory; customCategory?:
 export const STATUS_META: Record<TaskStatus, { label: string; color: string; bg: string }> = {
   pendente:     { label: 'Pendente',     color: '#906222', bg: 'rgba(176,120,42,0.12)' },
   em_andamento: { label: 'Em andamento', color: '#1B61E9', bg: 'rgba(91,141,239,0.14)' },
+  aguardando:   { label: 'Aguardando confirmação', color: '#906222', bg: 'rgba(176,120,42,0.12)' },
   concluida:    { label: 'Concluída',    color: '#1F6B2A', bg: '#C8E6C9' },
 }
 
@@ -55,6 +56,8 @@ export type Task = {
   day: string
   icon: keyof typeof MaterialIcons.glyphMap
   category?: TaskCategory
+  /** The person in charge said it is done and a manager still has to confirm it. */
+  awaiting?: { uid: string; name: string }
   /** Set when the task has a user-made category; `category` is then only a fallback. */
   customCategory?: CustomCategory
   /** uid of the responsible circle member (only while they are an active member). */
@@ -170,6 +173,7 @@ export type HealthCardInput = Omit<HealthCard, 'id'>
 export type PermissionKey =
   | 'ver-rotina'
   | 'editar-rotina'
+  | 'concluir-tarefas'
   | 'ver-saude'
   | 'editar-saude'
   | 'emergencia'
@@ -205,10 +209,17 @@ export type InviteSummary = {
 export const PERMISSION_LABELS: Record<PermissionKey, string> = {
   'ver-rotina': 'Ver rotina',
   'editar-rotina': 'Editar rotina',
+  'concluir-tarefas': 'Concluir tarefas',
   'ver-saude': 'Ver saúde',
   'editar-saude': 'Editar saúde',
   emergencia: 'Contato de emergência',
   'gerenciar-membros': 'Gerenciar membros',
+}
+
+/** A short explanation shown under a permission when it is not obvious. */
+export const PERMISSION_HINTS: Partial<Record<PermissionKey, string>> = {
+  'concluir-tarefas':
+    'Sem esta permissão, a pessoa só avisa que fez a tarefa que lhe foi atribuída, e quem tem a permissão confirma.',
 }
 
 // ─── Círculo de cuidado ──────────────────────────────────────────────────────
@@ -224,6 +235,7 @@ export type MemberStatus = 'pendente' | 'ativo'
 export const ALL_PERMISSIONS: PermissionKey[] = [
   'ver-rotina',
   'editar-rotina',
+  'concluir-tarefas',
   'ver-saude',
   'editar-saude',
   'emergencia',
@@ -242,7 +254,7 @@ export const CIRCLE_ROLE_LABELS: Record<CircleRole, string> = {
 export const ROLE_DEFAULT_PERMISSIONS: Record<CircleRole, PermissionKey[]> = {
   titular: ALL_PERMISSIONS,
   admin: ALL_PERMISSIONS,
-  familiar: ['ver-rotina', 'editar-rotina', 'ver-saude'],
+  familiar: ['ver-rotina', 'editar-rotina', 'concluir-tarefas', 'ver-saude'],
   profissional: ['ver-saude', 'editar-saude'],
   observador: ['ver-rotina'],
 }

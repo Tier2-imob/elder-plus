@@ -2,6 +2,7 @@ import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 import { useRef, useState } from 'react'
 import { Modal, Pressable, Text, View } from 'react-native'
 
+import { AwaitingNote, TaskCompletionActions } from './TaskCompletionActions'
 import { TaskDetailsModal } from './TaskDetailsModal'
 import { GhostButton, MemberOptions, PickerModal, TimeOptions } from './TaskPickers'
 import {
@@ -115,7 +116,7 @@ export function TaskCard({
   }
 
   const category = categoryMetaOf(task)
-  const status: TaskStatus = done ? 'concluida' : (task.status ?? 'pendente')
+  const status: TaskStatus = done ? 'concluida' : task.awaiting ? 'aguardando' : (task.status ?? 'pendente')
   const statusMeta = STATUS_META[status]
 
   return (
@@ -223,30 +224,18 @@ export function TaskCard({
         </View>
       ) : null}
 
-      {/* Ações (só para quem pode editar a rotina) */}
-      {readOnly ? null : (
-      <View className="flex-row items-center gap-2">
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={done ? 'Desmarcar como concluída' : 'Marcar como concluída'}
-          onPress={onToggleDone}
-          className="flex-row items-center gap-2 px-4 py-2.5 rounded-full active:opacity-70"
-          style={{
-            backgroundColor: done ? '#C8E6C9' : 'rgba(56,142,60,0.10)',
-            borderWidth: done ? 0 : 1.4,
-            borderColor: '#C8E6C9',
-          }}
-        >
-          <MaterialIcons name="check" size={16} color={done ? '#1F6B2A' : '#307A34'} />
-          <Text className="font-hanken-bold text-sm" style={{ color: done ? '#1F6B2A' : '#307A34' }}>
-            {done ? 'Concluída' : 'Concluir'}
-          </Text>
-        </Pressable>
+      <AwaitingNote task={task} done={done} />
 
-        <GhostButton label="Adiar" icon="access-time" onPress={() => setRescheduleOpen(true)} />
-        <GhostButton label="Atribuir" icon="person-add" onPress={() => setAssignOpen(true)} />
+      {/* Ações: concluir (conforme a permissão de quem vê) e, para quem edita a rotina, adiar e atribuir */}
+      <View className="flex-row flex-wrap items-center gap-2">
+        <TaskCompletionActions task={task} done={done} onToggleDone={onToggleDone} />
+        {readOnly ? null : (
+          <>
+            <GhostButton label="Adiar" icon="access-time" onPress={() => setRescheduleOpen(true)} />
+            <GhostButton label="Atribuir" icon="person-add" onPress={() => setAssignOpen(true)} />
+          </>
+        )}
       </View>
-      )}
     </Pressable>
 
       {/* Modal: Adiar */}

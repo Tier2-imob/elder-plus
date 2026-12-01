@@ -16,6 +16,7 @@ import {
 import { CancelButton, Chip, ModalSheet } from './TaskPickers'
 import {
   CIRCLE_ROLE_LABELS,
+  PERMISSION_HINTS,
   PERMISSION_LABELS,
   ROLE_DEFAULT_PERMISSIONS,
   type CircleRole,
@@ -29,6 +30,7 @@ const INVITABLE_ROLES: CircleRole[] = ['familiar', 'profissional', 'observador',
 const INVITE_PERMISSIONS: PermissionKey[] = [
   'ver-rotina',
   'editar-rotina',
+  'concluir-tarefas',
   'ver-saude',
   'editar-saude',
   'gerenciar-membros',
@@ -50,11 +52,14 @@ function togglePermission(current: PermissionKey[], key: PermissionKey): Permiss
   const set = new Set(current)
   if (set.has(key)) {
     set.delete(key)
-    if (key === 'ver-rotina') set.delete('editar-rotina')
+    if (key === 'ver-rotina') {
+      set.delete('editar-rotina')
+      set.delete('concluir-tarefas')
+    }
     if (key === 'ver-saude') set.delete('editar-saude')
   } else {
     set.add(key)
-    if (key === 'editar-rotina') set.add('ver-rotina')
+    if (key === 'editar-rotina' || key === 'concluir-tarefas') set.add('ver-rotina')
     if (key === 'editar-saude') set.add('ver-saude')
   }
   return INVITE_PERMISSIONS.filter((p) => set.has(p))
@@ -219,7 +224,12 @@ export function InviteModal({
                           >
                             {checked ? <MaterialIcons name="check" size={20} color="#FFFFFF" /> : null}
                           </View>
-                          <Text className="flex-1 font-hanken text-ink text-base">{PERMISSION_LABELS[p]}</Text>
+                          <View className="flex-1">
+                            <Text className="font-hanken text-ink text-base">{PERMISSION_LABELS[p]}</Text>
+                            {PERMISSION_HINTS[p] ? (
+                              <Text className="font-hanken text-muted text-sm leading-5">{PERMISSION_HINTS[p]}</Text>
+                            ) : null}
+                          </View>
                         </Pressable>
                       )
                     })}

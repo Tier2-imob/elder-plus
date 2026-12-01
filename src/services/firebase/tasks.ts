@@ -55,6 +55,8 @@ function toTaskDoc(d: QueryDocumentSnapshot<DocumentData>): TaskDoc {
     assignee: data.assignee,
     category: data.category,
     customCategory: data.customCategory,
+    awaitingBy: data.awaitingBy ?? undefined,
+    awaitingAt: data.awaitingAt ?? null,
     description: data.description,
     createdAt: data.createdAt ?? null,
     createdBy: data.createdBy,
@@ -110,7 +112,32 @@ export async function createTask(circleId: string, input: NewTaskDoc): Promise<T
 
 /** Mark a task complete. */
 export async function completeTask(circleId: string, taskId: string): Promise<void> {
-  await updateDoc(doc(db, 'circles', circleId, 'tasks', taskId), { done: true })
+  // Concluding also settles a pending report: nothing is left waiting for confirmation.
+  await updateDoc(doc(db, 'circles', circleId, 'tasks', taskId), {
+    done: true,
+    awaitingBy: deleteField(),
+    awaitingAt: deleteField(),
+  })
+}
+
+/** The person in charge says the task is done; a manager still has to confirm it (see firestore.rules). */
+export async function reportTaskDone(
+  circleId: string,
+  taskId: string,
+  by: { uid: string; name: string }
+): Promise<void> {
+  await updateDoc(doc(db, 'circles', circleId, 'tasks', taskId), {
+    awaitingBy: { uid: by.uid, name: by.name },
+    awaitingAt: serverTimestamp(),
+  })
+}
+
+/** Takes the report back (the manager returns the task to pending, or the reporter undoes it). */
+export async function clearTaskReport(circleId: string, taskId: string): Promise<void> {
+  await updateDoc(doc(db, 'circles', circleId, 'tasks', taskId), {
+    awaitingBy: deleteField(),
+    awaitingAt: deleteField(),
+  })
 }
 
 /** Unmark a task complete (revert to pending). */

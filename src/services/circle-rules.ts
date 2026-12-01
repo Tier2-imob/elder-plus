@@ -73,6 +73,7 @@ export function circleErrorMessage(error: unknown): string {
 export function withImpliedPermissions(permissions: PermissionKey[]): PermissionKey[] {
   const set = new Set(permissions)
   if (set.has('editar-rotina')) set.add('ver-rotina')
+  if (set.has('concluir-tarefas')) set.add('ver-rotina')
   if (set.has('editar-saude')) set.add('ver-saude')
   return ALL_PERMISSIONS.filter((p) => set.has(p))
 }

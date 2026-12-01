@@ -1,0 +1,129 @@
+import MaterialIcons from '@expo/vector-icons/MaterialIcons'
+import { Pressable, Text, View } from 'react-native'
+
+import { useCareTasks } from '@/state/care-tasks-context'
+
+import { GhostButton } from './TaskPickers'
+import type { Task } from './types'
+
+const GREEN = '#307A34'
+const GREEN_DARK = '#1F6B2A'
+
+function GreenButton({
+  label,
+  accessibilityLabel,
+  icon,
+  filled,
+  onPress,
+}: {
+  label: string
+  accessibilityLabel: string
+  icon: keyof typeof MaterialIcons.glyphMap
+  /** The done state: a solid light green; otherwise an outlined one. */
+  filled?: boolean
+  onPress: () => void
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+      onPress={onPress}
+      className="flex-row items-center gap-2 px-4 py-2.5 rounded-full active:opacity-70"
+      style={{
+        backgroundColor: filled ? '#C8E6C9' : 'rgba(56,142,60,0.10)',
+        borderWidth: filled ? 0 : 1.4,
+        borderColor: '#C8E6C9',
+      }}
+    >
+      <MaterialIcons name={icon} size={16} color={filled ? GREEN_DARK : GREEN} />
+      <Text className="font-hanken-bold text-sm" style={{ color: filled ? GREEN_DARK : GREEN }}>
+        {label}
+      </Text>
+    </Pressable>
+  )
+}
+
+/**
+ * How a task gets concluded, for the person looking at it:
+ * - with `concluir-tarefas`: "Concluir" (and undo), and, when the person in charge reported it as done,
+ *   "Confirmar" or "Voltar a pendente";
+ * - without it, the person in charge: "Marquei como feita" (a report a manager must confirm), and
+ *   undoing their own report;
+ * - anybody else: just the state, no button.
+ * Used by the task card and by its details window. Renders nothing when there is nothing to do.
+ */
+export function TaskCompletionActions({
+  task,
+  done,
+  onToggleDone,
+}: {
+  task: Task
+  done: boolean
+  /** Concludes the task (or undoes it, when it is already concluded). */
+  onToggleDone: () => void
+}) {
+  const { canComplete, me, report, clearReport } = useCareTasks()
+  const awaiting = !done ? task.awaiting : undefined
+  const isAssignee = !!me && task.assigneeId === me.uid
+  const reportedByMe = !!awaiting && !!me && awaiting.uid === me.uid
+
+  if (done) {
+    return canComplete ? (
+      <GreenButton filled icon="check" label="Concluída" accessibilityLabel="Desmarcar como concluída" onPress={onToggleDone} />
+    ) : (
+      <View className="flex-row items-center gap-2 px-4 py-2.5 rounded-full" style={{ backgroundColor: '#C8E6C9' }}>
+        <MaterialIcons name="check" size={16} color={GREEN_DARK} />
+        <Text className="font-hanken-bold text-sm" style={{ color: GREEN_DARK }}>
+          Concluída
+        </Text>
+      </View>
+    )
+  }
+
+  if (awaiting) {
+    if (canComplete) {
+      return (
+        <>
+          <GreenButton
+            icon="check"
+            label="Confirmar"
+            accessibilityLabel={`Confirmar que a tarefa foi feita, avisada por ${awaiting.name}`}
+            onPress={onToggleDone}
+          />
+          <GhostButton label="Voltar a pendente" icon="undo" onPress={() => void clearReport(task.id)} />
+        </>
+      )
+    }
+    return reportedByMe ? <GhostButton label="Desfazer aviso" icon="undo" onPress={() => void clearReport(task.id)} /> : null
+  }
+
+  if (canComplete) {
+    return <GreenButton icon="check" label="Concluir" accessibilityLabel="Marcar como concluída" onPress={onToggleDone} />
+  }
+  if (isAssignee) {
+    return (
+      <GreenButton
+        icon="how-to-reg"
+        label="Marquei como feita"
+        accessibilityLabel="Avisar que a tarefa foi feita, para o responsável confirmar"
+        onPress={() => void report(task.id)}
+      />
+    )
+  }
+  return null
+}
+
+/** The line under the task that says who reported it and that a manager still has to confirm it. */
+export function AwaitingNote({ task, done }: { task: Task; done: boolean }) {
+  const { me } = useCareTasks()
+  if (done || !task.awaiting) return null
+  const mine = !!me && task.awaiting.uid === me.uid
+  return (
+    <View className="flex-row items-center gap-1.5 mb-3">
+      <MaterialIcons name="hourglass-top" size={15} color="#906222" />
+      <Text className="flex-1 font-hanken-medium text-[13px]" style={{ color: '#906222' }}>
+        {mine ? 'Você avisou que fez. Aguardando confirmação.' : `${task.awaiting.name} avisou que fez. Aguardando confirmação.`}
+      </Text>
+    </View>
+  )
+}

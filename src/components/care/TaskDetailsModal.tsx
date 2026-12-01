@@ -1,7 +1,8 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 import { useState } from 'react'
-import { Modal, Pressable, ScrollView, Text, View } from 'react-native'
+import { Modal, ScrollView, Text, View } from 'react-native'
 
+import { AwaitingNote, TaskCompletionActions } from './TaskCompletionActions'
 import { CancelButton, Chip, GhostButton, MemberOptions, ModalSheet, TimeOptions } from './TaskPickers'
 import {
   STATUS_META,
@@ -72,7 +73,7 @@ export function TaskDetailsModal({
   const [view, setView] = useState<'details' | 'reschedule' | 'assign' | 'category'>('details')
 
   const category = categoryMetaOf(task)
-  const status: TaskStatus = done ? 'concluida' : (task.status ?? 'pendente')
+  const status: TaskStatus = done ? 'concluida' : task.awaiting ? 'aguardando' : (task.status ?? 'pendente')
   const statusMeta = STATUS_META[status]
   // Seeded tasks predate the createdAt/createdBy fields.
   const isInitialTask = !task.createdAt && !task.createdBy
@@ -188,31 +189,21 @@ export function TaskDetailsModal({
               </ScrollView>
 
               {/* Ações (as mesmas do card) */}
-              {readOnly ? null : (
-              <View className="flex-row flex-wrap items-center gap-2 mt-4">
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={done ? 'Desmarcar como concluída' : 'Marcar como concluída'}
-                  onPress={onToggleDone}
-                  className="flex-row items-center gap-2 px-4 py-2.5 rounded-full active:opacity-70"
-                  style={{
-                    backgroundColor: done ? '#C8E6C9' : 'rgba(56,142,60,0.10)',
-                    borderWidth: done ? 0 : 1.4,
-                    borderColor: '#C8E6C9',
-                  }}
-                >
-                  <MaterialIcons name="check" size={16} color={done ? '#1F6B2A' : '#307A34'} />
-                  <Text className="font-hanken-bold text-sm" style={{ color: done ? '#1F6B2A' : '#307A34' }}>
-                    {done ? 'Concluída' : 'Concluir'}
-                  </Text>
-                </Pressable>
-                <GhostButton label="Adiar" icon="access-time" onPress={() => setView('reschedule')} />
-                <GhostButton label="Atribuir" icon="person-add" onPress={() => setView('assign')} />
-                {onChangeCategory ? (
-                  <GhostButton label="Categoria" icon="label-outline" onPress={() => setView('category')} />
-                ) : null}
+              <View className="mt-4">
+                <AwaitingNote task={task} done={done} />
               </View>
-              )}
+              <View className="flex-row flex-wrap items-center gap-2">
+                <TaskCompletionActions task={task} done={done} onToggleDone={onToggleDone} />
+                {readOnly ? null : (
+                  <>
+                    <GhostButton label="Adiar" icon="access-time" onPress={() => setView('reschedule')} />
+                    <GhostButton label="Atribuir" icon="person-add" onPress={() => setView('assign')} />
+                    {onChangeCategory ? (
+                      <GhostButton label="Categoria" icon="label-outline" onPress={() => setView('category')} />
+                    ) : null}
+                  </>
+                )}
+              </View>
 
               <CancelButton label="Fechar" onPress={close} />
             </>

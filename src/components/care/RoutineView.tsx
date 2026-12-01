@@ -1,8 +1,11 @@
 import { useMemo } from 'react'
 import { Text, View } from 'react-native'
 
+import MaterialIcons from '@expo/vector-icons/MaterialIcons'
+
 import { useToday } from '@/hooks/useToday'
 import { dayLabel, parseDateKey, weekDays } from '@/services/week'
+import { useCareTasks } from '@/state/care-tasks-context'
 
 import { TaskCard } from './TaskCard'
 import { type FamilyMember, type Task, type TaskCategory } from './types'
@@ -52,12 +55,32 @@ export function RoutineView({
     readOnly,
   })
 
+  // Tasks the person in charge reported as done: whoever may conclude has to confirm them.
+  const { canComplete } = useCareTasks()
+  const awaitingCount = tasks.filter((t) => t.awaiting).length
+
   // Tasks on a date after this week (the calendar lets you pick any day of the year): listed below.
   const lastDay = week[week.length - 1].key
   const later = [...new Set(tasks.filter((t) => t.dayKey > lastDay).map((t) => t.dayKey))].sort()
 
   return (
     <View>
+      {canComplete && awaitingCount > 0 ? (
+        <View
+          accessible
+          accessibilityRole="alert"
+          className="flex-row items-center gap-3 rounded-2xl px-4 py-3.5 mb-5"
+          style={{ backgroundColor: 'rgba(176,120,42,0.12)' }}
+        >
+          <MaterialIcons name="hourglass-top" size={22} color="#906222" />
+          <Text className="flex-1 font-hanken-bold text-[15px] leading-[21px]" style={{ color: '#906222' }}>
+            {awaitingCount === 1
+              ? '1 tarefa aguarda a sua confirmação.'
+              : `${awaitingCount} tarefas aguardam a sua confirmação.`}
+          </Text>
+        </View>
+      ) : null}
+
       {week.map((day) => {
         const dayTasks = byDay(tasks, day.key)
         const isToday = day.key === todayKey

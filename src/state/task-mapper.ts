@@ -29,6 +29,8 @@ export function toTask(doc: TaskDoc, names: Map<string, string>, now: Date = new
     assignee: doc.assigneeId ? names.get(doc.assigneeId) : undefined,
     category: isTaskCategory(doc.category) ? doc.category : undefined,
     customCategory: doc.customCategory?.label ? doc.customCategory : undefined,
+    // Waiting for confirmation only while the task is not concluded.
+    awaiting: !doc.done && doc.awaitingBy?.uid ? { uid: doc.awaitingBy.uid, name: doc.awaitingBy.name } : undefined,
     description: doc.description,
     createdAt: doc.createdAt ? doc.createdAt.toDate() : null,
     createdBy: doc.createdBy?.name,
