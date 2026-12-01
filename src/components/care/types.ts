@@ -165,8 +165,6 @@ export type HealthCard = {
 
 export type HealthCardInput = Omit<HealthCard, 'id'>
 
-export type HealthStats = { appointmentsDone: number; appointmentsTotal: number }
-
 // ─── Família (círculo de cuidado) ──────────────────────────────────────────────
 
 export type PermissionKey =

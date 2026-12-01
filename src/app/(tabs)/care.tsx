@@ -1,10 +1,12 @@
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { CIRCLE_ROLE_LABELS, type PermissionKey } from '@/components/care/types'
-import { APPOINTMENT_STATS } from '@/data/care-private-data'
 import { useHealthCards } from '@/hooks/useHealthCards'
 import { useMedications } from '@/hooks/useMedications'
+import { useNow } from '@/hooks/useNow'
 import { CareScreen } from '@/screens/CareScreen'
+import { weekDays } from '@/services/week'
+import { weekTaskSummary } from '@/services/week-summary'
 import { CircleSetupScreen, type CircleSetupMode, type InvitePreview } from '@/screens/CircleSetupScreen'
 import {
   canEditCircleData,
@@ -120,6 +122,16 @@ export default function Care() {
     !circleLoading && circle && hasPermission(membership, 'ver-saude') ? circle.id : undefined
   )
 
+  // The week's task numbers, kept true to the clock (a task turns "perdida" when its time passes).
+  const now = useNow()
+  const weekSummary = weekTaskSummary(
+    tasks,
+    doneIds,
+    new Set<string>(),
+    weekDays(now).map((d) => d.key),
+    now
+  )
+
   const circleSwitcher = {
     circles,
     activeCircleId,
@@ -173,7 +185,7 @@ export default function Care() {
       onCreateHealthCard={healthCards.create}
       onUpdateHealthCard={healthCards.update}
       onDeleteHealthCard={healthCards.remove}
-      healthStats={APPOINTMENT_STATS}
+      weekSummary={weekSummary}
       // Responsible-person options: active members who can see the routine.
       familyMembers={members.filter(isAssignable).map((m) => toFamilyMember(m, membership))}
       circleSwitcher={circleSwitcher}

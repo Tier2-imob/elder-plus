@@ -1,11 +1,12 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 import { Pressable, Text, View } from 'react-native'
 
+import type { WeekTaskSummary } from '@/services/week-summary'
+
 import { HealthCardsSection } from './HealthCardsSection'
 import {
   LOW_STOCK_THRESHOLD,
   type HealthCard,
-  type HealthStats,
   type Medication,
   type MedicationDoseState,
 } from './types'
@@ -21,6 +22,17 @@ const HISTORY_LIMIT = 4
 
 function SectionTitle({ children }: { children: string }) {
   return <Text accessibilityRole="header" className="font-hanken-bold text-navy text-2xl mb-4">{children}</Text>
+}
+
+function SummaryRow({ label, value, warn = false }: { label: string; value: number; warn?: boolean }) {
+  return (
+    <View className="flex-row items-center justify-between">
+      <Text className="font-hanken text-white/70 text-sm flex-1 mr-3">{label}</Text>
+      <Text className="font-hanken-bold text-sm" style={{ color: warn ? '#FFB59A' : '#FDF9F6' }}>
+        {value}
+      </Text>
+    </View>
+  )
 }
 
 function DoseChip({ state, prefix }: { state: MedicationDoseState; prefix?: string }) {
@@ -209,9 +221,7 @@ export function HealthView({
   healthCardsError,
   onAddHealthCard,
   onEditHealthCard,
-  stats,
-  tasksDone,
-  tasksTotal,
+  weekSummary,
   onRecordDose,
   onUndoDose,
   onAddMedication,
@@ -228,9 +238,8 @@ export function HealthView({
   healthCardsError?: string
   onAddHealthCard: () => void
   onEditHealthCard: (card: HealthCard) => void
-  stats: HealthStats
-  tasksDone: number
-  tasksTotal: number
+  /** Counts of the week's tasks, from the routine. */
+  weekSummary: WeekTaskSummary
   onRecordDose: (medicationId: string, time: string, taken: boolean) => void
   onUndoDose: (medicationId: string, time: string) => void
   onAddMedication: () => void
@@ -256,18 +265,19 @@ export function HealthView({
               {medsAdherence === null ? '—' : `${medsAdherence}%`}
             </Text>
           </View>
-          <View className="flex-row items-center justify-between">
-            <Text className="font-hanken text-white/70 text-sm">Consultas (realizadas/agendadas)</Text>
-            <Text className="font-hanken-bold text-offwhite text-sm">
-              {stats.appointmentsDone}/{stats.appointmentsTotal}
-            </Text>
-          </View>
-          <View className="flex-row items-center justify-between">
-            <Text className="font-hanken text-white/70 text-sm">Tarefas concluídas</Text>
-            <Text className="font-hanken-bold text-offwhite text-sm">
-              {tasksDone}/{tasksTotal}
-            </Text>
-          </View>
+        </View>
+
+        <View className="h-px my-3.5" style={{ backgroundColor: 'rgba(255,255,255,0.15)' }} />
+
+        <Text className="font-hanken-bold text-offwhite text-sm mb-2.5">Tarefas da semana</Text>
+        <View className="gap-2.5">
+          <SummaryRow label="Programadas" value={weekSummary.scheduled} />
+          <SummaryRow label="Concluídas" value={weekSummary.done} />
+          <SummaryRow label="Faltam" value={weekSummary.remaining} />
+          {weekSummary.awaiting > 0 ? (
+            <SummaryRow label="Aguardando confirmação" value={weekSummary.awaiting} />
+          ) : null}
+          <SummaryRow label="Perdidas (passaram sem conclusão)" value={weekSummary.missed} warn={weekSummary.missed > 0} />
         </View>
       </View>
 

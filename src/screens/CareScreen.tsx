@@ -13,11 +13,11 @@ import { HealthCardModal } from '@/components/care/HealthCardModal'
 import { MedicationModal } from '@/components/care/MedicationModal'
 import { NewTaskModal } from '@/components/care/NewTaskModal'
 import { RoutineView } from '@/components/care/RoutineView'
+import type { WeekTaskSummary } from '@/services/week-summary'
 import type {
   FamilyMember,
   HealthCard,
   HealthCardInput,
-  HealthStats,
   Medication,
   MedicationInput,
   NewTaskInput,
@@ -52,7 +52,7 @@ export function CareScreen({
   onCreateHealthCard,
   onUpdateHealthCard,
   onDeleteHealthCard,
-  healthStats,
+  weekSummary,
   familyMembers,
   circleName,
   circleMembers,
@@ -91,7 +91,8 @@ export function CareScreen({
   onCreateHealthCard: (input: HealthCardInput) => Promise<void>
   onUpdateHealthCard: (cardId: string, input: HealthCardInput) => Promise<void>
   onDeleteHealthCard: (cardId: string) => Promise<void>
-  healthStats: HealthStats
+  /** Counts of the week's tasks (programadas, concluídas, faltam, perdidas). */
+  weekSummary: WeekTaskSummary
   familyMembers: FamilyMember[]
   /** Assisted person's name (the circle's titular). */
   circleName: string
@@ -246,9 +247,7 @@ export function CareScreen({
             healthCardsError={healthCardsError}
             onAddHealthCard={() => setCardForm('new')}
             onEditHealthCard={setCardForm}
-            stats={healthStats}
-            tasksDone={doneIds.size}
-            tasksTotal={tasks.length}
+            weekSummary={weekSummary}
             onRecordDose={onRecordDose}
             onUndoDose={onUndoDose}
             onAddMedication={() => setMedicationForm('new')}
