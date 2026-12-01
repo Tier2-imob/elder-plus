@@ -147,20 +147,23 @@ export function CategoryModal({
             <Text className="font-hanken-bold text-base text-white">{editing ? 'Salvar' : 'Criar'}</Text>
           </Pressable>
 
-          {editing && onDelete ? (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={confirmDelete ? 'Confirmar exclusão da categoria' : 'Excluir categoria'}
-              disabled={busy}
-              onPress={remove}
-              className="min-h-[48px] items-center justify-center mt-3 rounded-2xl active:opacity-70"
-              style={{ backgroundColor: 'rgba(192,57,43,0.08)' }}
-            >
-              <Text className="font-hanken-bold text-sm" style={{ color: '#C0392B' }}>
-                {confirmDelete ? 'Toque de novo para confirmar a exclusão' : 'Excluir'}
-              </Text>
-            </Pressable>
-          ) : null}
+          {/* Always there, so the way out is obvious: it deletes the category being edited, and in a
+              new one it throws the draft away. */}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={
+              editing ? (confirmDelete ? 'Confirmar exclusão da categoria' : 'Excluir categoria') : 'Descartar categoria'
+            }
+            disabled={busy}
+            onPress={editing ? remove : onClose}
+            className="min-h-[48px] flex-row items-center justify-center gap-2 mt-3 rounded-2xl active:opacity-70"
+            style={{ backgroundColor: 'rgba(192,57,43,0.08)' }}
+          >
+            <MaterialIcons name="delete-outline" size={19} color="#C0392B" />
+            <Text className="font-hanken-bold text-sm" style={{ color: '#C0392B' }}>
+              {editing ? (confirmDelete ? 'Toque de novo para confirmar a exclusão' : 'Excluir') : 'Descartar'}
+            </Text>
+          </Pressable>
         </ModalSheet>
       </KeyboardAvoidingView>
     </Modal>

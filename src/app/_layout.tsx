@@ -46,6 +46,8 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
       <Stack.Screen name="(tabs)" />
       <Stack.Screen name="documents" />
       <Stack.Screen name="account" />
+      <Stack.Screen name="account-profiles" />
+      <Stack.Screen name="account-categories" />
     </Stack>
   )
 }

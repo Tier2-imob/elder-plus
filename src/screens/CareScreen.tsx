@@ -1,5 +1,5 @@
 import { CircleSwitcher } from '@/components/care/CircleSwitcher'
-import { Logo } from '@/components/Logo'
+import { AccountHeaderButton } from '@/components/AccountHeaderButton'
 import {
   FamilyView,
   type FamilyLifecycle,
@@ -151,7 +151,7 @@ export function CareScreen({
         className="px-6 pb-4 bg-offwhite"
         style={{ paddingTop: topInset + 16 }}
       >
-        <Logo size="sm" style={{ width: 80, height: 24, marginBottom: 18 }} />
+        <AccountHeaderButton style={{ marginBottom: 10 }} />
         <CircleSwitcher {...circleSwitcher} />
 
         {/* Abas: Rotina / Saúde / Família */}

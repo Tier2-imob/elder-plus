@@ -1,4 +1,3 @@
-import { useRouter } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { useNearestTask } from '@/hooks/useNearestTask'
@@ -8,7 +7,6 @@ import { useAccount } from '@/state/account-context'
 import { toFamilyMember, useCircle } from '@/state/circle-context'
 
 export default function Explore() {
-  const router = useRouter()
   const insets = useSafeAreaInsets()
   const { account } = useAccount()
   const {
@@ -43,7 +41,6 @@ export default function Explore() {
       bottomInset={insets.bottom}
       connectionError={circleLoadError}
       onRetry={retryCircle}
-      onOpenAccount={() => router.push('/account')}
       // Entrada de Documentos (Firebase Storage) oculta por ora: o Storage não
       // foi ativado no console e o plano de uso dos documentos ainda vai amadurecer.
       // Para reativar, descomente a linha abaixo (a tela/rota/service já existem).

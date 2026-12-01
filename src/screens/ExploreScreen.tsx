@@ -1,5 +1,5 @@
 import { ConnectionErrorCard } from '@/components/ConnectionErrorCard'
-import { Logo } from '@/components/Logo'
+import { AccountHeaderButton } from '@/components/AccountHeaderButton'
 import { TaskCard } from '@/components/care/TaskCard'
 import type { FamilyMember, Task, TaskCategory } from '@/components/care/types'
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
@@ -22,7 +22,6 @@ export function ExploreScreen({
   topInset = 0,
   bottomInset = 0,
   onOpenDocuments,
-  onOpenAccount,
   connectionError = false,
   onRetry,
 }: {
@@ -44,7 +43,6 @@ export function ExploreScreen({
   topInset?: number
   bottomInset?: number
   onOpenDocuments?: () => void
-  onOpenAccount?: () => void
   /** The circles/tasks could not be loaded (no connection): shows a message with "Tentar de novo". */
   connectionError?: boolean
   onRetry?: () => void
@@ -59,21 +57,8 @@ export function ExploreScreen({
       keyboardShouldPersistTaps="handled"
     >
       <View className="flex-row items-center justify-between px-7 mb-5">
-        {/* Profile button: the icon and the Elder+ mark are one tap target ("Minha conta", where
-            signing out lives). */}
-        {onOpenAccount ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Minha conta"
-            onPress={onOpenAccount}
-            className="min-h-[48px] flex-row items-center gap-2 pr-2 active:opacity-60"
-          >
-            <MaterialIcons name="account-circle" size={30} color="#11375C" />
-            <Logo size="sm" style={{ width: 80, height: 24 }} />
-          </Pressable>
-        ) : (
-          <Logo size="sm" style={{ width: 80, height: 24 }} />
-        )}
+        {/* The profile picture and the Elder+ mark: one tap target to "Minha conta" (on every main screen). */}
+        <AccountHeaderButton />
         {onOpenDocuments ? (
           <Pressable accessibilityRole="button" accessibilityLabel="Meus documentos"
                      onPress={onOpenDocuments} hitSlop={8} className="active:opacity-60">

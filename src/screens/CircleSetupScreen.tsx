@@ -15,7 +15,7 @@ import { ConnectionErrorCard } from '@/components/ConnectionErrorCard'
 import { CircleSwitcher } from '@/components/care/CircleSwitcher'
 import { DiscardChangesModal } from '@/components/care/DiscardChanges'
 import { PersonFields, usePersonForm } from '@/components/care/PersonFields'
-import { Logo } from '@/components/Logo'
+import { AccountHeaderButton } from '@/components/AccountHeaderButton'
 
 /**
  * What Cuidados shows before the routine/health/family content is available:
@@ -564,7 +564,7 @@ export function CircleSetupScreen({
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={{ paddingTop: topInset + 16, paddingHorizontal: 24, paddingBottom: bottomInset + 126 }}
         >
-          <Logo size="sm" style={{ width: 80, height: 24, marginBottom: 28 }} />
+          <AccountHeaderButton style={{ marginBottom: 20 }} />
           {circleSwitcher && mode === 'pending' ? <CircleSwitcher {...circleSwitcher} /> : null}
 
           {mode === 'error' && onRetry ? (
