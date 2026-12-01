@@ -46,8 +46,7 @@ export default function Signup() {
     setSubmitting(true)
     setErrorMessage(undefined)
     try {
-      // No navigation here — RootNavigator redirects once account becomes non-null. Partner is
-      // blocked before any Firebase call, same as the email path.
+      // No navigation here — RootNavigator redirects once account becomes non-null.
       await signInWithGoogle({ mode: 'signup', role, acceptedTerms })
     } catch (e) {
       // A user-cancelled Google flow is not an error — swallow the sentinel silently.

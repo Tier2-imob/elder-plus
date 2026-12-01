@@ -73,7 +73,7 @@ type CircleValue = {
   canAddCircle: boolean
   startAddingCircle: () => void
   cancelAddingCircle: () => void
-  /** The account's profiles (elder, family, partner), live. */
+  /** The account's profiles (elder, family), live. */
   roles: AccountRole[]
   /** Elder profile without a circle of their own yet: may create one as the assisted person. */
   canCreateForSelf: boolean

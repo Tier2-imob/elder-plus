@@ -393,7 +393,7 @@ function CreateForm({
       ) : null}
 
       <Feature icon="event-note" text="Rotina e tarefas compartilhadas, com responsável por cada uma." />
-      <Feature icon="favorite-border" text="Medicamentos, doses e lembretes de saúde." />
+      <Feature icon="favorite-border" text="Medicamentos, doses e cartões do plano de saúde." />
       <Feature icon="lock-outline" text="Cada pessoa vê e edita só o que você permitir." />
 
       <PersonFields form={form} showName={!isElder} />

@@ -96,7 +96,7 @@ service cloud.firestore {
     }
 
     // Criar ou aceitar convite: perfil de cuidado (idoso ou família), ainda não está nesse
-    // círculo e não passou do limite. Parceiros não participam de círculos.
+    // círculo e não passou do limite.
     function canJoinAnotherCircle(circleId) {
       return myRoles().hasAny(['elder', 'family'])
         && !(circleId in myCircleIds())
@@ -171,7 +171,7 @@ service cloud.firestore {
           );
       }
 
-      // Perfis: pode acrescentar idoso ou família (parceiro só no cadastro); nunca fica sem nenhum.
+      // Perfis: pode acrescentar idoso ou família; nunca fica sem nenhum.
       function rolesUpdateOk() {
         let before = rolesOf(resource.data);
         let after = rolesOf(request.resource.data);
@@ -179,7 +179,7 @@ service cloud.firestore {
           && after.toSet().difference(before.toSet().union(['elder', 'family'].toSet())).size() == 0;
       }
 
-      // Dados legados por usuário (favoritos, tarefas e medicamentos antes da migração).
+      // Dados legados por usuário (tarefas e medicamentos antes da migração; os favoritos de negócios ficaram sem uso).
       // `{collection}/` antes do curinga: `{document=**}` sozinho casa zero segmentos e valeria
       // também para o próprio users/{uid}, anulando as restrições do perfil acima.
       match /{collection}/{document=**} {

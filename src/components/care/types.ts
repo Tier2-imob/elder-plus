@@ -217,7 +217,7 @@ export const PERMISSION_LABELS: Record<PermissionKey, string> = {
 
 /**
  * Role inside a care circle. `titular` is the assisted person WITH an account (a nominal titular
- * has no member doc — it lives only in the circle's `subject`). Partners never join a circle.
+ * has no member doc — it lives only in the circle's `subject`).
  */
 export type CircleRole = 'titular' | 'admin' | 'familiar' | 'profissional' | 'observador'
 

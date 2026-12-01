@@ -26,7 +26,6 @@ const PROFILES: {
 
 /**
  * "Minha conta": the account's profiles (one account can be both Idoso and Família) and sign out.
- * Partner is shown only when the account has it (it is chosen at signup).
  */
 export function AccountScreen({
   name,
