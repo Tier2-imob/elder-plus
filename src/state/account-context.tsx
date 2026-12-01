@@ -42,8 +42,8 @@ type AccountContextValue = {
         input: { mode: 'signup'; name?: string; role: AccountRole; acceptedTerms: boolean } | { mode: 'signin' }
     ) => Promise<void>
     signOut: () => Promise<void>
-    /** Add a profile (elder or family) to the account; partner only exists from signup. */
-    addProfile: (role: Exclude<AccountRole, 'partner'>) => Promise<void>
+    /** Add a profile (elder or family) to the account. */
+    addProfile: (role: AccountRole) => Promise<void>
     /** Send the password-reset e-mail (same outcome whether or not the e-mail has an account). */
     requestPasswordReset: (email: string) => Promise<void>
     /** Why the user was signed out without asking (e.g. the password was changed), if so. */
@@ -146,17 +146,9 @@ export function AccountProvider({ children }: { children: ReactNode }){
     const signUp = useCallback(
         async (input: { name: string; role: AccountRole; email: string; password: string; acceptedTerms: boolean }) => {
             const role = users.normalizeRole(input.role)
-            if (role === 'partner') {
-                // Partner is blocked in Wave 1 BEFORE any Firebase call: no auth user and no
-                // users/{uid} profile is ever created for a partner.
-                const error = new Error('partner-not-available') as Error & { code?: string }
-                error.code = 'app/partner-not-available'
-                throw error
-            }
             if (input.acceptedTerms !== true) {
                 // Defense in depth: the screen gates "Continuar" on acceptance, but never create an
-                // auth user / profile without recorded consent — block BEFORE any Firebase call,
-                // mirroring the partner-block pattern.
+                // auth user / profile without recorded consent — block BEFORE any Firebase call.
                 const error = new Error('terms-not-accepted') as Error & { code?: string }
                 error.code = 'app/terms-not-accepted'
                 throw error
@@ -208,13 +200,6 @@ export function AccountProvider({ children }: { children: ReactNode }){
                 error.code = 'app/terms-not-accepted'
                 throw error
             }
-            if (input.mode === 'signup' && users.normalizeRole(input.role) === 'partner') {
-                // Partner is blocked before any Google/Firebase call, mirroring the email signUp
-                // guard (auth.signInWithGoogle also guards defensively).
-                const error = new Error('partner-not-available') as Error & { code?: string }
-                error.code = 'app/partner-not-available'
-                throw error
-            }
             // auth.signInWithGoogle awaits createProfile (signup mode) or rejects with
             // 'app/no-profile' (signin mode, no Elder profile) before resolving. On success the
             // profile is guaranteed to exist, so resolve the account here directly rather than
@@ -235,7 +220,7 @@ export function AccountProvider({ children }: { children: ReactNode }){
     }, [])
 
     const addProfile = useCallback(
-        async (role: Exclude<AccountRole, 'partner'>) => {
+        async (role: AccountRole) => {
             if (!account) return
             await users.addRole(account.uid, role)
             const next: Account = { ...account, roles: [...new Set([...account.roles, role])] }

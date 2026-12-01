@@ -12,7 +12,7 @@ scenario('invites', async () => {
   }
 
   await admin(async (db) => {
-    for (const [u, role] of [['alice', 'family'], ['bob', 'family'], ['dan', 'family'], ['pat', 'partner'], ['eve', 'family']]) {
+    for (const [u, role] of [['alice', 'family'], ['bob', 'family'], ['dan', 'family'], ['pat', 'visitante'], ['eve', 'family']]) {
       await setDoc(doc(db, 'users', u), { name: u, role, termsVersion: '1.0' })
     }
     await setDoc(doc(db, 'circles', 'c1'), { subject: { name: 'Dona Maria', uid: null }, createdBy: 'alice', memberCount: 1, emergencyCount: 0 })
@@ -75,7 +75,7 @@ scenario('invites', async () => {
 
   await check('admin gera 3o convite', true, () => setDoc(doc(a, 'invites', 'ELDER-EEEE-FFFF'), inviteData(['ver-rotina'], 'observador')))
   const inv3 = await readInvite('ELDER-EEEE-FFFF')
-  await check('conta parceiro nao aceita convite', false, () => accept(p, 'pat', 'ELDER-EEEE-FFFF', inv3))
+  await check('conta sem perfil de cuidado nao aceita convite', false, () => accept(p, 'pat', 'ELDER-EEEE-FFFF', inv3))
   await check('dan aceita o 3o convite', true, () => accept(d, 'dan', 'ELDER-EEEE-FFFF', inv3))
   // Mirrors circles.leaveCircle (cancelPending)
   await check('pendente cancela o proprio pedido', true, () => {

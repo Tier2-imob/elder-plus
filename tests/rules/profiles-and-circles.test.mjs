@@ -34,6 +34,8 @@ scenario('profiles-and-circles', async () => {
   await check('cadastro com perfil inventado e recusado', false, () =>
     setDoc(doc(ctx('zed'), 'users', 'zed'), { name: 'Z', role: 'family', roles: ['admin'], termsVersion: '1.0', termsAcceptedAt: serverTimestamp() }))
   await check('acrescenta o perfil Idoso', true, () => updateDoc(doc(ctx('ana'), 'users', 'ana'), { roles: arrayUnion('elder') }))
+  await check('cadastro com perfil de parceiro e recusado (o perfil nao existe mais)', false, () =>
+    setDoc(doc(ctx('par'), 'users', 'par'), { name: 'P', role: 'partner', roles: ['partner'], termsVersion: '1.0', termsAcceptedAt: serverTimestamp() }))
   await check('nao se torna parceiro depois do cadastro', false, () => updateDoc(doc(ctx('ana'), 'users', 'ana'), { roles: arrayUnion('partner') }))
   await check('nao fica sem nenhum perfil', false, () => updateDoc(doc(ctx('ana'), 'users', 'ana'), { roles: [] }))
 
@@ -50,8 +52,6 @@ scenario('profiles-and-circles', async () => {
   await admin(async (db) => setDoc(doc(db, 'users', 'fam'), { name: 'F', role: 'family', roles: ['family'], termsVersion: '1.0' }))
   const self = createCircle('fam', { forSelf: true, current: [] })
   await check('perfil so Familia nao cria circulo "para mim"', false, self.commit)
-  await admin(async (db) => setDoc(doc(db, 'users', 'loja'), { name: 'L', role: 'partner', roles: ['partner'], termsVersion: '1.0' }))
-  await check('parceiro nao cria circulo', false, createCircle('loja', { forSelf: false, current: [] }).commit)
 
   await admin(async (db) => setDoc(doc(db, 'users', 'max'), { name: 'M', role: 'family', roles: ['family'], termsVersion: '1.0', circleIds: [] }))
   let ids = []

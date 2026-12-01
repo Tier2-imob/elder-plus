@@ -15,7 +15,6 @@ import type { CircleDoc, CircleMemberDoc, InviteDoc } from '@/services/firebase/
 
 /** Error codes thrown by the circles service, translated to PT by `circleErrorMessage`. */
 export type CircleErrorCode =
-  | 'circle/partner-not-allowed'
   | 'circle/already-in-circle'
   | 'circle/full'
   | 'circle/emergency-full'
@@ -38,7 +37,6 @@ export function circleError(code: CircleErrorCode): Error & { code: CircleErrorC
 }
 
 const MESSAGES: Record<CircleErrorCode, string> = {
-  'circle/partner-not-allowed': 'Contas de comércio e parceiros não participam de círculos de cuidado.',
   'circle/already-in-circle': 'Você já participa deste círculo.',
   'circle/inactive': 'Este círculo está inativo e só pode ser lido. Reative-o para fazer alterações.',
   'circle/too-many-circles': `Você já participa de ${CIRCLE_LIMITS.maxCircles} círculos, o limite atual.`,
@@ -132,9 +130,6 @@ export const isAssignable = (member: CircleMemberDoc) => hasPermission(member, '
 
 // ─── Criação, convite e aceite ─────────────────────────────────────────────────
 
-/** A care profile (elder or family) is needed to take part in circles; partners never do. */
-export const hasCareProfile = (roles: AccountRole[]) => roles.includes('elder') || roles.includes('family')
-
 /**
  * Who may create or join a(nother) circle. `circleId` = the one being joined, when known.
  * `activeCircleCount` = how many of `currentCircleIds` are not inactive: inactive circles don't
@@ -146,7 +141,6 @@ export function checkAccountCanJoin(
   circleId?: string,
   activeCircleCount: number = currentCircleIds.length
 ): CircleErrorCode | null {
-  if (!hasCareProfile(roles)) return 'circle/partner-not-allowed'
   if (circleId && currentCircleIds.includes(circleId)) return 'circle/already-in-circle'
   if (activeCircleCount >= CIRCLE_LIMITS.maxCircles) return 'circle/too-many-circles'
   return null

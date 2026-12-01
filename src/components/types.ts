@@ -1,7 +1,7 @@
 import MaterialIcons from "@expo/vector-icons/MaterialIcons"
 
 //** Tipo de contas de acesso */
-export type AccountRole = 'elder' | 'family' | 'partner'
+export type AccountRole = 'elder' | 'family'
 
 //** Botão de login */
 export type RoleRowProps = {

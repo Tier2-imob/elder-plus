@@ -12,7 +12,7 @@ rules_version = '2';
 //   circles/{id}.status                'ativo' (padrão) | 'inativo': inativo = somente leitura, os dados
 //                                      continuam no banco; só quem gerencia inativa e reativa
 //   users/{uid}.circleIds              círculos do usuário (até 5); contas antigas: `circleId`
-//   users/{uid}.roles                  perfis do usuário (elder, family, partner); antigas: `role`
+//   users/{uid}.roles                  perfis do usuário (elder, family); antigas: `role`
 // As escritas com várias partes (criar círculo, aceitar convite, sair) são batches; as regras
 // conferem os documentos entre si com getAfter/existsAfter.
 
@@ -150,7 +150,7 @@ service cloud.firestore {
         && request.resource.data.get('circleId', null) == null
         && request.resource.data.get('circleIds', []).size() == 0
         && rolesOf(request.resource.data).size() >= 1
-        && rolesOf(request.resource.data).toSet().difference(['elder', 'family', 'partner'].toSet()).size() == 0;
+        && rolesOf(request.resource.data).toSet().difference(['elder', 'family'].toSet()).size() == 0;
 
       allow update: if isSelf(uid)
         && changed().hasOnly(['circleId', 'circleIds', 'name', 'roles'])
@@ -185,14 +185,6 @@ service cloud.firestore {
       match /{collection}/{document=**} {
         allow read, write: if isSelf(uid);
       }
-    }
-
-    // ─── Avaliações ─────────────────────────────────────────────────────────────
-
-    match /businesses/{businessId}/reviews/{reviewId} {
-      allow read: if signedIn();
-      allow create: if signedIn() && request.resource.data.authorUid == request.auth.uid;
-      allow update, delete: if signedIn() && resource.data.authorUid == request.auth.uid;
     }
 
     // ─── Círculo ────────────────────────────────────────────────────────────────

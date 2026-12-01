@@ -8,7 +8,6 @@ import { CareScreen } from '@/screens/CareScreen'
 import { CircleSetupScreen, type CircleSetupMode, type InvitePreview } from '@/screens/CircleSetupScreen'
 import {
   canEditCircleData,
-  hasCareProfile,
   canDissolve,
   canLeave,
   canManage,
@@ -89,7 +88,6 @@ export default function Care() {
     canAddCircle,
     startAddingCircle,
     cancelAddingCircle,
-    roles,
     canCreateForSelf,
     canCreateForOther,
     circle,
@@ -130,18 +128,14 @@ export default function Care() {
   }
 
   // Routine/health/family only open for an active member of a circle.
-  const isPartnerOnly = !hasCareProfile(roles.length ? roles : (account?.roles ?? []))
-  if (isPartnerOnly || circleLoading || !circle || membership?.status !== 'ativo') {
-    const mode: CircleSetupMode =
-      isPartnerOnly
-        ? 'partner'
-        : circleLoadError
-          ? 'error'
-          : circleLoading
-          ? 'loading'
-          : membership?.status === 'pendente'
-            ? 'pending'
-            : 'create'
+  if (circleLoading || !circle || membership?.status !== 'ativo') {
+    const mode: CircleSetupMode = circleLoadError
+      ? 'error'
+      : circleLoading
+        ? 'loading'
+        : membership?.status === 'pendente'
+          ? 'pending'
+          : 'create'
     return (
       <CircleSetupScreen
         mode={mode}

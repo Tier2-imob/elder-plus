@@ -24,9 +24,9 @@ scenario('existing-collections', async () => {
   await check('cria medicamento', true, () => addDoc(collection(a, 'users', 'alice', 'medications'), { name: 'Losartana', stock: 10, createdAt: serverTimestamp() }))
   await check('não lê tarefas de outro', false, () => getDocs(collection(a, 'users', 'bob', 'tasks')))
   // Avaliações
-  await check('lê avaliações', true, () => getDocs(collection(a, 'businesses', 'biz1', 'reviews')))
-  await check('cria avaliação própria', true, () => addDoc(collection(a, 'businesses', 'biz1', 'reviews'), { rating: 5, comment: 'ok', author: 'Alice', authorUid: 'alice', createdAt: serverTimestamp() }))
-  await check('não cria avaliação em nome de outro', false, () => addDoc(collection(a, 'businesses', 'biz1', 'reviews'), { rating: 1, comment: 'x', author: 'Bob', authorUid: 'bob' }))
+  // Negócios e avaliações saíram do produto: nada mais é lido nem gravado nessa coleção.
+  await check('avaliações de negócios não são mais lidas', false, () => getDocs(collection(a, 'businesses', 'biz1', 'reviews')))
+  await check('avaliações de negócios não são mais criadas', false, () => addDoc(collection(a, 'businesses', 'biz1', 'reviews'), { rating: 5, comment: 'ok', author: 'Alice', authorUid: 'alice', createdAt: serverTimestamp() }))
   // Círculo
   const ALL = ['ver-rotina','editar-rotina','ver-saude','editar-saude','emergencia','gerenciar-membros']
   let circleId

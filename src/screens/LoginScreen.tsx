@@ -87,16 +87,9 @@ export function LoginScreen({
                     <RoleCard
                     icon='family-restroom'
                     title='Família e pessoa assistida'
-                    description='Encontre serviços, organize a rotina de cuidado e acompanhe junto com a família.'
+                    description='Organize a rotina de cuidado e acompanhe junto com a família.'
                     tone='navy'
                     onPress={() => onSelectRole('family')}
-                    />
-                    <RoleCard
-                    icon='storefront'
-                    title='Comércio e parceiros'
-                    description='Anuncie seus serviços, receba pedidos de orçamento e acompanhe seus resultados.'
-                    tone='terracotta'
-                    onPress={() => onSelectRole('partner')}
                     />
                 </View>
 

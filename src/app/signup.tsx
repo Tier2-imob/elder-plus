@@ -16,7 +16,7 @@ export default function Signup() {
   const [submitting, setSubmitting] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | undefined>(undefined)
 
-  const role: AccountRole = rawRole === 'partner' ? 'partner' : rawRole === 'elder' ? 'elder' : 'family'
+  const role: AccountRole = rawRole === 'elder' ? 'elder' : 'family'
 
   async function handleContinue({
     name,
@@ -32,9 +32,8 @@ export default function Signup() {
     setSubmitting(true)
     setErrorMessage(undefined)
     try {
-      // No navigation here. For elder/family, signUp succeeds, account becomes non-null, and
-      // RootNavigator (the single redirect owner) replaces to /explore. For partner, signUp throws
-      // 'app/partner-not-available' before any session exists.
+      // No navigation here. signUp succeeds, account becomes non-null, and
+      // RootNavigator (the single redirect owner) replaces to /explore.
       await signUp({ name, role, email, password, acceptedTerms })
     } catch (e) {
       setErrorMessage(toPtMessage(e))

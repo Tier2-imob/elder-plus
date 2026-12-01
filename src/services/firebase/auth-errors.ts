@@ -12,7 +12,6 @@ const MESSAGES: Record<string, string> = {
   'auth/expired-action-code': 'Este link expirou. Peça um novo link de redefinição.',
   'auth/invalid-action-code': 'Este link é inválido ou já foi usado. Peça um novo link de redefinição.',
   'app/too-many-attempts': 'Muitas tentativas. Tente novamente em alguns instantes.',
-  'app/partner-not-available': 'O Portal do Parceiro ainda não está disponível. Em breve!',
   'app/terms-not-accepted':
     'Para continuar, aceite os Termos de Uso e a Política de Privacidade do Elder+.',
   'app/profile-write-failed': 'Não foi possível concluir o cadastro. Tente novamente.',

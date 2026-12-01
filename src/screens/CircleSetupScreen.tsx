@@ -22,11 +22,10 @@ import { Logo } from '@/components/Logo'
  * - `create`: the user has no circle yet. An elder account creates its own circle (it is the
  *   assisted person); a family account names the assisted person. Both record a consent declaration.
  * - `pending`: joined by invite, waiting for a manager's approval.
- * - `partner`: partner accounts never take part in care circles.
  * - `loading`: resolving whether the user has a circle.
  * - `error`: the circles could not be loaded (no connection): message and "Tentar de novo".
  */
-export type CircleSetupMode = 'loading' | 'create' | 'pending' | 'partner' | 'error'
+export type CircleSetupMode = 'loading' | 'create' | 'pending' | 'error'
 
 /** What the acceptance step shows about an invite. */
 export type InvitePreview = {
@@ -632,13 +631,7 @@ export function CircleSetupScreen({
                 </>
               ) : null}
             </Message>
-          ) : (
-            <Message
-              icon="storefront"
-              title="Disponível para famílias"
-              text="Os círculos de cuidado são para pessoas assistidas, familiares e profissionais de saúde. Contas de comércio e parceiros não participam deles."
-            />
-          )}
+          ) : null}
         </ScrollView>
       </KeyboardAvoidingView>
       <DiscardChangesModal

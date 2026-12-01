@@ -22,12 +22,6 @@ const PROFILES: {
     description: 'Ter o seu próprio círculo de cuidado, como a pessoa assistida.',
     icon: 'accessibility-new',
   },
-  {
-    role: 'partner',
-    title: 'Comércio e parceiros',
-    description: 'Anunciar serviços no Elder+.',
-    icon: 'storefront',
-  },
 ]
 
 /**
@@ -46,14 +40,14 @@ export function AccountScreen({
   roles: AccountRole[]
   topInset?: number
   /** Rejects with a user-facing PT message. */
-  onAddProfile: (role: Exclude<AccountRole, 'partner'>) => Promise<void>
+  onAddProfile: (role: AccountRole) => Promise<void>
   onSignOut: () => void
   onBack: () => void
 }) {
   const [busy, setBusy] = useState<AccountRole | null>(null)
   const [message, setMessage] = useState<{ text: string; error: boolean } | undefined>(undefined)
 
-  async function add(role: Exclude<AccountRole, 'partner'>, title: string) {
+  async function add(role: AccountRole, title: string) {
     if (busy) return
     setBusy(role)
     setMessage(undefined)
@@ -92,7 +86,7 @@ export function AccountScreen({
           cuidar de um familiar.
         </Text>
 
-        {PROFILES.filter((p) => p.role !== 'partner' || roles.includes('partner')).map((p) => {
+        {PROFILES.map((p) => {
           const has = roles.includes(p.role)
           return (
             <View key={p.role} className="rounded-3xl border border-hairline bg-white p-5 mb-3">
@@ -110,13 +104,13 @@ export function AccountScreen({
                 ) : null}
               </View>
               <Text className="font-hanken text-ink text-[15px] leading-[22px]">{p.description}</Text>
-              {!has && p.role !== 'partner' ? (
+              {!has ? (
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel={`Adicionar o perfil ${p.title}`}
                   accessibilityState={{ busy: busy === p.role, disabled: !!busy }}
                   disabled={!!busy}
-                  onPress={() => add(p.role as Exclude<AccountRole, 'partner'>, p.title)}
+                  onPress={() => add(p.role, p.title)}
                   className="min-h-[56px] flex-row items-center justify-center gap-2 rounded-2xl mt-4 bg-navy active:opacity-90"
                 >
                   {busy === p.role ? (

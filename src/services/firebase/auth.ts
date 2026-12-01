@@ -95,7 +95,7 @@ export async function signIn(input: {
  * Sign in with a Google account via the native development-build flow.
  *
  * - `mode: 'signup'` creates the users/{uid} profile for a NEW Google account, applying the SAME
- *   partner-block and orphan-cleanup rules as the email {@link signUp} path. For an already
+ *   orphan-cleanup rules as the email {@link signUp} path. For an already
  *   registered account it just signs in.
  * - `mode: 'signin'` only succeeds when a users/{uid} profile already exists; a Google account with
  *   no Elder profile is rejected with `app/no-profile` (no role can be invented on the login path).
@@ -109,11 +109,6 @@ export async function signInWithGoogle(
   // Creating the profile stamps termsAcceptedAt: never without the user's explicit consent.
   if (input.mode === 'signup' && input.acceptedTerms !== true) {
     throw errorWithCode('app/terms-not-accepted', 'terms-not-accepted')
-  }
-
-  // (a) Partner block FIRST — before any Google/Firebase call, mirroring the email signUp path.
-  if (input.mode === 'signup' && normalizeRole(input.role) === 'partner') {
-    throw errorWithCode('app/partner-not-available', 'partner-not-available')
   }
 
   let idToken: string | null

@@ -19,10 +19,10 @@ import type { UserProfile } from './types'
 
 /**
  * Normalize an unknown role value to an {@link AccountRole}. Returns `raw` when it is one of
- * 'elder' | 'family' | 'partner'; otherwise falls back to 'family'.
+ * 'elder' | 'family'; otherwise falls back to 'family'.
  */
 export function normalizeRole(raw: unknown): AccountRole {
-  return raw === 'elder' || raw === 'family' || raw === 'partner' ? raw : 'family'
+  return raw === 'elder' || raw === 'family' ? raw : 'family'
 }
 
 /**
@@ -82,8 +82,8 @@ export function circleIdsOf(data: DocumentData | undefined): string[] {
   return typeof data?.circleId === 'string' ? [data.circleId] : []
 }
 
-/** Add a profile to the account (elder or family; partner only at signup — see firestore.rules). */
-export async function addRole(uid: string, role: Exclude<AccountRole, 'partner'>): Promise<void> {
+/** Add a profile to the account (elder or family). */
+export async function addRole(uid: string, role: AccountRole): Promise<void> {
   await updateDoc(doc(db, 'users', uid), { roles: arrayUnion(role) })
 }
 
