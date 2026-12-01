@@ -2,6 +2,7 @@ import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 import { useState } from 'react'
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native'
 
+import { CategoryModal } from '@/components/care/CategoryModal'
 import type { AccountRole } from '@/components/types'
 
 const PROFILES: {
@@ -32,6 +33,10 @@ export function AccountScreen({
   roles,
   topInset = 0,
   onAddProfile,
+  categories,
+  onCreateCategory,
+  onUpdateCategory,
+  onDeleteCategory,
   onSignOut,
   onBack,
 }: {
@@ -40,10 +45,17 @@ export function AccountScreen({
   topInset?: number
   /** Rejects with a user-facing PT message. */
   onAddProfile: (role: AccountRole) => Promise<void>
+  /** The user's own task categories, with create / edit / delete (they reject on failure). */
+  categories: { id: string; label: string; color: string }[]
+  onCreateCategory: (fields: { label: string; color: string }) => Promise<void>
+  onUpdateCategory: (id: string, fields: { label: string; color: string }) => Promise<void>
+  onDeleteCategory: (id: string) => Promise<void>
   onSignOut: () => void
   onBack: () => void
 }) {
   const [busy, setBusy] = useState<AccountRole | null>(null)
+  // 'new' = create form; a category = edit form for it; null = closed.
+  const [categoryForm, setCategoryForm] = useState<{ id: string; label: string; color: string } | 'new' | null>(null)
   const [message, setMessage] = useState<{ text: string; error: boolean } | undefined>(undefined)
 
   async function add(role: AccountRole, title: string) {
@@ -124,6 +136,50 @@ export function AccountScreen({
           )
         })}
 
+        {/* Categorias de tarefa do usuário */}
+        <Text accessibilityRole="header" className="font-hanken-bold text-navy text-lg mt-6 mb-1">
+          Minhas categorias de tarefa
+        </Text>
+        <Text className="font-hanken text-muted text-[15px] leading-[22px] mb-4">
+          As categorias que você cria ao montar uma tarefa. Editar ou excluir aqui vale para as próximas tarefas; as que
+          já existem mantêm a categoria que tinham.
+        </Text>
+        {categories.length === 0 ? (
+          <Text className="font-hanken text-muted text-[15px] mb-3">Você ainda não criou nenhuma categoria.</Text>
+        ) : (
+          categories.map((category) => (
+            <View
+              key={category.id}
+              className="flex-row items-center gap-3 rounded-2xl border border-hairline bg-white px-4 mb-2"
+              style={{ minHeight: 56 }}
+            >
+              <View className="w-4 h-4 rounded-full" style={{ backgroundColor: category.color }} />
+              <Text className="flex-1 font-hanken-bold text-navy text-[15px]" numberOfLines={1}>
+                {category.label}
+              </Text>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`Editar a categoria ${category.label}`}
+                onPress={() => setCategoryForm(category)}
+                hitSlop={8}
+                className="w-11 h-11 items-center justify-center rounded-full active:opacity-60"
+              >
+                <MaterialIcons name="edit" size={20} color="#11375C" />
+              </Pressable>
+            </View>
+          ))
+        )}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Criar nova categoria de tarefa"
+          onPress={() => setCategoryForm('new')}
+          className="min-h-[52px] flex-row items-center justify-center gap-2 rounded-2xl border border-dashed active:opacity-70"
+          style={{ borderColor: '#11375C', backgroundColor: 'rgba(17,55,92,0.04)' }}
+        >
+          <MaterialIcons name="add" size={20} color="#11375C" />
+          <Text className="font-hanken-bold text-base text-navy">Nova categoria</Text>
+        </Pressable>
+
         {message ? (
           <Text
             accessibilityRole={message.error ? 'alert' : undefined}
@@ -146,6 +202,22 @@ export function AccountScreen({
           <Text className="font-hanken-bold text-base text-navy">Sair da conta</Text>
         </Pressable>
       </ScrollView>
+
+      {categoryForm === 'new' ? (
+        <CategoryModal
+          existing={categories}
+          onClose={() => setCategoryForm(null)}
+          onSubmit={onCreateCategory}
+        />
+      ) : categoryForm ? (
+        <CategoryModal
+          category={categoryForm}
+          existing={categories}
+          onClose={() => setCategoryForm(null)}
+          onSubmit={(fields) => onUpdateCategory(categoryForm.id, fields)}
+          onDelete={() => onDeleteCategory(categoryForm.id)}
+        />
+      ) : null}
     </View>
   )
 }

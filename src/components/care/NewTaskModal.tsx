@@ -12,13 +12,15 @@ import {
 } from 'react-native'
 
 import { useToday } from '@/hooks/useToday'
+import { sameName } from '@/services/task-categories'
 import { maskTime, parseTimeInput } from '@/services/time-input'
+import { useTaskCategories } from '@/state/task-categories-context'
 import { dayLabel } from '@/services/week'
 
+import { CategoryModal } from './CategoryModal'
 import { DatePicker } from './DatePicker'
 import { CancelButton, Chip, FieldError, FieldLabel } from './TaskPickers'
 import {
-  CUSTOM_CATEGORY_COLORS,
   TASK_CATEGORIES,
   type CustomCategory,
   type FamilyMember,
@@ -26,29 +28,21 @@ import {
   type TaskCategory,
 } from './types'
 
-const CUSTOM_NAME_MAX = 24
-
-/** Lowercase without accents or extra spaces, to tell whether two category names are the same. */
-const sameName = (text: string) =>
-  text.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim().toLowerCase()
-
 type Selection = { kind: 'builtin'; key: TaskCategory } | { kind: 'custom'; custom: CustomCategory }
 
 /**
  * "Nova tarefa" form. Mount it only while open (the parent renders it conditionally) so every
  * opening starts with a clean form.
  *
- * `customCategories` are the user-made categories already in use in this circle, offered again here
- * next to the built-in ones; "Nova categoria" makes another one (a name and a color).
+ * Next to the built-in categories it offers the user's own (made in "Nova categoria" here, or edited
+ * and deleted in Minha conta). "Nova categoria" opens a small modal; tapping outside it closes it.
  */
 export function NewTaskModal({
   members,
-  customCategories = [],
   onClose,
   onSubmit,
 }: {
   members: FamilyMember[]
-  customCategories?: CustomCategory[]
   onClose: () => void
   onSubmit: (input: NewTaskInput) => Promise<void>
 }) {
@@ -56,11 +50,8 @@ export function NewTaskModal({
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
   const [selection, setSelection] = useState<Selection>({ kind: 'builtin', key: 'outro' })
-  const [createdCategories, setCreatedCategories] = useState<CustomCategory[]>([])
-  const [creating, setCreating] = useState(false)
-  const [newName, setNewName] = useState('')
-  const [newColor, setNewColor] = useState(CUSTOM_CATEGORY_COLORS[0])
-  const [newAttempted, setNewAttempted] = useState(false)
+  const { categories, create: createCategory } = useTaskCategories()
+  const [categoryModalOpen, setCategoryModalOpen] = useState(false)
   // Starts on today; null until the user picks another day.
   const [pickedDay, setPickedDay] = useState<string | null>(null)
   const dayKey = pickedDay ?? todayKey
@@ -75,35 +66,17 @@ export function NewTaskModal({
   const scroll = useRef<ScrollView>(null)
   const timeFieldY = useRef(0)
 
-  // The custom categories to choose from: the ones in use, plus the ones made in this form.
-  const customs = [...customCategories, ...createdCategories].filter(
-    (c, i, all) => all.findIndex((other) => sameName(other.label) === sameName(c.label)) === i
-  )
+  // The user's own categories, offered next to the built-in ones.
+  const customs: CustomCategory[] = categories.map((c) => ({ label: c.label, color: c.color }))
 
   const titleError = title.trim().length >= 2 ? undefined : 'Digite um título, com pelo menos 2 letras.'
   const time = parseTimeInput(timeText)
   const timeError = time ? undefined : 'Informe o horário no formato HH:MM, por exemplo 09:30.'
 
-  const trimmedName = newName.trim().replace(/\s+/g, ' ')
-  const nameTaken =
-    Object.values(TASK_CATEGORIES).some((c) => sameName(c.label) === sameName(trimmedName)) ||
-    customs.some((c) => sameName(c.label) === sameName(trimmedName))
-  const newNameError =
-    trimmedName.length < 2
-      ? 'Digite o nome da categoria, com pelo menos 2 letras.'
-      : nameTaken
-        ? 'Já existe uma categoria com este nome.'
-        : undefined
-
-  function addCategory() {
-    setNewAttempted(true)
-    if (newNameError) return
-    const created = { label: trimmedName, color: newColor }
-    setCreatedCategories((prev) => [...prev, created])
-    setSelection({ kind: 'custom', custom: created })
-    setCreating(false)
-    setNewName('')
-    setNewAttempted(false)
+  // Made in the category modal: saved to the account and selected for this task.
+  async function handleCreateCategory(fields: { label: string; color: string }) {
+    const created = await createCategory(fields)
+    setSelection({ kind: 'custom', custom: { label: created.label, color: created.color } })
   }
 
   async function handleSubmit() {
@@ -195,8 +168,7 @@ export function NewTaskModal({
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel="Criar nova categoria"
-                accessibilityState={{ expanded: creating }}
-                onPress={() => setCreating((open) => !open)}
+                onPress={() => setCategoryModalOpen(true)}
                 className="flex-row items-center gap-1 px-3 py-2 rounded-full active:opacity-70"
                 style={{ borderWidth: 1.4, borderStyle: 'dashed', borderColor: '#11375C' }}
               >
@@ -204,50 +176,6 @@ export function NewTaskModal({
                 <Text className="font-hanken-bold text-xs" style={{ color: '#11375C' }}>Nova categoria</Text>
               </Pressable>
             </View>
-
-            {creating ? (
-              <View className="mt-3 rounded-2xl border border-hairline p-3" style={{ backgroundColor: 'rgba(17,55,92,0.03)' }}>
-                <TextInput
-                  value={newName}
-                  onChangeText={setNewName}
-                  placeholder="Nome da categoria"
-                  placeholderTextColor="#606E78"
-                  maxLength={CUSTOM_NAME_MAX}
-                  autoFocus
-                  returnKeyType="done"
-                  onSubmitEditing={addCategory}
-                  accessibilityLabel="Nome da nova categoria"
-                  accessibilityHint={newAttempted ? newNameError : undefined}
-                  className={`min-h-[48px] rounded-2xl border-[1.6px] ${newAttempted && newNameError ? 'border-terracotta' : 'border-hairline'} bg-white px-4 font-hanken-medium text-[15px] text-ink`}
-                />
-                <FieldError message={newAttempted ? newNameError : undefined} />
-                <View className="flex-row items-center gap-3 mt-3">
-                  {CUSTOM_CATEGORY_COLORS.map((color) => (
-                    <Pressable
-                      key={color}
-                      accessibilityRole="button"
-                      accessibilityLabel={`Cor ${color}`}
-                      accessibilityState={{ selected: newColor === color }}
-                      onPress={() => setNewColor(color)}
-                      hitSlop={6}
-                      className="w-8 h-8 rounded-full items-center justify-center active:opacity-70"
-                      style={{ backgroundColor: color }}
-                    >
-                      {newColor === color ? <MaterialIcons name="check" size={18} color="#FFFFFF" /> : null}
-                    </Pressable>
-                  ))}
-                </View>
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel="Adicionar categoria"
-                  onPress={addCategory}
-                  className="min-h-[44px] rounded-2xl flex-row items-center justify-center gap-2 mt-3 bg-navy active:opacity-90"
-                >
-                  <MaterialIcons name="check" size={18} color="#FFFFFF" />
-                  <Text className="font-hanken-bold text-sm text-white">Adicionar categoria</Text>
-                </Pressable>
-              </View>
-            ) : null}
 
             <FieldLabel>Dia</FieldLabel>
             <Text className="font-hanken-bold text-navy text-[15px] mb-2">{dayLabel(dayKey)}</Text>
@@ -304,6 +232,14 @@ export function NewTaskModal({
           </Pressable>
           <CancelButton onPress={onClose} />
         </View>
+
+        {categoryModalOpen ? (
+          <CategoryModal
+            existing={categories}
+            onClose={() => setCategoryModalOpen(false)}
+            onSubmit={handleCreateCategory}
+          />
+        ) : null}
       </KeyboardAvoidingView>
     </Modal>
   )

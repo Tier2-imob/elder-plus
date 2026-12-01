@@ -4,6 +4,7 @@ import * as SplashScreen from 'expo-splash-screen'
 import { useEffect } from 'react'
 
 import { AccountProvider, useAccount } from '@/state/account-context'
+import { TaskCategoriesProvider } from '@/state/task-categories-context'
 import '../../global.css'
 
 SplashScreen.preventAutoHideAsync()
@@ -59,7 +60,9 @@ export default function RootLayout() {
 
   return (
     <AccountProvider>
-      <RootNavigator fontsReady={!!(fontsLoaded || fontError)} />
+      <TaskCategoriesProvider>
+        <RootNavigator fontsReady={!!(fontsLoaded || fontError)} />
+      </TaskCategoriesProvider>
     </AccountProvider>
   )
 }
