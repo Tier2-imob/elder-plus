@@ -23,16 +23,6 @@ export type UserProfile = {
   circleIds: string[]
 }
 
-/** businesses/{businessId}/reviews/{reviewId} document (+ its id). */
-export type ReviewDoc = {
-  id: string
-  rating: number
-  comment: string
-  author: string
-  authorUid: string
-  createdAt: Timestamp | null
-}
-
 /** users/{uid}/tasks/{taskId} document (+ its id). */
 export type TaskDoc = {
   id: string

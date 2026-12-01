@@ -43,8 +43,6 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
       <Stack.Screen name="signup" />
       <Stack.Screen name="forgot-password" />
       <Stack.Screen name="(tabs)" />
-      <Stack.Screen name="discover" />
-      <Stack.Screen name="business" />
       <Stack.Screen name="documents" />
       <Stack.Screen name="account" />
     </Stack>

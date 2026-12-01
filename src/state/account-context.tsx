@@ -20,7 +20,6 @@ import {
 import type { AuthUser } from '@/services/firebase/auth';
 import * as auth from '@/services/firebase/auth';
 import { TimeoutError } from '@/services/with-timeout';
-import * as favorites from '@/services/firebase/favorites';
 import type { UserProfile } from '@/services/firebase/types';
 import * as users from '@/services/firebase/users';
 import { clearAllCaches, readCache, writeCache } from '@/services/local-cache';
@@ -50,9 +49,6 @@ type AccountContextValue = {
     /** Why the user was signed out without asking (e.g. the password was changed), if so. */
     sessionNotice: string | undefined
     clearSessionNotice: () => void
-    favorites: Set<string>
-    toggleFavorite: (id: string) => void
-    isFavorite: (id: string) => boolean
 }
 
 const AccountContext = createContext<AccountContextValue | undefined>(undefined)
@@ -62,13 +58,7 @@ export function AccountProvider({ children }: { children: ReactNode }){
     const [loading, setLoading] = useState(true)
     // Why the user was signed out without asking (shown on the sign-in screens until the next sign-in).
     const [sessionNotice, setSessionNotice] = useState<string | undefined>(undefined)
-    const [favoriteIds, setFavoriteIds] = useState<Set<string>>(new Set())
     const [, setProfileError] = useState<string | undefined>(undefined)
-
-    const favoritesRef = useRef(favoriteIds)
-    useEffect(() => {
-        favoritesRef.current = favoriteIds
-    }, [favoriteIds])
 
     // UIDs whose profile was just created/confirmed by an explicit signUp/signInWithGoogle call.
     // The sign-UP paths await createProfile before returning, then set the account directly. The
@@ -78,17 +68,6 @@ export function AccountProvider({ children }: { children: ReactNode }){
     // account the explicit path is about to set. It never masks the genuine no-profile case
     // (Google mode:'signin' / an interrupted signup), because those uids are never recorded here.
     const provisioningUidsRef = useRef<Set<string>>(new Set())
-
-    // Load favorites for a signed-in uid; never throws (empties the set on failure).
-    const loadFavorites = useCallback(async (uid: string) => {
-        try {
-            const ids = await favorites.listFavorites(uid)
-            setFavoriteIds(new Set(ids))
-        } catch (e) {
-            console.warn('favorites load failed', e)
-            setFavoriteIds(new Set())
-        }
-    }, [])
 
     // Shared account resolver: read the profile for a known-authenticated user and commit the
     // account state (the same `account` RootNavigator reacts to). Used by both the auth-state
@@ -114,11 +93,9 @@ export function AccountProvider({ children }: { children: ReactNode }){
             setAccount(next)
             setSessionNotice(undefined)
             void writeCache(ACCOUNT_CACHE_KEY, next)
-            // Favorites are not needed to show the first screen: load them without blocking.
-            void loadFavorites(user.uid)
             return next
         },
-        [loadFavorites]
+        []
     )
 
     useEffect(() => {
@@ -126,7 +103,6 @@ export function AccountProvider({ children }: { children: ReactNode }){
             try {
                 if (!user) {
                     setAccount(null)
-                    setFavoriteIds(new Set())
                     // Session over (logout, revoked or expired): wipe every cached entry from the
                     // device — profile and the circle's tasks — not just the account.
                     void clearAllCaches()
@@ -157,7 +133,6 @@ export function AccountProvider({ children }: { children: ReactNode }){
                 // profile write, or a Google mode:'signin' with no Elder profile): treat as
                 // signed-out at the app layer + surface a one-time error.
                 setAccount(null)
-                setFavoriteIds(new Set())
                 void clearAllCaches()
                 setProfileError('Não foi possível carregar seu perfil. Entre novamente.')
             } finally {
@@ -302,31 +277,6 @@ export function AccountProvider({ children }: { children: ReactNode }){
         }
     }, [account])
 
-    const toggleFavorite = useCallback((id: string) => {
-        if (!account) return
-        const wasFavorite = favoritesRef.current.has(id)
-        setFavoriteIds((prev) => {
-            const next = new Set(prev)
-            if (wasFavorite) next.delete(id)
-            else next.add(id)
-            return next
-        })
-        const op = wasFavorite
-            ? favorites.removeFavorite(account.uid, id)
-            : favorites.addFavorite(account.uid, id)
-        op.catch((e) => {
-            console.warn('toggleFavorite failed', e)
-            setFavoriteIds((prev) => {
-                const next = new Set(prev)
-                if (wasFavorite) next.add(id)
-                else next.delete(id)
-                return next
-            })
-        })
-    }, [account])
-
-    const isFavorite = useCallback((id: string) => favoriteIds.has(id), [favoriteIds])
-
     const value = useMemo(
         () => ({
             account,
@@ -339,9 +289,6 @@ export function AccountProvider({ children }: { children: ReactNode }){
             requestPasswordReset,
             sessionNotice,
             clearSessionNotice,
-            favorites: favoriteIds,
-            toggleFavorite,
-            isFavorite,
         }),
         [
             account,
@@ -354,9 +301,6 @@ export function AccountProvider({ children }: { children: ReactNode }){
             requestPasswordReset,
             sessionNotice,
             clearSessionNotice,
-            favoriteIds,
-            toggleFavorite,
-            isFavorite,
         ]
     )
 

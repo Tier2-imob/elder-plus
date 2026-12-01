@@ -7,11 +7,11 @@ import { CareTasksProvider } from '@/state/care-tasks-context'
 import { CircleProvider } from '@/state/circle-context'
 
 function navKeyOf(routeName: string): NavKey {
-  return routeName === 'care' || routeName === 'favorites' ? routeName : 'explore'
+  return routeName === 'care' ? 'care' : 'explore'
 }
 
 /**
- * Explorar, Cuidados and Favoritos as tabs: both stay mounted once visited, so switching between them is
+ * Explorar and Cuidados as tabs: both stay mounted once visited, so switching between them is
  * instant and never refetches. The FloatingNav is the tab bar and is drawn once here (not by each
  * screen), so it persists while the screens change and its selection animates. The circle and tasks
  * providers wrap both so they share one live state.
@@ -35,7 +35,6 @@ export default function TabsLayout() {
         >
           <Tabs.Screen name="explore" />
           <Tabs.Screen name="care" />
-          <Tabs.Screen name="favorites" />
         </Tabs>
       </CareTasksProvider>
     </CircleProvider>
