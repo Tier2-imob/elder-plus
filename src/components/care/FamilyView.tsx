@@ -427,12 +427,68 @@ export function FamilyView({
       Number(a.permissions.includes('emergencia'))
   )
 
-  const emergencyContacts = members.filter(
-    (m) => m.permissions.includes('emergencia') && m.phone && !m.isSelf
-  )
+  // Everyone marked as an emergency contact. The viewer is included (shown as "Você"), and a contact
+  // without a phone is still listed, so the circle always sees who it is.
+  const emergencyContacts = members.filter((m) => m.permissions.includes('emergencia'))
 
   return (
     <View>
+      {/* Contato de emergência: o primeiro bloco da aba, bem à vista, com ligação de um toque. */}
+      <View
+        className="rounded-2xl p-4 mb-4"
+        style={{ backgroundColor: 'rgba(192,57,43,0.07)', borderWidth: 1.6, borderColor: '#C0392B' }}
+      >
+        <View className="flex-row items-center gap-2 mb-3">
+          <MaterialIcons name="emergency" size={22} color="#C0392B" />
+          <Text accessibilityRole="header" className="font-hanken-extrabold text-[17px]" style={{ color: '#A93226' }}>
+            {emergencyContacts.length > 1 ? 'Contatos de emergência' : 'Contato de emergência'}
+          </Text>
+        </View>
+
+        {emergencyContacts.length === 0 ? (
+          <Text className="font-hanken text-ink text-[15px] leading-[22px]">
+            Nenhum contato de emergência definido.
+            {personInfo?.canEdit
+              ? ' Escolha quem será em "Membros", tocando em Editar e marcando "Contato de emergência".'
+              : ' Peça a quem gerencia o círculo para escolher.'}
+          </Text>
+        ) : (
+          emergencyContacts.map((contact, index) => (
+            <View
+              key={contact.id}
+              className={`flex-row items-center gap-3 ${index > 0 ? 'mt-3 pt-3' : ''}`}
+              style={index > 0 ? { borderTopWidth: 1, borderTopColor: 'rgba(192,57,43,0.25)' } : undefined}
+            >
+              <View className="flex-1">
+                <Text className="font-hanken-extrabold text-navy text-[18px]" numberOfLines={1}>
+                  {contact.isSelf ? `${contact.name} (você)` : contact.name}
+                </Text>
+                <Text className="font-hanken text-muted text-[14px]" numberOfLines={1}>
+                  {contact.role}
+                </Text>
+                {contact.phone ? (
+                  <Text className="font-hanken-medium text-ink text-[15px]">{formatPhone(contact.phone)}</Text>
+                ) : (
+                  <Text className="font-hanken text-muted text-[14px]">Telefone não cadastrado</Text>
+                )}
+              </View>
+              {contact.phone && !contact.isSelf ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`Ligar para ${contact.name}, ${formatPhone(contact.phone)}`}
+                  onPress={() => void Linking.openURL(`tel:${contact.phone}`)}
+                  className="min-h-[56px] px-5 flex-row items-center justify-center gap-2 rounded-2xl active:opacity-80"
+                  style={{ backgroundColor: '#C0392B' }}
+                >
+                  <MaterialIcons name="call" size={22} color="#FFFFFF" />
+                  <Text className="font-hanken-bold text-base text-white">Ligar</Text>
+                </Pressable>
+              ) : null}
+            </View>
+          ))
+        )}
+      </View>
+
       {/* A pessoa assistida: nome, nascimento, telefone e "Editar dados" */}
       <View className="p-4 rounded-2xl mb-6" style={{ backgroundColor: 'rgba(17,55,92,0.05)' }}>
         <View className="flex-row items-center gap-3">
@@ -466,28 +522,7 @@ export function FamilyView({
           </Pressable>
         ) : null}
 
-        {/* Ficha rápida: contatos de emergência (ligar) e medicamentos em uso, tudo à vista. */}
-        {emergencyContacts.length ? (
-          <View className="mt-4">
-            <Text className="font-hanken-bold text-navy text-base mb-2">Contatos de emergência</Text>
-            {emergencyContacts.map((contact) => (
-              <Pressable
-                key={contact.id}
-                accessibilityRole="button"
-                accessibilityLabel={`Ligar para ${contact.name}, ${formatPhone(contact.phone ?? '')}`}
-                onPress={() => void Linking.openURL(`tel:${contact.phone}`)}
-                className="min-h-[56px] flex-row items-center gap-3 rounded-2xl px-4 mb-2 bg-white active:opacity-70"
-              >
-                <MaterialIcons name="call" size={20} color="#C0392B" />
-                <View className="flex-1">
-                  <Text className="font-hanken-bold text-navy text-base">{contact.name}</Text>
-                  <Text className="font-hanken text-muted text-sm">{formatPhone(contact.phone ?? '')}</Text>
-                </View>
-              </Pressable>
-            ))}
-          </View>
-        ) : null}
-
+        {/* Ficha rápida: medicamentos em uso, tudo à vista. */}
         {personInfo?.medications ? (
           <View className="mt-4">
             <Text className="font-hanken-bold text-navy text-base mb-2">Medicamentos em uso</Text>
