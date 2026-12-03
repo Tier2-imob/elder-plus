@@ -1,6 +1,7 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 import { Pressable, Text, View } from 'react-native'
 
+import { groupMedications } from '@/services/medication-groups'
 import type { WeekTaskSummary } from '@/services/week-summary'
 
 import { HealthCardsSection } from './HealthCardsSection'
@@ -326,17 +327,33 @@ export function HealthView({
           </Text>
         </View>
       ) : (
-        medications.map((medication) => (
-          <MedicationCard
-            key={medication.id}
-            medication={medication}
-            nowTime={nowTime}
-            onRecordDose={(time, taken) => onRecordDose(medication.id, time, taken)}
-            onUndoDose={(time) => onUndoDose(medication.id, time)}
-            onEdit={() => onEditMedication(medication)}
-            readOnly={readOnly}
-          />
-        ))
+        // The order the client asked for: what is to be taken today, then what is running out, then the rest.
+        (() => {
+          const groups = groupMedications(medications, LOW_STOCK_THRESHOLD)
+          const sections = [
+            { key: 'today', title: 'Para hoje', list: groups.today },
+            { key: 'low', title: 'Estoque baixo', list: groups.lowStock },
+            { key: 'others', title: 'Demais medicamentos', list: groups.others },
+          ].filter((section) => section.list.length > 0)
+          return sections.map((section) => (
+            <View key={section.key}>
+              <Text accessibilityRole="header" className="font-hanken-bold text-navy text-lg mb-3 mt-1">
+                {section.title}
+              </Text>
+              {section.list.map((medication) => (
+                <MedicationCard
+                  key={medication.id}
+                  medication={medication}
+                  nowTime={nowTime}
+                  onRecordDose={(time, taken) => onRecordDose(medication.id, time, taken)}
+                  onUndoDose={(time) => onUndoDose(medication.id, time)}
+                  onEdit={() => onEditMedication(medication)}
+                  readOnly={readOnly}
+                />
+              ))}
+            </View>
+          ))
+        })()
       )}
     </View>
   )
