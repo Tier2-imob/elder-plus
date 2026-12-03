@@ -20,6 +20,8 @@ import * as tasks from '@/services/firebase/tasks';
 import type { TaskDoc } from '@/services/firebase/types';
 import { readCache, writeCache } from '@/services/local-cache';
 import { useCircle } from '@/state/circle-context';
+import { occurrenceDays } from '@/services/recurrence';
+import { dayLabel } from '@/services/week';
 import { toTask } from '@/state/task-mapper';
 
 /** TaskDoc as stored in the local cache (Timestamp is not JSON-serializable). */
@@ -58,6 +60,8 @@ type CareTasksValue = {
   assignTo: (taskId: string, assigneeId: string) => Promise<void>
   changeCategory: (taskId: string, category: TaskCategory) => Promise<void>
   remove: (taskId: string) => Promise<void>
+  /** Delete a repeating task and all the later ones of its series. */
+  removeSeriesFrom: (taskId: string) => Promise<void>
 }
 
 const CareTasksContext = createContext<CareTasksValue | undefined>(undefined)
@@ -230,14 +234,53 @@ export function CareTasksProvider({ children }: { children: ReactNode }) {
   const create = useCallback(
     async (input: NewTaskInput, createdByName: string): Promise<void> => {
       if (!circleId || !membership) throw new Error('No circle to create the task in')
-      await tasks.createTask(circleId, {
-        ...input,
+      const { recurrence, ...single } = input
+      const base = {
+        ...single,
         assignee: input.assigneeId ? members.find((m) => m.uid === input.assigneeId)?.name : undefined,
         icon: input.customCategory ? 'label' : TASK_CATEGORIES[input.category].icon,
         createdBy: { uid: membership.uid, name: createdByName },
-      })
+      }
+
+      if (!recurrence || recurrence.freq === 'none') {
+        await tasks.createTask(circleId, base)
+        return
+      }
+
+      // A repeating task is one ordinary task per day, all created together and sharing a seriesId.
+      const seriesId = `s${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`
+      const stored =
+        recurrence.freq === 'days'
+          ? { freq: 'days' as const, weeks: recurrence.weeks, days: recurrence.days }
+          : { freq: recurrence.freq, weeks: recurrence.weeks }
+      await tasks.createTasks(
+        circleId,
+        occurrenceDays(input.dayKey, recurrence).map((dayKey) => ({
+          ...base,
+          dayKey,
+          day: dayLabel(dayKey),
+          seriesId,
+          recurrence: stored,
+        }))
+      )
     },
     [circleId, membership, members]
+  )
+
+  // Deletes a repeating task and every later one of its series (the ones before it stay).
+  const removeSeriesFrom = useCallback(
+    async (taskId: string): Promise<void> => {
+      if (!circleId) return
+      const from = docs.find((d) => d.id === taskId)
+      if (!from?.seriesId) return
+      const ids = docs.filter((d) => d.seriesId === from.seriesId && d.dayKey >= from.dayKey).map((d) => d.id)
+      try {
+        await tasks.deleteTasks(circleId, ids)
+      } catch (e) {
+        console.warn('deleteTasks failed', e)
+      }
+    },
+    [circleId, docs]
   )
 
   const names = useMemo(
@@ -261,8 +304,9 @@ export function CareTasksProvider({ children }: { children: ReactNode }) {
       assignTo,
       changeCategory,
       remove,
+      removeSeriesFrom,
     }),
-    [docs, names, tasksLoading, membership, create, complete, report, clearReport, uncomplete, rescheduleTime, assignTo, changeCategory, remove]
+    [docs, names, tasksLoading, membership, create, complete, report, clearReport, uncomplete, rescheduleTime, assignTo, changeCategory, remove, removeSeriesFrom]
   )
 
   return <CareTasksContext.Provider value={value}>{children}</CareTasksContext.Provider>

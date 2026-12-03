@@ -13,6 +13,15 @@ import {
 
 import { useToday } from '@/hooks/useToday'
 import { sameName } from '@/services/task-categories'
+import {
+  REPEAT_WEEKS,
+  WEEKDAY_SHORT,
+  isValidRecurrence,
+  occurrenceDays,
+  weekdayIndexOf,
+  type Recurrence,
+  type WeekdayIndex,
+} from '@/services/recurrence'
 import { maskTime, parseTimeInput } from '@/services/time-input'
 import { useTaskCategories } from '@/state/task-categories-context'
 import { dayLabel } from '@/services/week'
@@ -56,6 +65,10 @@ export function NewTaskModal({
   const [pickedDay, setPickedDay] = useState<string | null>(null)
   const dayKey = pickedDay ?? todayKey
   const [timeText, setTimeText] = useState('')
+  // Repeating: how often, on which weekdays (for "Dias da semana") and for how many weeks.
+  const [repeat, setRepeat] = useState<'none' | 'daily' | 'weekly' | 'days'>('none')
+  const [repeatDays, setRepeatDays] = useState<WeekdayIndex[]>(() => [weekdayIndexOf(todayKey)])
+  const [repeatWeeks, setRepeatWeeks] = useState(4)
   const [assignee, setAssignee] = useState<string | undefined>(undefined)
   const [attempted, setAttempted] = useState(false)
   const [submitting, setSubmitting] = useState(false)
@@ -73,6 +86,20 @@ export function NewTaskModal({
   const time = parseTimeInput(timeText)
   const timeError = time ? undefined : 'Informe o horário no formato HH:MM, por exemplo 09:30.'
 
+  const recurrence: Recurrence =
+    repeat === 'none'
+      ? { freq: 'none' }
+      : repeat === 'days'
+        ? { freq: 'days', days: repeatDays, weeks: repeatWeeks }
+        : { freq: repeat, weeks: repeatWeeks }
+  const repeatError = isValidRecurrence(recurrence) ? undefined : 'Escolha pelo menos um dia da semana.'
+  const occurrences = repeatError ? [] : occurrenceDays(dayKey, recurrence)
+  const shortDate = (key: string) => `${key.slice(8)}/${key.slice(5, 7)}`
+
+  function toggleRepeatDay(index: WeekdayIndex) {
+    setRepeatDays((prev) => (prev.includes(index) ? prev.filter((d) => d !== index) : [...prev, index].sort()) as WeekdayIndex[])
+  }
+
   // Made in the category modal: saved to the account and selected for this task.
   async function handleCreateCategory(fields: { label: string; color: string }) {
     const created = await createCategory(fields)
@@ -82,7 +109,7 @@ export function NewTaskModal({
   async function handleSubmit() {
     if (submitting) return
     setAttempted(true)
-    if (titleError || timeError || !time) return
+    if (titleError || timeError || !time || repeatError) return
 
     const trimmedDescription = description.trim()
 
@@ -97,6 +124,7 @@ export function NewTaskModal({
         dayKey,
         day: dayLabel(dayKey),
         time,
+        recurrence: repeat === 'none' ? undefined : recurrence,
         assigneeId: assignee,
       })
       onClose()
@@ -197,6 +225,60 @@ export function NewTaskModal({
               className={`min-h-[52px] rounded-2xl border-[1.6px] ${attempted && timeError ? 'border-terracotta' : 'border-hairline'} bg-white px-4 font-hanken-medium text-[15px] text-ink`}
             />
             <FieldError message={attempted ? timeError : undefined} />
+
+            <FieldLabel>Repetir</FieldLabel>
+            <View className="flex-row flex-wrap gap-2">
+              {(
+                [
+                  ['none', 'Não repete'],
+                  ['daily', 'Todo dia'],
+                  ['weekly', 'Toda semana'],
+                  ['days', 'Dias da semana'],
+                ] as const
+              ).map(([key, label]) => (
+                <Chip key={key} label={label} active={repeat === key} onPress={() => setRepeat(key)} />
+              ))}
+            </View>
+
+            {repeat === 'days' ? (
+              <>
+                <FieldLabel>Em quais dias</FieldLabel>
+                <View className="flex-row flex-wrap gap-2">
+                  {WEEKDAY_SHORT.map((label, i) => (
+                    <Chip
+                      key={label}
+                      label={label}
+                      active={repeatDays.includes(i as WeekdayIndex)}
+                      onPress={() => toggleRepeatDay(i as WeekdayIndex)}
+                    />
+                  ))}
+                </View>
+                <FieldError message={repeatError} />
+              </>
+            ) : null}
+
+            {repeat !== 'none' ? (
+              <>
+                <FieldLabel>Repetir por</FieldLabel>
+                <View className="flex-row flex-wrap gap-2">
+                  {REPEAT_WEEKS.map((weeks) => (
+                    <Chip
+                      key={weeks}
+                      label={`${weeks} semanas`}
+                      active={repeatWeeks === weeks}
+                      onPress={() => setRepeatWeeks(weeks)}
+                    />
+                  ))}
+                </View>
+                {occurrences.length > 0 ? (
+                  <Text className="font-hanken-medium text-navy text-[14px] leading-5 mt-3">
+                    {occurrences.length === 1
+                      ? `Vai criar 1 tarefa, em ${shortDate(occurrences[0])}.`
+                      : `Vai criar ${occurrences.length} tarefas, de ${shortDate(occurrences[0])} a ${shortDate(occurrences[occurrences.length - 1])}.`}
+                  </Text>
+                ) : null}
+              </>
+            ) : null}
 
             <FieldLabel optional>Responsável</FieldLabel>
             <View className="flex-row flex-wrap gap-2">

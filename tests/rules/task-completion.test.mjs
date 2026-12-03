@@ -1,7 +1,7 @@
 // Concluir tarefas: quem tem `concluir-tarefas` conclui, desmarca, confirma e devolve; quem só edita a
 // rotina não toca na conclusão; a pessoa responsável pela tarefa pode avisar que a fez (e desfazer o
 // próprio aviso), e o gestor confirma ou devolve a tarefa a pendente.
-import { collection, deleteField, doc, setDoc, addDoc, updateDoc, serverTimestamp } from 'firebase/firestore'
+import { collection, deleteField, doc, setDoc, addDoc, updateDoc, serverTimestamp, writeBatch } from 'firebase/firestore'
 
 import { check, scenario, setup } from './helpers.mjs'
 
@@ -78,6 +78,30 @@ scenario('task-completion', async () => {
   await check('quem edita a rotina cria tarefa pendente', true, () => addDoc(collection(bia, 'circles', 'c1', 'tasks'), newTask()))
   await check('nao cria tarefa ja concluida', false, () => addDoc(collection(bia, 'circles', 'c1', 'tasks'), newTask({ done: true })))
   await check('nao cria tarefa ja com aviso', false, () => addDoc(collection(bia, 'circles', 'c1', 'tasks'), newTask({ awaitingBy: { uid: 'bia', name: 'bia' } })))
+
+  // ─── Tarefa que se repete: uma tarefa por dia, criadas (e apagadas) juntas num lote ───
+  const series = (db, count, over = (i) => ({})) => {
+    const batch = writeBatch(db)
+    const refs = []
+    for (let i = 0; i < count; i++) {
+      const ref = doc(collection(db, 'circles', 'c1', 'tasks'))
+      refs.push(ref)
+      batch.set(ref, newTask({ seriesId: 'serie1', recurrence: { freq: 'daily', weeks: 2 }, dayKey: `2026-12-${String(2 + i).padStart(2, '0')}`, ...over(i) }))
+    }
+    return { batch, refs }
+  }
+  await check('quem edita a rotina cria uma serie de tarefas num lote', true, () => series(bia, 14).batch.commit())
+  await check('uma tarefa ja concluida no lote derruba o lote todo', false, () => series(bia, 3, (i) => (i === 1 ? { done: true } : {})).batch.commit())
+  await check('quem so conclui tarefas nao cria a serie', false, () => series(dan, 3).batch.commit())
+  const toDelete = series(bia, 3)
+  await toDelete.batch.commit()
+  const deletion = (db) => {
+    const batch = writeBatch(db)
+    toDelete.refs.forEach((ref) => batch.delete(doc(db, 'circles', 'c1', 'tasks', ref.id)))
+    return batch.commit()
+  }
+  await check('quem so conclui tarefas nao apaga a serie', false, () => deletion(dan))
+  await check('quem edita a rotina apaga o resto da serie num lote', true, () => deletion(bia))
 
   // ─── Circulo inativo: somente leitura ───
   await admin(async (db) => updateDoc(doc(db, 'circles', 'c1'), { status: 'inativo' }))

@@ -1,6 +1,8 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 import { useState } from 'react'
-import { Modal, ScrollView, Text, View } from 'react-native'
+import { Modal, Pressable, ScrollView, Text, View } from 'react-native'
+
+import { useCareTasks } from '@/state/care-tasks-context'
 
 import { AwaitingNote, TaskCompletionActions } from './TaskCompletionActions'
 import { CancelButton, Chip, GhostButton, MemberOptions, ModalSheet, TimeOptions } from './TaskPickers'
@@ -71,6 +73,8 @@ export function TaskDetailsModal({
   readOnly?: boolean
 }) {
   const [view, setView] = useState<'details' | 'reschedule' | 'assign' | 'category'>('details')
+  const [confirmSeriesDelete, setConfirmSeriesDelete] = useState(false)
+  const { removeSeriesFrom } = useCareTasks()
 
   const category = categoryMetaOf(task)
   const status: TaskStatus = done ? 'concluida' : task.awaiting ? 'aguardando' : (task.status ?? 'pendente')
@@ -80,6 +84,7 @@ export function TaskDetailsModal({
 
   function close() {
     setView('details')
+    setConfirmSeriesDelete(false)
     onClose()
   }
 
@@ -162,6 +167,7 @@ export function TaskDetailsModal({
                 <Text className="font-hanken-extrabold text-navy text-[20px] leading-6 mb-2">{task.title}</Text>
 
                 <DetailRow icon="schedule" label="Quando" value={`${task.day} · ${task.time}`} />
+                {task.repeats ? <DetailRow icon="repeat" label="Repete" value={task.repeats} /> : null}
                 <DetailRow
                   icon="person"
                   label="Responsável"
@@ -204,6 +210,24 @@ export function TaskDetailsModal({
                   </>
                 )}
               </View>
+
+              {task.seriesId && !readOnly ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={confirmSeriesDelete ? 'Confirmar: excluir esta tarefa e as próximas da série' : 'Excluir esta tarefa e as próximas da série'}
+                  onPress={() => {
+                    if (!confirmSeriesDelete) return setConfirmSeriesDelete(true)
+                    void removeSeriesFrom(task.id)
+                    close()
+                  }}
+                  className="min-h-[48px] items-center justify-center mt-3 rounded-2xl active:opacity-70"
+                  style={{ backgroundColor: 'rgba(192,57,43,0.08)' }}
+                >
+                  <Text className="font-hanken-bold text-sm" style={{ color: '#C0392B' }}>
+                    {confirmSeriesDelete ? 'Toque de novo para confirmar' : 'Excluir esta e as próximas'}
+                  </Text>
+                </Pressable>
+              ) : null}
 
               <CancelButton label="Fechar" onPress={close} />
             </>

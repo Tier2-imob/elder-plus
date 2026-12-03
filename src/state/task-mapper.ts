@@ -2,7 +2,14 @@ import type MaterialIcons from '@expo/vector-icons/MaterialIcons'
 
 import { TASK_CATEGORIES, type Task, type TaskCategory } from '@/components/care/types'
 import type { TaskDoc } from '@/services/firebase/types'
+import { describeRecurrence, type Recurrence, type WeekdayIndex } from '@/services/recurrence'
 import { dayLabel, resolveDayKey } from '@/services/week'
+
+/** The stored recurrence of a task doc as a Recurrence (a stored series is never "none"). */
+function recurrenceOf(stored: NonNullable<TaskDoc['recurrence']>): Recurrence {
+  if (stored.freq === 'days') return { freq: 'days', days: (stored.days ?? []) as WeekdayIndex[], weeks: stored.weeks }
+  return { freq: stored.freq, weeks: stored.weeks }
+}
 
 function isTaskCategory(value: string | undefined): value is TaskCategory {
   return value !== undefined && value in TASK_CATEGORIES
@@ -29,6 +36,8 @@ export function toTask(doc: TaskDoc, names: Map<string, string>, now: Date = new
     assignee: doc.assigneeId ? names.get(doc.assigneeId) : undefined,
     category: isTaskCategory(doc.category) ? doc.category : undefined,
     customCategory: doc.customCategory?.label ? doc.customCategory : undefined,
+    seriesId: doc.seriesId,
+    repeats: doc.recurrence ? describeRecurrence(recurrenceOf(doc.recurrence), dayKey) : undefined,
     // Waiting for confirmation only while the task is not concluded.
     awaiting: !doc.done && doc.awaitingBy?.uid ? { uid: doc.awaitingBy.uid, name: doc.awaitingBy.name } : undefined,
     description: doc.description,

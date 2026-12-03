@@ -1,5 +1,7 @@
 import type MaterialIcons from '@expo/vector-icons/MaterialIcons'
 
+import type { Recurrence } from '@/services/recurrence'
+
 // ─── Tipos compartilhados da área Cuidados (privada da família) ───────────────
 
 export type TaskCategory =
@@ -56,6 +58,9 @@ export type Task = {
   day: string
   icon: keyof typeof MaterialIcons.glyphMap
   category?: TaskCategory
+  /** Set on every task of a repeating series; `repeats` says it in words ("Todo dia, por 4 semanas"). */
+  seriesId?: string
+  repeats?: string
   /** The person in charge said it is done and a manager still has to confirm it. */
   awaiting?: { uid: string; name: string }
   /** Set when the task has a user-made category; `category` is then only a fallback. */
@@ -79,6 +84,8 @@ export type NewTaskInput = {
   category: TaskCategory
   /** A user-made category; when set, `category` is 'outro' and only keeps the icon family. */
   customCategory?: CustomCategory
+  /** Repeat the task: one task per day it falls on, all created together. */
+  recurrence?: Recurrence
   dayKey: string
   day: string
   time: string

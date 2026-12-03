@@ -10,6 +10,7 @@ import {
   serverTimestamp,
   Timestamp,
   updateDoc,
+  writeBatch,
   type DocumentData,
   type QueryDocumentSnapshot,
   type Unsubscribe,
@@ -27,6 +28,9 @@ export type NewTaskDoc = {
   icon: string
   category: string
   customCategory?: { label: string; color: string }
+  /** Set on every task of a repeating series. */
+  seriesId?: string
+  recurrence?: { freq: 'daily' | 'weekly' | 'days'; weeks: number; days?: number[] }
   description?: string
   /** Responsible member (uid + name at assignment time). */
   assigneeId?: string
@@ -55,6 +59,8 @@ function toTaskDoc(d: QueryDocumentSnapshot<DocumentData>): TaskDoc {
     assignee: data.assignee,
     category: data.category,
     customCategory: data.customCategory,
+    seriesId: data.seriesId,
+    recurrence: data.recurrence,
     awaitingBy: data.awaitingBy ?? undefined,
     awaitingAt: data.awaitingAt ?? null,
     description: data.description,
@@ -100,6 +106,8 @@ export async function createTask(circleId: string, input: NewTaskDoc): Promise<T
     done: false,
     createdBy: input.createdBy,
     ...(input.customCategory ? { customCategory: input.customCategory } : {}),
+    ...(input.seriesId ? { seriesId: input.seriesId } : {}),
+    ...(input.recurrence ? { recurrence: input.recurrence } : {}),
     ...(input.description ? { description: input.description } : {}),
     ...(input.assigneeId ? { assigneeId: input.assigneeId, assignee: input.assignee ?? '' } : {}),
   }
@@ -173,6 +181,42 @@ export async function updateTaskCategory(
 ): Promise<void> {
   // A built-in category replaces a custom one, so the custom name is dropped.
   await updateDoc(doc(db, 'circles', circleId, 'tasks', taskId), { category, icon, customCategory: deleteField() })
+}
+
+/**
+ * Creates several tasks at once (a repeating series), in a single batch: all or none. `order` grows
+ * with the index so the tasks keep the order they were given.
+ */
+export async function createTasks(circleId: string, inputs: NewTaskDoc[]): Promise<void> {
+  const base = Date.now()
+  const batch = writeBatch(db)
+  inputs.forEach((input, i) => {
+    batch.set(doc(collection(db, 'circles', circleId, 'tasks')), {
+      dayKey: input.dayKey,
+      title: input.title,
+      time: input.time,
+      day: input.day,
+      icon: input.icon,
+      category: input.category,
+      order: base + i,
+      done: false,
+      createdBy: input.createdBy,
+      createdAt: serverTimestamp(),
+      ...(input.customCategory ? { customCategory: input.customCategory } : {}),
+      ...(input.seriesId ? { seriesId: input.seriesId } : {}),
+      ...(input.recurrence ? { recurrence: input.recurrence } : {}),
+      ...(input.description ? { description: input.description } : {}),
+      ...(input.assigneeId ? { assigneeId: input.assigneeId, assignee: input.assignee ?? '' } : {}),
+    })
+  })
+  await batch.commit()
+}
+
+/** Deletes several tasks in one batch (the rest of a series). */
+export async function deleteTasks(circleId: string, taskIds: string[]): Promise<void> {
+  const batch = writeBatch(db)
+  taskIds.forEach((id) => batch.delete(doc(db, 'circles', circleId, 'tasks', id)))
+  await batch.commit()
 }
 
 export async function deleteTask(circleId: string, taskId: string): Promise<void> {

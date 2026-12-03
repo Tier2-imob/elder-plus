@@ -46,6 +46,9 @@ export type TaskDoc = {
   assignee?: string
   /** TaskCategory key (consulta, medicacao, ...). Absent on the initial seeded tasks. */
   category?: string
+  /** Tasks created together by "repetir" share a seriesId; `recurrence` describes the series. */
+  seriesId?: string
+  recurrence?: { freq: 'daily' | 'weekly' | 'days'; weeks: number; days?: number[] }
   /** Set while the person in charge has reported the task as done and a manager must confirm it. */
   awaitingBy?: { uid: string; name: string }
   awaitingAt?: Timestamp | null

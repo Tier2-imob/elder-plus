@@ -212,6 +212,14 @@ export function TaskCard({
             {task.day}
           </Text>
         </View>
+        {task.repeats ? (
+          <View className="flex-row items-center gap-1.5">
+            <MaterialIcons name="repeat" size={16} color="#606E78" />
+            <Text className="font-hanken text-sm" style={{ color: '#606E78' }}>
+              Repete
+            </Text>
+          </View>
+        ) : null}
       </View>
 
       {/* Responsável */}
