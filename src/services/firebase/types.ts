@@ -9,6 +9,10 @@ export type UserProfile = {
   role: AccountRole
   /** Every profile of the account (a person can be both `elder` and `family`); includes `role`. */
   roles: AccountRole[]
+  /** Profiles switched off by the user: they stay on the account but cannot create or join circles. */
+  inactiveRoles: AccountRole[]
+  /** The profile in use, picked by the user (the first one that is on when none was picked). */
+  activeRole?: AccountRole
   email: string
   createdAt: Timestamp | null
   /** Momento em que o usuário aceitou os termos (carimbo do servidor). LGPD. */

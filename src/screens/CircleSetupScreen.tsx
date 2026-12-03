@@ -293,6 +293,7 @@ function JoinForm({
 function CreateForm({
   canForSelf,
   canForOther,
+  preferSelf = false,
   onCreate,
   onHaveInvite,
   onDirtyChange,
@@ -301,6 +302,8 @@ function CreateForm({
   canForSelf: boolean
   /** Family profile: may create a circle for someone they care for. */
   canForOther: boolean
+  /** With both options open, which one starts selected: the profile in use. */
+  preferSelf?: boolean
   /** Rejects with a user-facing PT message on failure. */
   onCreate: (input: {
     forSelf: boolean
@@ -313,7 +316,7 @@ function CreateForm({
   onDirtyChange: (dirty: boolean) => void
 }) {
   // With both profiles the user picks; with one, it's decided.
-  const [forSelf, setForSelf] = useState(canForSelf && !canForOther)
+  const [forSelf, setForSelf] = useState(canForSelf && (!canForOther || preferSelf))
   const isElder = forSelf
   // Name (asked only when the circle is for someone else), birth date and phone — the last two optional.
   const form = usePersonForm({ name: '', birthDate: '', phone: '' }, { nameRequired: !forSelf })
@@ -490,6 +493,7 @@ export function CircleSetupScreen({
   mode,
   canCreateForSelf = false,
   canCreateForOther = false,
+  preferSelf = false,
   circleName,
   onCreate,
   onLookupInvite,
@@ -506,6 +510,8 @@ export function CircleSetupScreen({
   canCreateForSelf?: boolean
   /** Family profile: may create a circle for someone they care for. */
   canCreateForOther?: boolean
+  /** The profile in use is Idoso: the create form starts on "para mim". */
+  preferSelf?: boolean
   /** Assisted person's name, shown while pending. */
   circleName?: string
   onCreate: (input: {
@@ -584,6 +590,7 @@ export function CircleSetupScreen({
                 <CreateForm
                   canForSelf={canCreateForSelf}
                   canForOther={canCreateForOther}
+                  preferSelf={preferSelf}
                   onCreate={onCreate}
                   onHaveInvite={() => requestLeave(() => setJoining(true))}
                   onDirtyChange={setFormDirty}

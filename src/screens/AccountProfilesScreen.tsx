@@ -4,6 +4,7 @@ import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-nati
 
 import { AccountSubHeader } from '@/components/AccountSubHeader'
 import type { AccountRole } from '@/components/types'
+import { canDeactivate, roleInUse } from '@/services/profiles'
 
 const PROFILES: {
   role: AccountRole
@@ -25,31 +26,55 @@ const PROFILES: {
   },
 ]
 
-/** "Meus perfis": the profiles of the account, and adding the ones it does not have yet. */
+type Badge = { label: string; color: string; bg: string }
+const BADGES: Record<'inUse' | 'active' | 'off', Badge> = {
+  inUse: { label: 'Em uso', color: '#1F6B2A', bg: 'rgba(56,142,60,0.16)' },
+  active: { label: 'Ativo', color: '#307A34', bg: 'rgba(56,142,60,0.12)' },
+  off: { label: 'Desativado', color: '#606E78', bg: 'rgba(96,110,120,0.14)' },
+}
+
+/**
+ * "Meus perfis": the account's profiles. Each one can be picked as the one in use, switched off and
+ * switched back on; the ones the account does not have yet can be added. At least one stays on.
+ * A switched-off profile cannot create or join circles; its circles and data are kept.
+ */
 export function AccountProfilesScreen({
   roles,
+  inactiveRoles,
+  activeRole,
   topInset = 0,
   onAddProfile,
+  onSelect,
+  onSetActive,
   onBack,
 }: {
   roles: AccountRole[]
+  inactiveRoles: AccountRole[]
+  activeRole?: AccountRole
   topInset?: number
-  /** Rejects with a user-facing PT message. */
+  /** All of these reject with a user-facing PT message. */
   onAddProfile: (role: AccountRole) => Promise<void>
+  onSelect: (role: AccountRole) => Promise<void>
+  onSetActive: (role: AccountRole, active: boolean) => Promise<void>
   onBack: () => void
 }) {
-  const [busy, setBusy] = useState<AccountRole | null>(null)
+  const [busy, setBusy] = useState<string | null>(null)
+  // The profile whose "Desativar" was tapped once and waits for the second tap.
+  const [confirming, setConfirming] = useState<AccountRole | null>(null)
   const [message, setMessage] = useState<{ text: string; error: boolean } | undefined>(undefined)
 
-  async function add(role: AccountRole, title: string) {
+  const inUse = roleInUse(roles, inactiveRoles, activeRole)
+
+  async function run(key: string, action: () => Promise<void>, success: string) {
     if (busy) return
-    setBusy(role)
+    setBusy(key)
     setMessage(undefined)
+    setConfirming(null)
     try {
-      await onAddProfile(role)
-      setMessage({ text: `Perfil ${title} adicionado.`, error: false })
+      await action()
+      setMessage({ text: success, error: false })
     } catch (e) {
-      setMessage({ text: e instanceof Error ? e.message : 'Não foi possível adicionar o perfil.', error: true })
+      setMessage({ text: e instanceof Error ? e.message : 'Não foi possível concluir.', error: true })
     } finally {
       setBusy(null)
     }
@@ -60,45 +85,103 @@ export function AccountProfilesScreen({
       <ScrollView contentContainerStyle={{ paddingTop: topInset + 16, paddingHorizontal: 24, paddingBottom: 32 }}>
         <AccountSubHeader
           title="Meus perfis"
-          description="Uma mesma conta pode ter mais de um perfil. Por exemplo: ter o seu círculo como pessoa assistida e também cuidar de um familiar."
+          description="Uma mesma conta pode ter mais de um perfil. Escolha o que está em uso, ou desative o que você não quer usar agora. Desativar impede criar ou entrar em círculos com esse perfil; seus círculos e dados continuam."
           onBack={onBack}
         />
 
         {PROFILES.map((p) => {
           const has = roles.includes(p.role)
+          const off = has && inactiveRoles.includes(p.role)
+          const badge = !has ? null : off ? BADGES.off : p.role === inUse ? BADGES.inUse : BADGES.active
+          const canTurnOff = has && !off && canDeactivate(roles, inactiveRoles, p.role)
           return (
-            <View key={p.role} className="rounded-3xl border border-hairline bg-white p-5 mb-3">
+            <View
+              key={p.role}
+              className="rounded-3xl border bg-white p-5 mb-3"
+              style={{ borderColor: p.role === inUse ? '#11375C' : '#E4DCD3', borderWidth: p.role === inUse ? 1.6 : 1 }}
+            >
               <View className="flex-row items-center gap-3 mb-2">
                 <View className="w-12 h-12 rounded-2xl items-center justify-center bg-navy/10">
                   <MaterialIcons name={p.icon} size={24} color="#11375C" />
                 </View>
                 <Text className="flex-1 font-hanken-extrabold text-navy text-[17px]">{p.title}</Text>
-                {has ? (
-                  <View className="px-3 py-1 rounded-full" style={{ backgroundColor: 'rgba(56,142,60,0.12)' }}>
-                    <Text className="font-hanken-bold text-sm" style={{ color: '#307A34' }}>
-                      Ativo
+                {badge ? (
+                  <View className="px-3 py-1 rounded-full" style={{ backgroundColor: badge.bg }}>
+                    <Text className="font-hanken-bold text-sm" style={{ color: badge.color }}>
+                      {badge.label}
                     </Text>
                   </View>
                 ) : null}
               </View>
               <Text className="font-hanken text-ink text-[15px] leading-[22px]">{p.description}</Text>
+
               {!has ? (
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel={`Adicionar o perfil ${p.title}`}
-                  accessibilityState={{ busy: busy === p.role, disabled: !!busy }}
+                  accessibilityState={{ busy: busy === `add:${p.role}`, disabled: !!busy }}
                   disabled={!!busy}
-                  onPress={() => add(p.role, p.title)}
+                  onPress={() => run(`add:${p.role}`, () => onAddProfile(p.role), `Perfil ${p.title} adicionado.`)}
                   className="min-h-[56px] flex-row items-center justify-center gap-2 rounded-2xl mt-4 bg-navy active:opacity-90"
                 >
-                  {busy === p.role ? (
+                  {busy === `add:${p.role}` ? (
                     <ActivityIndicator size="small" color="#FFFFFF" />
                   ) : (
                     <MaterialIcons name="add" size={21} color="#FFFFFF" />
                   )}
                   <Text className="font-hanken-bold text-base text-white">Adicionar perfil</Text>
                 </Pressable>
-              ) : null}
+              ) : (
+                <View className="flex-row flex-wrap items-center gap-2 mt-4">
+                  {!off && p.role !== inUse ? (
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={`Usar o perfil ${p.title}`}
+                      disabled={!!busy}
+                      onPress={() => run(`use:${p.role}`, () => onSelect(p.role), `Agora você usa o perfil ${p.title}.`)}
+                      className="min-h-[48px] px-5 flex-row items-center justify-center gap-2 rounded-2xl bg-navy active:opacity-90"
+                    >
+                      <MaterialIcons name="check-circle-outline" size={19} color="#FFFFFF" />
+                      <Text className="font-hanken-bold text-sm text-white">Usar este perfil</Text>
+                    </Pressable>
+                  ) : null}
+
+                  {off ? (
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={`Ativar o perfil ${p.title}`}
+                      disabled={!!busy}
+                      onPress={() => run(`on:${p.role}`, () => onSetActive(p.role, true), `Perfil ${p.title} ativado.`)}
+                      className="min-h-[48px] px-5 flex-row items-center justify-center gap-2 rounded-2xl bg-navy active:opacity-90"
+                    >
+                      <MaterialIcons name="power-settings-new" size={19} color="#FFFFFF" />
+                      <Text className="font-hanken-bold text-sm text-white">Ativar</Text>
+                    </Pressable>
+                  ) : canTurnOff ? (
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={confirming === p.role ? `Confirmar a desativação do perfil ${p.title}` : `Desativar o perfil ${p.title}`}
+                      disabled={!!busy}
+                      onPress={() =>
+                        confirming === p.role
+                          ? run(`off:${p.role}`, () => onSetActive(p.role, false), `Perfil ${p.title} desativado.`)
+                          : setConfirming(p.role)
+                      }
+                      className="min-h-[48px] px-5 flex-row items-center justify-center gap-2 rounded-2xl active:opacity-70"
+                      style={{ backgroundColor: 'rgba(192,57,43,0.08)' }}
+                    >
+                      <MaterialIcons name="power-settings-new" size={19} color="#C0392B" />
+                      <Text className="font-hanken-bold text-sm" style={{ color: '#C0392B' }}>
+                        {confirming === p.role ? 'Toque de novo para confirmar' : 'Desativar'}
+                      </Text>
+                    </Pressable>
+                  ) : (
+                    <Text className="font-hanken text-muted text-[13px] flex-1">
+                      É o único perfil ativo: para desativá-lo, ative o outro antes.
+                    </Text>
+                  )}
+                </View>
+              )}
             </View>
           )
         })}

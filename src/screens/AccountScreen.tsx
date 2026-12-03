@@ -3,6 +3,7 @@ import { Pressable, ScrollView, Text, View } from 'react-native'
 
 import { Avatar } from '@/components/Avatar'
 import type { AccountRole } from '@/components/types'
+import { roleInUse } from '@/services/profiles'
 
 const ROLE_LABELS: Record<AccountRole, string> = { elder: 'Idoso', family: 'Família' }
 
@@ -45,6 +46,8 @@ function SettingsRow({
 export function AccountScreen({
   name,
   roles,
+  inactiveRoles = [],
+  activeRole,
   categoriesCount,
   topInset = 0,
   onOpenProfiles,
@@ -54,6 +57,8 @@ export function AccountScreen({
 }: {
   name: string
   roles: AccountRole[]
+  inactiveRoles?: AccountRole[]
+  activeRole?: AccountRole
   categoriesCount: number
   topInset?: number
   onOpenProfiles: () => void
@@ -61,7 +66,11 @@ export function AccountScreen({
   onSignOut: () => void
   onBack: () => void
 }) {
-  const profilesSubtitle = roles.length ? roles.map((r) => ROLE_LABELS[r]).join(' e ') : 'Nenhum perfil'
+  const inUse = roleInUse(roles, inactiveRoles, activeRole)
+  const off = roles.filter((r) => inactiveRoles.includes(r))
+  const profilesSubtitle = inUse
+    ? `Em uso: ${ROLE_LABELS[inUse]}${off.length ? ` · ${off.map((r) => ROLE_LABELS[r]).join(', ')} desativado` : ''}`
+    : 'Nenhum perfil'
   const categoriesSubtitle =
     categoriesCount === 0 ? 'Nenhuma criada' : `${categoriesCount} ${categoriesCount === 1 ? 'categoria' : 'categorias'}`
 

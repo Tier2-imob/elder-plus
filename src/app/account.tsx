@@ -17,6 +17,8 @@ export default function Account() {
     <AccountScreen
       name={account.name}
       roles={account.roles}
+      inactiveRoles={account.inactiveRoles ?? []}
+      activeRole={account.activeRole}
       categoriesCount={categories.length}
       topInset={insets.top}
       onOpenProfiles={() => router.push('/account-profiles')}

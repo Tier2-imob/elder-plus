@@ -21,11 +21,21 @@ import type { AuthUser } from '@/services/firebase/auth';
 import * as auth from '@/services/firebase/auth';
 import { TimeoutError } from '@/services/with-timeout';
 import type { UserProfile } from '@/services/firebase/types';
+import { withRoleActive } from '@/services/profiles';
 import * as users from '@/services/firebase/users';
 import { clearAllCaches, readCache, writeCache } from '@/services/local-cache';
 
 /** `role` = primary profile (signup); `roles` = every profile of the account (includes `role`). */
-type Account = { name: string; role: AccountRole; roles: AccountRole[]; uid: string } | null
+type Account = {
+    name: string
+    role: AccountRole
+    roles: AccountRole[]
+    /** Profiles the user switched off. */
+    inactiveRoles?: AccountRole[]
+    /** The profile in use, when the user picked one. */
+    activeRole?: AccountRole
+    uid: string
+} | null
 
 /** Last resolved account, so a returning user enters the app without waiting for Firestore. */
 const ACCOUNT_CACHE_KEY = 'account'
@@ -44,6 +54,10 @@ type AccountContextValue = {
     signOut: () => Promise<void>
     /** Add a profile (elder or family) to the account. */
     addProfile: (role: AccountRole) => Promise<void>
+    /** Switch a profile on or off (the last one that is on cannot be switched off). Rejects when not allowed. */
+    setProfileActive: (role: AccountRole, active: boolean) => Promise<void>
+    /** Pick the profile in use. */
+    selectProfile: (role: AccountRole) => Promise<void>
     /** Send the password-reset e-mail (same outcome whether or not the e-mail has an account). */
     requestPasswordReset: (email: string) => Promise<void>
     /** Why the user was signed out without asking (e.g. the password was changed), if so. */
@@ -89,7 +103,14 @@ export function AccountProvider({ children }: { children: ReactNode }){
                 return null
             }
 
-            const next: Account = { name: profile.name, role: profile.role, roles: profile.roles, uid: user.uid }
+            const next: Account = {
+                name: profile.name,
+                role: profile.role,
+                roles: profile.roles,
+                inactiveRoles: profile.inactiveRoles,
+                activeRole: profile.activeRole,
+                uid: user.uid,
+            }
             setAccount(next)
             setSessionNotice(undefined)
             void writeCache(ACCOUNT_CACHE_KEY, next)
@@ -230,6 +251,32 @@ export function AccountProvider({ children }: { children: ReactNode }){
         [account]
     )
 
+    const setProfileActive = useCallback(
+        async (role: AccountRole, active: boolean) => {
+            if (!account) return
+            const next = withRoleActive(account.roles, account.inactiveRoles ?? [], account.activeRole, role, active)
+            if (!next) throw new Error('profile-change-not-allowed')
+            await users.setProfileState(account.uid, next)
+            const updated: Account = { ...account, inactiveRoles: next.inactiveRoles, activeRole: next.activeRole }
+            setAccount(updated)
+            void writeCache(ACCOUNT_CACHE_KEY, updated)
+        },
+        [account]
+    )
+
+    const selectProfile = useCallback(
+        async (role: AccountRole) => {
+            if (!account) return
+            const inactive = account.inactiveRoles ?? []
+            if (!account.roles.includes(role) || inactive.includes(role)) throw new Error('profile-change-not-allowed')
+            await users.setProfileState(account.uid, { inactiveRoles: inactive, activeRole: role })
+            const updated: Account = { ...account, activeRole: role }
+            setAccount(updated)
+            void writeCache(ACCOUNT_CACHE_KEY, updated)
+        },
+        [account]
+    )
+
     const requestPasswordReset = useCallback(async (email: string) => {
         await auth.requestPasswordReset(email.trim())
     }, [])
@@ -271,6 +318,8 @@ export function AccountProvider({ children }: { children: ReactNode }){
             signInWithGoogle,
             signOut,
             addProfile,
+            setProfileActive,
+            selectProfile,
             requestPasswordReset,
             sessionNotice,
             clearSessionNotice,
@@ -283,6 +332,8 @@ export function AccountProvider({ children }: { children: ReactNode }){
             signInWithGoogle,
             signOut,
             addProfile,
+            setProfileActive,
+            selectProfile,
             requestPasswordReset,
             sessionNotice,
             clearSessionNotice,

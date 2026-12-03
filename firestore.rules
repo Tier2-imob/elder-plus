@@ -58,6 +58,12 @@ service cloud.firestore {
       return rolesOf(get(userPath(request.auth.uid)).data);
     }
 
+    // Perfis LIGADOS: os que a conta tem e não desativou. Só eles criam ou entram em círculos.
+    function myEnabledRoles() {
+      let data = get(userPath(request.auth.uid)).data;
+      return rolesOf(data).toSet().difference(data.get('inactiveRoles', []).toSet());
+    }
+
     // Círculos de um users/{uid}: `circleIds` (lista); contas anteriores só têm `circleId`.
     function circleIdsOf(data) {
       return data.get('circleIds', [data.get('circleId', null)].removeAll([null]));
@@ -98,7 +104,7 @@ service cloud.firestore {
     // Criar ou aceitar convite: perfil de cuidado (idoso ou família), ainda não está nesse
     // círculo e não passou do limite.
     function canJoinAnotherCircle(circleId) {
-      return myRoles().hasAny(['elder', 'family'])
+      return myEnabledRoles().hasAny(['elder', 'family'])
         && !(circleId in myCircleIds())
         && myCircleIds().size() < maxCircles();
     }
@@ -153,9 +159,10 @@ service cloud.firestore {
         && rolesOf(request.resource.data).toSet().difference(['elder', 'family'].toSet()).size() == 0;
 
       allow update: if isSelf(uid)
-        && changed().hasOnly(['circleId', 'circleIds', 'name', 'roles'])
+        && changed().hasOnly(['circleId', 'circleIds', 'name', 'roles', 'inactiveRoles', 'activeRole'])
         && circleIdsUpdateOk(uid)
-        && rolesUpdateOk();
+        && rolesUpdateOk()
+        && profileStateOk();
 
       // Círculos: sair só remove ids (inclusive ponteiro órfão); entrar acrescenta exatamente um id,
       // no fim da lista, onde o próprio membro existe ao fim do batch — e respeita o limite.
@@ -177,6 +184,19 @@ service cloud.firestore {
         let after = rolesOf(request.resource.data);
         return after.size() >= 1
           && after.toSet().difference(before.toSet().union(['elder', 'family'].toSet())).size() == 0;
+      }
+
+      // Perfis ligados/desligados e perfil em uso: só se desliga um perfil que a conta tem, ao menos um
+      // fica ligado, e o perfil em uso é um que a conta tem e está ligado.
+      function profileStateOk() {
+        let data = request.resource.data;
+        let roles = rolesOf(data).toSet();
+        let inactive = data.get('inactiveRoles', []);
+        let active = data.get('activeRole', null);
+        return inactive is list
+          && inactive.toSet().difference(roles).size() == 0
+          && roles.difference(inactive.toSet()).size() >= 1
+          && (active == null || (roles.hasAny([active]) && !inactive.toSet().hasAny([active])));
       }
 
       // Dados legados por usuário (tarefas e medicamentos antes da migração; os favoritos de negócios ficaram sem uso).
@@ -208,7 +228,7 @@ service cloud.firestore {
         // Conta elder é o próprio titular; as demais criam com titular nominal.
         && (
           request.resource.data.subject.uid == null
-          || (request.resource.data.subject.uid == request.auth.uid && 'elder' in myRoles())
+          || (request.resource.data.subject.uid == request.auth.uid && myEnabledRoles().hasAny(['elder']))
         )
         // A pessoa assistida nasce junto, como persons/{subjectId} (apps antigos não a criam).
         && (

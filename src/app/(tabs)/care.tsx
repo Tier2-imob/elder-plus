@@ -92,6 +92,7 @@ export default function Care() {
     cancelAddingCircle,
     canCreateForSelf,
     canCreateForOther,
+    activeRole,
     circle,
     person,
     updatePerson,
@@ -154,6 +155,7 @@ export default function Care() {
         onRetry={retryCircle}
         canCreateForSelf={canCreateForSelf}
         canCreateForOther={canCreateForOther}
+        preferSelf={activeRole === 'elder'}
         onCancelAdding={addingCircle && circles.length > 0 ? cancelAddingCircle : undefined}
         circleSwitcher={addingCircle ? undefined : circleSwitcher}
         circleName={circle?.subject.name}

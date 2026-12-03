@@ -1,6 +1,7 @@
 import { classifySnapshot } from './snapshot-state'
 import {
   arrayUnion,
+  deleteField,
   doc,
   getDoc,
   onSnapshot,
@@ -62,6 +63,8 @@ export async function getProfile(uid: string): Promise<UserProfile | null> {
     name: data.name,
     role: normalizeRole(data.role),
     roles: rolesOf(data),
+    inactiveRoles: inactiveRolesOf(data),
+    activeRole: activeRoleOf(data),
     email: data.email,
     createdAt: data.createdAt ?? null,
     termsAcceptedAt: data.termsAcceptedAt ?? null,
@@ -76,6 +79,19 @@ export function rolesOf(data: DocumentData | undefined): AccountRole[] {
   return [...new Set(roles)]
 }
 
+/** Profiles the user switched off (only ones the account has). */
+export function inactiveRolesOf(data: DocumentData | undefined): AccountRole[] {
+  const own = rolesOf(data)
+  const inactive = Array.isArray(data?.inactiveRoles) ? data.inactiveRoles.map(normalizeRole) : []
+  return [...new Set(inactive)].filter((r) => own.includes(r))
+}
+
+/** The profile in use the user picked, when it is one the account has. */
+export function activeRoleOf(data: DocumentData | undefined): AccountRole | undefined {
+  const raw = data?.activeRole
+  return (raw === 'elder' || raw === 'family') && rolesOf(data).includes(raw) ? raw : undefined
+}
+
 /** Circles of a users/{uid} doc: `circleIds`, or the single `circleId` of accounts created before. */
 export function circleIdsOf(data: DocumentData | undefined): string[] {
   if (Array.isArray(data?.circleIds)) return data.circleIds.filter((id: unknown) => typeof id === 'string')
@@ -85,6 +101,17 @@ export function circleIdsOf(data: DocumentData | undefined): string[] {
 /** Add a profile to the account (elder or family). */
 export async function addRole(uid: string, role: AccountRole): Promise<void> {
   await updateDoc(doc(db, 'users', uid), { roles: arrayUnion(role) })
+}
+
+/** Switch profiles on/off and pick the one in use (firestore.rules checks the combination). */
+export async function setProfileState(
+  uid: string,
+  state: { inactiveRoles: AccountRole[]; activeRole: AccountRole | undefined }
+): Promise<void> {
+  await updateDoc(doc(db, 'users', uid), {
+    inactiveRoles: state.inactiveRoles,
+    activeRole: state.activeRole ?? deleteField(),
+  })
 }
 
 /**
@@ -99,7 +126,8 @@ export async function addRole(uid: string, role: AccountRole): Promise<void> {
  */
 export function observeMemberships(
   uid: string,
-  onNext: (value: { circleIds: string[]; roles: AccountRole[] }) => void,
+  // `roles` are the profiles that are ON (the ones that can create or join circles).
+  onNext: (value: { circleIds: string[]; roles: AccountRole[]; activeRole?: AccountRole }) => void,
   onError: (error: Error) => void,
   /**
    * The profile could not be read and nothing is cached (no connection): "no circles" would be a
@@ -118,7 +146,9 @@ export function observeMemberships(
       )
       if (state === 'skip') return
       if (state === 'unconfirmed') return onUnconfirmed()
-      onNext({ circleIds: circleIdsOf(snap.data()), roles: rolesOf(snap.data()) })
+      const data = snap.data()
+      const enabled = rolesOf(data).filter((r) => !inactiveRolesOf(data).includes(r))
+      onNext({ circleIds: circleIdsOf(data), roles: enabled, activeRole: activeRoleOf(data) })
     },
     onError
   )

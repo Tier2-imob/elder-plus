@@ -35,7 +35,13 @@ import type { CircleDoc, CircleMemberDoc, InviteDoc, PersonDoc } from '@/service
 import * as users from '@/services/firebase/users';
 import { readCache, writeCache } from '@/services/local-cache';
 
-type CircleAccount = { uid: string; name: string; roles: AccountRole[] } | null
+type CircleAccount = {
+  uid: string
+  name: string
+  roles: AccountRole[]
+  inactiveRoles?: AccountRole[]
+  activeRole?: AccountRole
+} | null
 
 /** A circle the user takes part in, as the circle selector lists it. */
 export type CircleSummary = { id: string; name: string; inactive: boolean }
@@ -73,8 +79,10 @@ type CircleValue = {
   canAddCircle: boolean
   startAddingCircle: () => void
   cancelAddingCircle: () => void
-  /** The account's profiles (elder, family), live. */
+  /** The account's profiles that are ON (elder, family), live: the ones that can create or join circles. */
   roles: AccountRole[]
+  /** The profile in use, picked by the user. */
+  activeRole: AccountRole | undefined
   /** Elder profile without a circle of their own yet: may create one as the assisted person. */
   canCreateForSelf: boolean
   /** Family profile: may create a circle for someone they care for. */
@@ -156,7 +164,10 @@ export function CircleProvider({ account, children }: { account: CircleAccount; 
   const [memberError, setMemberError] = useState(false)
   // Bumped by "Tentar de novo" to re-subscribe.
   const [reloadKey, setReloadKey] = useState(0)
-  const [roles, setRoles] = useState<AccountRole[]>(account?.roles ?? [])
+  const [roles, setRoles] = useState<AccountRole[]>(
+    (account?.roles ?? []).filter((r) => !(account?.inactiveRoles ?? []).includes(r))
+  )
+  const [activeRole, setActiveRole] = useState<AccountRole | undefined>(account?.activeRole)
   // The user's pick in the selector (kept on the device) and the "add another circle" flow.
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [addingCircle, setAddingCircle] = useState(false)
@@ -204,6 +215,7 @@ export function CircleProvider({ account, children }: { account: CircleAccount; 
         setMembershipsError(false)
         setCircleIds(value.circleIds)
         setRoles(value.roles)
+        setActiveRole(value.activeRole)
       },
       (e) => {
         // A failed read is not "no circles": show the connection error and let the user retry.
@@ -617,6 +629,7 @@ export function CircleProvider({ account, children }: { account: CircleAccount; 
       startAddingCircle: () => setAddingCircle(true),
       cancelAddingCircle: () => setAddingCircle(false),
       roles,
+      activeRole,
       canCreateForSelf,
       canCreateForOther,
       circle: membership ? (circle ?? null) : null,
@@ -651,6 +664,7 @@ export function CircleProvider({ account, children }: { account: CircleAccount; 
       addingCircle,
       canAddCircle,
       roles,
+      activeRole,
       canCreateForSelf,
       canCreateForOther,
       circle,
