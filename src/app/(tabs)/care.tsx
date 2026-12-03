@@ -1,6 +1,7 @@
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { CIRCLE_ROLE_LABELS, type PermissionKey } from '@/components/care/types'
+import { useCircleNotes } from '@/hooks/useCircleNotes'
 import { useHealthCards } from '@/hooks/useHealthCards'
 import { useMedications } from '@/hooks/useMedications'
 import { useNow } from '@/hooks/useNow'
@@ -133,6 +134,10 @@ export default function Care() {
     now
   )
 
+  // The mural: any active member reads it and leaves notes (an inactive circle is read-only).
+  const me = membership?.status === 'ativo' ? { uid: membership.uid, name: membership.name } : null
+  const circleNotes = useCircleNotes(!circleLoading && circle && me ? circle.id : undefined, me)
+
   const circleSwitcher = {
     circles,
     activeCircleId,
@@ -202,6 +207,16 @@ export default function Care() {
         inactive: circleInactive,
         sinceLabel: circle.inactivatedAt ? shortDay(circle.inactivatedAt.toDate()) : undefined,
         onReactivate: canManage(membership) ? inPortuguese('reactivateCircle', reactivateCircle) : undefined,
+      }}
+      notes={{
+        notes: circleNotes.notes,
+        loading: circleNotes.loading,
+        error: circleNotes.error,
+        meUid: membership.uid,
+        canPost: !circleInactive,
+        canDeleteAny: canManage(membership) && !circleInactive,
+        onPost: circleNotes.post,
+        onDelete: circleNotes.remove,
       }}
       personInfo={{
         birthDate: person?.birthDate ?? null,

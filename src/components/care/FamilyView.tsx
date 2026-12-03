@@ -6,6 +6,7 @@ import { ageFromBirthDate, formatBirthDate, formatPhone } from '@/services/perso
 
 import { InviteModal } from './InviteModal'
 import { MemberEditModal } from './MemberEditModal'
+import { NotesBoard, type NotesBoardData } from './NotesBoard'
 import { PersonDataModal } from './PersonDataModal'
 import type { PersonFormData } from './PersonFields'
 import {
@@ -390,6 +391,7 @@ export function FamilyView({
   self,
   lifecycle,
   personInfo,
+  notes,
 }: {
   circleName: string
   members: FamilyMember[]
@@ -398,6 +400,8 @@ export function FamilyView({
   self: FamilySelf
   lifecycle?: FamilyLifecycle
   personInfo?: FamilyPersonInfo
+  /** The circle's mural de recados, shown under the person's card. */
+  notes?: NotesBoardData
 }) {
   const [personFormOpen, setPersonFormOpen] = useState(false)
   const [inviteOpen, setInviteOpen] = useState(false)
@@ -569,6 +573,8 @@ export function FamilyView({
           onClose={() => setPersonFormOpen(false)}
         />
       ) : null}
+
+      {notes ? <NotesBoard {...notes} /> : null}
 
       {management ? (
         <Pressable

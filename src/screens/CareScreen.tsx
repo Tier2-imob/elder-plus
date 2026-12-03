@@ -12,6 +12,7 @@ import { HealthView } from '@/components/care/HealthView'
 import { HealthCardModal } from '@/components/care/HealthCardModal'
 import { MedicationModal } from '@/components/care/MedicationModal'
 import { NewTaskModal } from '@/components/care/NewTaskModal'
+import { NotesBoardData } from '@/components/care/NotesBoard'
 import { RoutineView } from '@/components/care/RoutineView'
 import type { WeekTaskSummary } from '@/services/week-summary'
 import type {
@@ -60,6 +61,7 @@ export function CareScreen({
   familySelf,
   familyLifecycle,
   personInfo,
+  notes,
   circleStatus,
   access,
   circleSwitcher,
@@ -104,6 +106,8 @@ export function CareScreen({
   familySelf: FamilySelf
   /** The assisted person's birth date and phone, and the "Editar dados" form. */
   personInfo?: FamilyPersonInfo
+  /** The circle's mural de recados (Família tab). */
+  notes?: NotesBoardData
   /** Inactivate / delete for good (managers; present only when one of them applies). */
   familyLifecycle?: FamilyLifecycle
   /** Inactive circle: banner on every tab (data kept, read-only); `onReactivate` for managers. */
@@ -255,7 +259,7 @@ export function CareScreen({
             readOnly={!access.canEditHealth}
           />
         ) : (
-          <FamilyView circleName={circleName} members={circleMembers} management={familyManagement} self={familySelf} lifecycle={familyLifecycle} personInfo={personInfo} />
+          <FamilyView circleName={circleName} members={circleMembers} management={familyManagement} self={familySelf} lifecycle={familyLifecycle} personInfo={personInfo} notes={notes} />
         )}
       </ScrollView>
 

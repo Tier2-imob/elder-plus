@@ -452,6 +452,27 @@ service cloud.firestore {
           || (canDeleteCircle(circleId) && !isCircleActive(circleId));
       }
 
+      // Mural de recados: qualquer membro ativo lê e escreve; só o autor ou quem gerencia apaga; um recado
+      // não se edita. Círculo inativo é somente leitura.
+      match /notes/{noteId} {
+        allow read: if isActiveMember(circleId);
+        allow create: if isActiveMember(circleId) && isCircleActive(circleId)
+          && request.resource.data.keys().hasOnly(['text', 'authorUid', 'authorName', 'createdAt'])
+          && request.resource.data.authorUid == request.auth.uid
+          && request.resource.data.text is string
+          && request.resource.data.text.size() >= 1
+          && request.resource.data.text.size() <= 500
+          && request.resource.data.authorName is string
+          && request.resource.data.authorName.size() <= 80
+          && request.resource.data.createdAt == request.time;
+        allow update: if false;
+        allow delete: if (
+            isActiveMember(circleId) && isCircleActive(circleId)
+            && (resource.data.authorUid == request.auth.uid || can(circleId, 'gerenciar-membros'))
+          )
+          || (canDeleteCircle(circleId) && !isCircleActive(circleId));
+      }
+
       match /medicationDoses/{doseId} {
         allow read: if can(circleId, 'ver-saude');
         // Inativo = somente leitura; apagar só na exclusão definitiva do círculo.
