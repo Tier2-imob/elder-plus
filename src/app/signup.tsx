@@ -23,18 +23,20 @@ export default function Signup() {
     email,
     password,
     acceptedTerms,
+    emergencyContact,
   }: {
     name: string
     email: string
     password: string
     acceptedTerms: boolean
+    emergencyContact?: { name: string; phone: string; relation: string }
   }) {
     setSubmitting(true)
     setErrorMessage(undefined)
     try {
       // No navigation here. signUp succeeds, account becomes non-null, and
       // RootNavigator (the single redirect owner) replaces to /explore.
-      await signUp({ name, role, email, password, acceptedTerms })
+      await signUp({ name, role, email, password, acceptedTerms, emergencyContact })
     } catch (e) {
       setErrorMessage(toPtMessage(e))
     } finally {
@@ -42,12 +44,18 @@ export default function Signup() {
     }
   }
 
-  async function handleGoogle({ acceptedTerms }: { acceptedTerms: boolean }) {
+  async function handleGoogle({
+    acceptedTerms,
+    emergencyContact,
+  }: {
+    acceptedTerms: boolean
+    emergencyContact?: { name: string; phone: string; relation: string }
+  }) {
     setSubmitting(true)
     setErrorMessage(undefined)
     try {
       // No navigation here — RootNavigator redirects once account becomes non-null.
-      await signInWithGoogle({ mode: 'signup', role, acceptedTerms })
+      await signInWithGoogle({ mode: 'signup', role, acceptedTerms, emergencyContact })
     } catch (e) {
       // A user-cancelled Google flow is not an error — swallow the sentinel silently.
       if (e && typeof e === 'object' && (e as { code?: string }).code === 'app/google-cancelled') {

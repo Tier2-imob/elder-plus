@@ -22,3 +22,16 @@ export function isDuplicatePhone(
 ): boolean {
   return existing.some((c) => c.id !== selfId && c.phone === digits)
 }
+
+/**
+ * The optional emergency contact of the signup form: both fields empty means "no contact" (the account is
+ * created as if the person had chosen not to give one); a name of at least 2 letters and a valid phone
+ * means a contact; anything in between is half-filled and the form asks to finish it or clear it.
+ * `phoneDigits` is the phone typed, already parsed to digits, or null when it is empty or invalid.
+ */
+export function checkOptionalContact(name: string, phoneDigits: string | null, phoneTyped: string): 'empty' | 'ok' | 'incomplete' {
+  const hasName = name.trim().length > 0
+  const hasPhone = phoneTyped.trim().length > 0
+  if (!hasName && !hasPhone) return 'empty'
+  return name.trim().length >= 2 && phoneDigits ? 'ok' : 'incomplete'
+}

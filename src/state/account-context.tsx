@@ -22,8 +22,27 @@ import * as auth from '@/services/firebase/auth';
 import { TimeoutError } from '@/services/with-timeout';
 import type { UserProfile } from '@/services/firebase/types';
 import { withRoleActive } from '@/services/profiles';
+import { canAddContact, isDuplicatePhone } from '@/services/emergency-contacts';
+import { createEmergencyContact, listEmergencyContacts } from '@/services/firebase/emergency-contacts';
 import * as users from '@/services/firebase/users';
 import { clearAllCaches, readCache, writeCache } from '@/services/local-cache';
+
+/** The optional emergency contact typed on the signup form (`phone` is digits only). */
+export type SignupEmergencyContact = { name: string; phone: string; relation: string }
+
+/**
+ * Saves the signup contact. A failure never blocks the signup: the home alert lets the user add it later.
+ * Signing up with Google on an account that already exists must not add the same contact again.
+ */
+async function saveSignupContact(uid: string, contact: SignupEmergencyContact): Promise<void> {
+    try {
+        const existing = await listEmergencyContacts(uid)
+        if (!canAddContact(existing.length) || isDuplicatePhone(contact.phone, existing)) return
+        await createEmergencyContact(uid, contact)
+    } catch (e) {
+        console.warn('saving the signup emergency contact failed', e)
+    }
+}
 
 /** `role` = primary profile (signup); `roles` = every profile of the account (includes `role`). */
 type Account = {
@@ -46,10 +65,19 @@ const SESSION_CHECK_INTERVAL_MS = 60_000
 type AccountContextValue = {
     account: Account
     loading: boolean
-    signUp: (input: { name: string; role: AccountRole; email: string; password: string; acceptedTerms: boolean }) => Promise<void>
+    signUp: (input: {
+        name: string
+        role: AccountRole
+        email: string
+        password: string
+        acceptedTerms: boolean
+        emergencyContact?: SignupEmergencyContact
+    }) => Promise<void>
     signIn: (input: { email: string; password: string }) => Promise<void>
     signInWithGoogle: (
-        input: { mode: 'signup'; name?: string; role: AccountRole; acceptedTerms: boolean } | { mode: 'signin' }
+        input:
+            | { mode: 'signup'; name?: string; role: AccountRole; acceptedTerms: boolean; emergencyContact?: SignupEmergencyContact }
+            | { mode: 'signin' }
     ) => Promise<void>
     signOut: () => Promise<void>
     /** Add a profile (elder or family) to the account. */
@@ -165,7 +193,14 @@ export function AccountProvider({ children }: { children: ReactNode }){
     }, [resolveAccount])
 
     const signUp = useCallback(
-        async (input: { name: string; role: AccountRole; email: string; password: string; acceptedTerms: boolean }) => {
+        async (input: {
+            name: string
+            role: AccountRole
+            email: string
+            password: string
+            acceptedTerms: boolean
+            emergencyContact?: SignupEmergencyContact
+        }) => {
             const role = users.normalizeRole(input.role)
             if (input.acceptedTerms !== true) {
                 // Defense in depth: the screen gates "Continuar" on acceptance, but never create an
@@ -184,6 +219,9 @@ export function AccountProvider({ children }: { children: ReactNode }){
                 password: input.password,
                 termsVersion: TERMS_VERSION,
             })
+            // The emergency contact typed on the form is saved before the account opens, so the home
+            // screen already finds it (and does not flash the "no contact" alert).
+            if (input.emergencyContact) await saveSignupContact(user.uid, input.emergencyContact)
             provisioningUidsRef.current.add(user.uid)
             try {
                 await resolveAccount(user)
@@ -213,7 +251,11 @@ export function AccountProvider({ children }: { children: ReactNode }){
     }, [])
 
     const signInWithGoogle = useCallback(
-        async (input: { mode: 'signup'; name?: string; role: AccountRole; acceptedTerms: boolean } | { mode: 'signin' }) => {
+        async (
+            input:
+                | { mode: 'signup'; name?: string; role: AccountRole; acceptedTerms: boolean; emergencyContact?: SignupEmergencyContact }
+                | { mode: 'signin' }
+        ) => {
             if (input.mode === 'signup' && input.acceptedTerms !== true) {
                 // Defense in depth, like the email signUp: never create a profile (which stamps
                 // the terms acceptance) without recorded consent — block before any Google call.
@@ -226,6 +268,9 @@ export function AccountProvider({ children }: { children: ReactNode }){
             // profile is guaranteed to exist, so resolve the account here directly rather than
             // depending on a listener callback that may have fired before the write landed.
             const user = await auth.signInWithGoogle(input)
+            if (input.mode === 'signup' && input.emergencyContact) {
+                await saveSignupContact(user.uid, input.emergencyContact)
+            }
             provisioningUidsRef.current.add(user.uid)
             try {
                 await resolveAccount(user)

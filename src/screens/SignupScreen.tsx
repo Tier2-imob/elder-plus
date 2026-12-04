@@ -3,6 +3,8 @@ import { useMemo, useRef, useState } from "react";
 import { ActivityIndicator, Pressable, Text, TextInput, View } from "react-native";
 
 import { PasswordInput } from "@/components/PasswordInput";
+import { checkOptionalContact } from "@/services/emergency-contacts";
+import { maskInput, maskPhone, parsePhone } from "@/services/person-data";
 
 import type { AccountRole } from "@/components/types";
 import { ROLE_CONTEXT } from "@/constants/constants";
@@ -18,9 +20,19 @@ export function SignupScreen({
 }: {
   role: AccountRole;
   onBack: () => void;
-  onContinue: (input: { name: string; email: string; password: string; acceptedTerms: boolean }) => void;
+  onContinue: (input: {
+    name: string;
+    email: string;
+    password: string;
+    acceptedTerms: boolean;
+    /** Only when the optional emergency contact was filled in (name and phone, phone as digits). */
+    emergencyContact?: { name: string; phone: string; relation: string };
+  }) => void;
   /** Only called with the terms accepted (the screen shows the terms error otherwise). */
-  onGoogle: (input: { acceptedTerms: boolean }) => void | Promise<void>;
+  onGoogle: (input: {
+    acceptedTerms: boolean;
+    emergencyContact?: { name: string; phone: string; relation: string };
+  }) => void | Promise<void>;
   topInset?: number;
   submitting?: boolean;
   errorMessage?: string;
@@ -31,6 +43,9 @@ export function SignupScreen({
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [accepted, setAccepted] = useState(false);
+  // Optional: left empty, the account is created as if the person had chosen not to give a contact.
+  const [emergencyName, setEmergencyName] = useState("");
+  const [emergencyPhone, setEmergencyPhone] = useState("");
   // A field shows its error once the user leaves it, or after a submit attempt (covers untouched fields).
   const [touched, setTouched] = useState({ name: false, email: false, password: false });
   const [attempted, setAttempted] = useState(false);
@@ -53,7 +68,22 @@ export function SignupScreen({
       terms: accepted ? undefined : "Para continuar, aceite os Termos de Uso e a Política de Privacidade.",
     };
   }, [name, email, password, accepted]);
-  const isValid = !errors.name && !errors.email && !errors.password && !errors.terms;
+  const parsedEmergencyPhone = parsePhone(emergencyPhone);
+  const emergencyStatus = checkOptionalContact(
+    emergencyName,
+    parsedEmergencyPhone.value ?? null,
+    emergencyPhone
+  );
+  const emergencyError =
+    emergencyStatus === "incomplete"
+      ? "Preencha o nome e o telefone do contato, ou deixe os dois em branco."
+      : undefined;
+  // The contact the form gives, or nothing when both fields are empty.
+  const emergencyContact =
+    emergencyStatus === "ok" && parsedEmergencyPhone.value
+      ? { name: emergencyName.trim(), phone: parsedEmergencyPhone.value, relation: "" }
+      : undefined;
+  const isValid = !errors.name && !errors.email && !errors.password && !errors.terms && !emergencyError;
   const canContinue = isValid && !submitting;
   const visibleError = (field: "name" | "email" | "password") =>
     touched[field] || attempted ? errors[field] : undefined;
@@ -65,18 +95,18 @@ export function SignupScreen({
   // "Continuar com Google" also creates the account, so it needs the same explicit consent.
   function handleGoogle() {
     if (submitting) return;
-    if (!accepted) {
+    if (!accepted || emergencyError) {
       setAttempted(true);
       return;
     }
-    onGoogle({ acceptedTerms: true });
+    onGoogle({ acceptedTerms: true, emergencyContact });
   }
 
   function handleContinue() {
     if (submitting) return;
     setAttempted(true);
     if (!isValid) return;
-    onContinue({ name: name.trim(), email: email.trim(), password, acceptedTerms: true });
+    onContinue({ name: name.trim(), email: email.trim(), password, acceptedTerms: true, emergencyContact });
   }
 
   return (
@@ -168,6 +198,38 @@ export function SignupScreen({
         />
         {passwordError ? (
           <Text className="font-hanken-medium text-terracottaDark text-xs mt-2">{passwordError}</Text>
+        ) : null}
+
+        {/* Contato de emergência (opcional): vazio, a conta nasce como se a pessoa tivesse optado por não dar. */}
+        <Text className="font-hanken-medium text-navy text-xs mb-1 mt-6">
+          Contato de emergência <Text className="font-hanken text-muted">(opcional)</Text>
+        </Text>
+        <Text className="font-hanken text-muted text-xs leading-[17px] mb-3">
+          Alguém para chamar em caso de urgência. Só você vê. Se preferir, deixe em branco e cadastre depois.
+        </Text>
+        <TextInput
+          value={emergencyName}
+          onChangeText={setEmergencyName}
+          placeholder="Nome do contato"
+          placeholderTextColor="#606E78"
+          autoCapitalize="words"
+          returnKeyType="next"
+          accessibilityLabel="Nome do contato de emergência (opcional)"
+          className="min-h-[56px] rounded-2xl border-[1.6px] border-hairline bg-white px-4 font-hanken-medium text-[15.5px] text-ink"
+        />
+        <TextInput
+          value={emergencyPhone}
+          onChangeText={(text) => setEmergencyPhone((prev) => maskInput(prev, text, maskPhone))}
+          placeholder="Telefone com DDD"
+          placeholderTextColor="#606E78"
+          keyboardType="phone-pad"
+          returnKeyType="done"
+          accessibilityLabel="Telefone do contato de emergência, com DDD (opcional)"
+          accessibilityHint={attempted ? emergencyError : undefined}
+          className={`min-h-[56px] rounded-2xl border-[1.6px] ${attempted && emergencyError ? "border-terracotta" : "border-hairline"} bg-white px-4 font-hanken-medium text-[15.5px] text-ink mt-2`}
+        />
+        {attempted && emergencyError ? (
+          <Text className="font-hanken-medium text-terracottaDark text-xs mt-2">{emergencyError}</Text>
         ) : null}
       </View>
 
