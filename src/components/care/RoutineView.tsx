@@ -7,8 +7,10 @@ import { useToday } from '@/hooks/useToday'
 import { dayLabel, parseDateKey, weekDays } from '@/services/week'
 import { useCareTasks } from '@/state/care-tasks-context'
 
+import { MedicationDoseRows } from './MedicationDoseRows'
 import { TaskCard } from './TaskCard'
-import { type FamilyMember, type Task, type TaskCategory } from './types'
+import { type FamilyMember, type Medication, type Task, type TaskCategory } from './types'
+import { slotsOn } from '@/services/posology'
 
 // Tasks of a day in time order. Times are zero-padded "HH:MM", so string order is time order.
 function byDay(tasks: Task[], dayKey: string) {
@@ -26,6 +28,11 @@ type ToggleProps = {
   onDelete: (id: string) => void
   /** Viewer without `editar-rotina`. */
   readOnly?: boolean
+  /** The medications (only when the viewer may see health): their doses show up on the days they are due. */
+  medications?: Medication[]
+  /** The viewer may register doses (`editar-saude`). */
+  canRecordDoses?: boolean
+  onRecordDose?: (medicationId: string, time: string, taken: boolean) => void
 }
 
 export function RoutineView({
@@ -38,6 +45,9 @@ export function RoutineView({
   onChangeCategory,
   onDelete,
   readOnly = false,
+  medications = [],
+  canRecordDoses = false,
+  onRecordDose,
 }: ToggleProps) {
   // The current week, Monday to Sunday; it moves on by itself when the day changes.
   const todayKey = useToday()
@@ -84,6 +94,12 @@ export function RoutineView({
       {week.map((day) => {
         const dayTasks = byDay(tasks, day.key)
         const isToday = day.key === todayKey
+        const doseCount = medications.reduce(
+          (n, m) =>
+            n +
+            slotsOn({ times: m.times, amounts: m.amounts, schedule: m.schedule, createdDay: m.createdDay }, day.key).length,
+          0
+        )
 
         return (
           <View key={day.key} className="mb-6">
@@ -105,14 +121,27 @@ export function RoutineView({
                   {isToday ? `Hoje — ${day.full}` : day.full}
                 </Text>
                 <Text className="font-hanken text-muted text-xs">
-                  {dayTasks.length === 0
+                  {dayTasks.length === 0 && doseCount === 0
                     ? 'Sem tarefas'
-                    : `${dayTasks.length} tarefa${dayTasks.length > 1 ? 's' : ''}`}
+                    : [
+                        dayTasks.length > 0 ? `${dayTasks.length} tarefa${dayTasks.length > 1 ? 's' : ''}` : null,
+                        doseCount > 0 ? `${doseCount} dose${doseCount > 1 ? 's' : ''} de medicamento` : null,
+                      ]
+                        .filter(Boolean)
+                        .join(' · ')}
                 </Text>
               </View>
             </View>
 
-            {dayTasks.length === 0 ? (
+            <MedicationDoseRows
+              medications={medications}
+              dayKey={day.key}
+              todayKey={todayKey}
+              canRecord={canRecordDoses}
+              onRecordDose={(id, time, taken) => onRecordDose?.(id, time, taken)}
+            />
+
+            {dayTasks.length === 0 && doseCount === 0 ? (
               <View
                 className="rounded-2xl border border-hairline py-4 px-5"
                 style={{ backgroundColor: 'rgba(17,55,92,0.03)' }}

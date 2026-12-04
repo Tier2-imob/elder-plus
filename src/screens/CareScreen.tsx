@@ -240,6 +240,9 @@ export function CareScreen({
                 onChangeCategory={onChangeTaskCategory}
                 onDelete={onDeleteTask}
                 readOnly={!access.canEditRoutine}
+                medications={medications}
+                canRecordDoses={access.canEditHealth}
+                onRecordDose={onRecordDose}
               />
             </>
           )
