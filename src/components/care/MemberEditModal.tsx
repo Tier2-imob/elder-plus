@@ -113,7 +113,7 @@ export function MemberEditModal({
             />
 
             <Text className="font-hanken-medium text-navy text-[15px] mt-5 mb-1">O que a pessoa pode fazer</Text>
-            {ALL_PERMISSIONS.filter((p) => grantable.includes(p)).map((p) => {
+            {ALL_PERMISSIONS.filter((p) => p !== 'emergencia' && grantable.includes(p)).map((p) => {
               const checked = permissions.includes(p)
               // Adding the emergency contact needs a phone; removing it is always possible.
               const disabled = p === 'emergencia' && !checked && !hasPhone
@@ -182,7 +182,7 @@ export function MemberEditModal({
             accessibilityLabel="Salvar alterações"
             accessibilityState={{ busy: busy === 'save', disabled: !!busy }}
             disabled={!!busy}
-            onPress={() => run('save', () => onSave({ role, label: label.trim() || null, permissions }))}
+            onPress={() => run('save', () => onSave({ role, label: label.trim() || null, permissions: permissions.filter((p) => p !== 'emergencia') }))}
             className="min-h-[56px] rounded-2xl flex-row items-center justify-center gap-2 bg-navy mt-4 active:opacity-90"
           >
             {busy === 'save' ? (

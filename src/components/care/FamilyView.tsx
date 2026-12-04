@@ -56,12 +56,7 @@ export type FamilyPersonInfo = {
 
 /** What every member can do about their own participation. */
 export type FamilySelf = {
-  /** Digits, or null. */
-  phone: string | null
-  /** Formats digits for display ("(11) 91234-5678"). */
-  formatPhone: (digits: string) => string
-  /** Both reject with a user-facing PT message. */
-  onSavePhone: (phone: string) => Promise<void>
+  /** Rejects with a user-facing PT message. */
   onLeave: () => Promise<void>
   /** Why leaving is not possible right now (titular, last manager, alone), if so. */
   leaveBlockedReason?: string
@@ -249,14 +244,13 @@ function LifecycleSection({ lifecycle }: { lifecycle: FamilyLifecycle }) {
   )
 }
 
-/** "Você neste círculo": own phone and leaving. */
+/** "Você neste círculo": leaving it. */
 function SelfSection({ self }: { self: FamilySelf }) {
-  const [phone, setPhone] = useState(self.phone ? self.formatPhone(self.phone) : '')
-  const [busy, setBusy] = useState<'phone' | 'leave' | null>(null)
+  const [busy, setBusy] = useState<'leave' | null>(null)
   const [confirmLeave, setConfirmLeave] = useState(false)
   const [message, setMessage] = useState<{ text: string; error: boolean } | undefined>(undefined)
 
-  async function run(kind: 'phone' | 'leave', action: () => Promise<void>, success?: string) {
+  async function run(kind: 'leave', action: () => Promise<void>, success?: string) {
     if (busy) return
     setBusy(kind)
     setMessage(undefined)
@@ -275,31 +269,6 @@ function SelfSection({ self }: { self: FamilySelf }) {
       <Text accessibilityRole="header" className="font-hanken-bold text-navy text-lg mb-3">
         Você neste círculo
       </Text>
-      <Text className="font-hanken-medium text-navy text-[15px] mb-2">Meu telefone</Text>
-      <View className="flex-row items-center gap-2">
-        <TextInput
-          value={phone}
-          onChangeText={setPhone}
-          placeholder="(11) 91234-5678"
-          placeholderTextColor="#606E78"
-          keyboardType="phone-pad"
-          autoComplete="tel"
-          textContentType="telephoneNumber"
-          accessibilityLabel="Meu telefone, com DDD"
-          className="flex-1 min-h-[56px] rounded-2xl border-[1.6px] border-hairline bg-white px-4 font-hanken-medium text-base text-ink"
-        />
-        <SmallAction
-          label="Salvar"
-          accessibilityLabel="Salvar meu telefone"
-          tone="primary"
-          busy={busy === 'phone'}
-          onPress={() => run('phone', () => self.onSavePhone(phone), 'Telefone salvo.')}
-        />
-      </View>
-      <Text className="font-hanken text-muted text-sm leading-5 mt-2">
-        Necessário para ser contato de emergência. Só quem participa do círculo vê.
-      </Text>
-
       {message ? (
         <Text
           accessibilityRole={message.error ? 'alert' : undefined}
@@ -423,76 +392,10 @@ export function FamilyView({
     }
   }
 
-  // Contato de emergência aparece no topo (privacidade by design: o círculo é
-  // ordenado por papel crítico primeiro).
-  const ordered = [...members].sort(
-    (a, b) =>
-      Number(b.permissions.includes('emergencia')) -
-      Number(a.permissions.includes('emergencia'))
-  )
-
-  // Everyone marked as an emergency contact. The viewer is included (shown as "Você"), and a contact
-  // without a phone is still listed, so the circle always sees who it is.
-  const emergencyContacts = members.filter((m) => m.permissions.includes('emergencia'))
+  const ordered = members
 
   return (
     <View>
-      {/* Contato de emergência: o primeiro bloco da aba, bem à vista, com ligação de um toque. */}
-      <View
-        className="rounded-2xl p-4 mb-4"
-        style={{ backgroundColor: 'rgba(192,57,43,0.07)', borderWidth: 1.6, borderColor: '#C0392B' }}
-      >
-        <View className="flex-row items-center gap-2 mb-3">
-          <MaterialIcons name="emergency" size={22} color="#C0392B" />
-          <Text accessibilityRole="header" className="font-hanken-extrabold text-[17px]" style={{ color: '#A93226' }}>
-            {emergencyContacts.length > 1 ? 'Contatos de emergência' : 'Contato de emergência'}
-          </Text>
-        </View>
-
-        {emergencyContacts.length === 0 ? (
-          <Text className="font-hanken text-ink text-[15px] leading-[22px]">
-            Nenhum contato de emergência definido.
-            {personInfo?.canEdit
-              ? ' Escolha quem será em "Membros", tocando em Editar e marcando "Contato de emergência".'
-              : ' Peça a quem gerencia o círculo para escolher.'}
-          </Text>
-        ) : (
-          emergencyContacts.map((contact, index) => (
-            <View
-              key={contact.id}
-              className={`flex-row items-center gap-3 ${index > 0 ? 'mt-3 pt-3' : ''}`}
-              style={index > 0 ? { borderTopWidth: 1, borderTopColor: 'rgba(192,57,43,0.25)' } : undefined}
-            >
-              <View className="flex-1">
-                <Text className="font-hanken-extrabold text-navy text-[18px]" numberOfLines={1}>
-                  {contact.isSelf ? `${contact.name} (você)` : contact.name}
-                </Text>
-                <Text className="font-hanken text-muted text-[14px]" numberOfLines={1}>
-                  {contact.role}
-                </Text>
-                {contact.phone ? (
-                  <Text className="font-hanken-medium text-ink text-[15px]">{formatPhone(contact.phone)}</Text>
-                ) : (
-                  <Text className="font-hanken text-muted text-[14px]">Telefone não cadastrado</Text>
-                )}
-              </View>
-              {contact.phone && !contact.isSelf ? (
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel={`Ligar para ${contact.name}, ${formatPhone(contact.phone)}`}
-                  onPress={() => void Linking.openURL(`tel:${contact.phone}`)}
-                  className="min-h-[56px] px-5 flex-row items-center justify-center gap-2 rounded-2xl active:opacity-80"
-                  style={{ backgroundColor: '#C0392B' }}
-                >
-                  <MaterialIcons name="call" size={22} color="#FFFFFF" />
-                  <Text className="font-hanken-bold text-base text-white">Ligar</Text>
-                </Pressable>
-              ) : null}
-            </View>
-          ))
-        )}
-      </View>
-
       {/* A pessoa assistida: nome, nascimento, telefone e "Editar dados" */}
       <View className="p-4 rounded-2xl mb-6" style={{ backgroundColor: 'rgba(17,55,92,0.05)' }}>
         <View className="flex-row items-center gap-3">
@@ -645,22 +548,20 @@ export function FamilyView({
 
       {management ? <SectionTitle>Membros</SectionTitle> : null}
       {ordered.map((member) => {
-        const isEmergency = member.permissions.includes('emergencia')
-
         return (
           <View
             key={member.id}
             className="rounded-3xl border bg-white p-5 mb-4"
-            style={{ borderColor: isEmergency ? '#C0392B' : '#E4DCD3' }}
+            style={{ borderColor: '#E4DCD3' }}
           >
             <View className="flex-row items-center gap-3.5 mb-3">
               <View
                 className="w-12 h-12 rounded-full items-center justify-center"
-                style={{ backgroundColor: isEmergency ? 'rgba(192,57,43,0.12)' : 'rgba(17,55,92,0.08)' }}
+                style={{ backgroundColor: 'rgba(17,55,92,0.08)' }}
               >
                 <Text
                   className="font-hanken-extrabold text-sm"
-                  style={{ color: isEmergency ? '#C0392B' : '#11375C' }}
+                  style={{ color: '#11375C' }}
                 >
                   {member.initials}
                 </Text>
@@ -673,7 +574,6 @@ export function FamilyView({
                       <Text className="font-hanken-bold text-navy text-xs">Você</Text>
                     </View>
                   ) : null}
-                  {isEmergency ? <MaterialIcons name="emergency" size={18} color="#C0392B" /> : null}
                 </View>
                 <Text className="font-hanken text-muted text-[15px]">{member.role}</Text>
               </View>
@@ -688,22 +588,6 @@ export function FamilyView({
               ) : null}
             </View>
 
-            {/* Contato de emergência: telefone + ligar */}
-            {isEmergency && member.phone && !member.isSelf ? (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={`Ligar para ${member.name}, ${self.formatPhone(member.phone)}`}
-                onPress={() => void Linking.openURL(`tel:${member.phone}`)}
-                className="min-h-[56px] flex-row items-center gap-3 rounded-2xl px-4 mb-3 active:opacity-70"
-                style={{ backgroundColor: 'rgba(192,57,43,0.08)' }}
-              >
-                <MaterialIcons name="call" size={22} color="#C0392B" />
-                <Text className="flex-1 font-hanken-bold text-base" style={{ color: '#C0392B' }}>
-                  Ligar · {self.formatPhone(member.phone)}
-                </Text>
-              </Pressable>
-            ) : null}
-
             {/* Último acesso */}
             <View className="flex-row items-center gap-1.5 mb-3">
               <MaterialIcons name="history" size={16} color="#606E78" />
@@ -712,19 +596,15 @@ export function FamilyView({
 
             {/* Permissões ativas */}
             <View className="flex-row flex-wrap gap-2">
-              {member.permissions.map((permission) => (
+              {member.permissions
+                .filter((permission) => permission !== 'emergencia')
+                .map((permission) => (
                 <View
                   key={permission}
                   className="px-2.5 py-1 rounded-full"
-                  style={{
-                    backgroundColor:
-                      permission === 'emergencia' ? 'rgba(192,57,43,0.12)' : 'rgba(17,55,92,0.08)',
-                  }}
+                  style={{ backgroundColor: 'rgba(17,55,92,0.08)' }}
                 >
-                  <Text
-                    className="font-hanken-bold text-xs"
-                    style={{ color: permission === 'emergencia' ? '#C0392B' : '#11375C' }}
-                  >
+                  <Text className="font-hanken-bold text-xs" style={{ color: '#11375C' }}>
                     {PERMISSION_LABELS[permission]}
                   </Text>
                 </View>

@@ -15,7 +15,6 @@ import {
   canLeave,
   canManage,
   circleErrorMessage,
-  formatPhone,
   hasPermission,
   isAssignable,
 } from '@/services/circle-rules'
@@ -110,7 +109,6 @@ export default function Care() {
     removeMember,
     updateMember,
     leaveCircle,
-    updateMyPhone,
     dissolveCircle,
     lookupInvite,
     acceptInvite,
@@ -239,9 +237,6 @@ export default function Care() {
       circleName={circle.subject.name}
       circleMembers={members.filter((m) => m.status === 'ativo').map((m) => toFamilyMember(m, membership))}
       familySelf={{
-        phone: membership.phone,
-        formatPhone,
-        onSavePhone: inPortuguese('updateMyPhone', updateMyPhone),
         onLeave: inPortuguese('leaveCircle', leaveCircle),
         leaveBlockedReason: canDissolve(membership, members, circle)
           ? 'Você é a única pessoa neste círculo. Para encerrar, inative ou exclua o círculo em "Encerrar o cuidado".'

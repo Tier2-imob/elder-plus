@@ -233,9 +233,6 @@ export function InviteModal({
                         </Pressable>
                       )
                     })}
-                    <Text className="font-hanken text-muted text-sm leading-5 mt-1">
-                      Contato de emergência é definido depois, na ficha do membro.
-                    </Text>
                   </>
                 )}
               </ScrollView>
