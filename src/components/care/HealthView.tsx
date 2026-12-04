@@ -2,8 +2,12 @@ import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 import { Pressable, Text, View } from 'react-native'
 
 import { groupMedications } from '@/services/medication-groups'
+import { describeSchedule, formatAmount } from '@/services/posology'
+import { dayLabel } from '@/services/week'
+import type { MedicationDoseDoc } from '@/services/firebase/types'
 import type { WeekTaskSummary } from '@/services/week-summary'
 
+import { DoseHistory } from './DoseHistory'
 import { HealthCardsSection } from './HealthCardsSection'
 import {
   LOW_STOCK_THRESHOLD,
@@ -65,6 +69,7 @@ function MedicationCard({
   onRecordDose,
   onUndoDose,
   onEdit,
+  loadDoseHistory,
   readOnly,
 }: {
   medication: Medication
@@ -73,13 +78,15 @@ function MedicationCard({
   onRecordDose: (time: string, taken: boolean) => void
   onUndoDose: (time: string) => void
   onEdit: () => void
+  /** Every dose registered for this medication (for the history table). */
+  loadDoseHistory: (medicationId: string) => Promise<MedicationDoseDoc[]>
   /** Viewer without `editar-saude`: see doses and stock, no actions. */
   readOnly: boolean
 }) {
   const badge = stockBadge(medication.stock)
   const lowStock = medication.stock <= LOW_STOCK_THRESHOLD
-  // One unit per dose: stock / doses per day.
-  const daysLeft = medication.times.length ? Math.floor(medication.stock / medication.times.length) : null
+  // Days the stock lasts, from the units taken per day on average (the posology).
+  const daysLeft = medication.dailyUnits > 0 ? Math.floor(medication.stock / medication.dailyUnits) : null
 
   return (
     <View className="rounded-3xl border border-hairline bg-white p-5 mb-4">
@@ -106,6 +113,15 @@ function MedicationCard({
       {medication.principle ? (
         <Text className="font-hanken text-muted text-[13px] mb-3">{medication.principle}</Text>
       ) : null}
+
+      {/* Posologia: em quais dias e quantos horários */}
+      <View className="flex-row items-center gap-1.5 mb-2">
+        <MaterialIcons name="event-repeat" size={15} color="#606E78" />
+        <Text className="font-hanken-medium text-[13px]" style={{ color: '#16283A' }}>
+          {describeSchedule(medication.schedule)} · {medication.times.length}{' '}
+          {medication.times.length === 1 ? 'horário' : 'horários'}
+        </Text>
+      </View>
 
       {/* Dose + via + estoque */}
       <View className="flex-row flex-wrap items-center gap-x-4 gap-y-1 mb-2">
@@ -136,7 +152,13 @@ function MedicationCard({
       {/* Doses de hoje */}
       <Text className="font-hanken-bold text-navy text-[13px] mt-2 mb-2">Hoje</Text>
       <View className="gap-2 mb-4">
-        {medication.times.map((time) => {
+        {medication.slots.length === 0 ? (
+          <Text className="font-hanken text-muted text-[14px] leading-5">
+            Hoje não é dia deste medicamento.
+            {medication.nextDue ? ` Próxima dose: ${dayLabel(medication.nextDue)}.` : ' O tratamento terminou.'}
+          </Text>
+        ) : null}
+        {medication.slots.map(({ time, amount }) => {
           const logged = medication.today.find((d) => d.time === time)
           const overdue = !logged && time < nowTime
           return (
@@ -150,7 +172,7 @@ function MedicationCard({
                 className="font-hanken-bold text-sm flex-1"
                 style={{ color: overdue ? '#B14D23' : '#16283A' }}
               >
-                {time}{overdue ? ' · pendente' : ''}
+                {time} · {formatAmount(amount)} {medication.stockUnit}{overdue ? ' · pendente' : ''}
               </Text>
               {logged && readOnly ? (
                 <DoseChip state={logged.state} />
@@ -196,6 +218,9 @@ function MedicationCard({
         })}
       </View>
 
+      {/* Últimas 10 doses */}
+      <DoseHistory medication={medication} load={loadDoseHistory} />
+
       {/* Histórico de tomadas */}
       {medication.history.length ? (
         <View className="flex-row flex-wrap gap-2">
@@ -227,6 +252,7 @@ export function HealthView({
   onUndoDose,
   onAddMedication,
   onEditMedication,
+  loadDoseHistory,
   readOnly = false,
 }: {
   medications: Medication[]
@@ -245,6 +271,7 @@ export function HealthView({
   onUndoDose: (medicationId: string, time: string) => void
   onAddMedication: () => void
   onEditMedication: (medication: Medication) => void
+  loadDoseHistory: (medicationId: string) => Promise<MedicationDoseDoc[]>
   /** Viewer without `editar-saude`. */
   readOnly?: boolean
 }) {
@@ -348,6 +375,7 @@ export function HealthView({
                   onRecordDose={(time, taken) => onRecordDose(medication.id, time, taken)}
                   onUndoDose={(time) => onUndoDose(medication.id, time)}
                   onEdit={() => onEditMedication(medication)}
+                  loadDoseHistory={loadDoseHistory}
                   readOnly={readOnly}
                 />
               ))}

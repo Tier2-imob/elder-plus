@@ -14,6 +14,7 @@ import { MedicationModal } from '@/components/care/MedicationModal'
 import { NewTaskModal } from '@/components/care/NewTaskModal'
 import { NotesBoardData } from '@/components/care/NotesBoard'
 import { RoutineView } from '@/components/care/RoutineView'
+import type { MedicationDoseDoc } from '@/services/firebase/types'
 import type { WeekTaskSummary } from '@/services/week-summary'
 import type {
   FamilyMember,
@@ -73,6 +74,7 @@ export function CareScreen({
   onCreateTask,
   onRecordDose,
   onUndoDose,
+  loadDoseHistory,
   onCreateMedication,
   onUpdateMedication,
   onDeleteMedication,
@@ -130,6 +132,7 @@ export function CareScreen({
   onCreateTask: (input: NewTaskInput) => Promise<void>
   onRecordDose: (medicationId: string, time: string, taken: boolean) => void
   onUndoDose: (medicationId: string, time: string) => void
+  loadDoseHistory: (medicationId: string) => Promise<MedicationDoseDoc[]>
   /** Create/update/delete reject on failure so the medication form can show the error. */
   onCreateMedication: (input: MedicationInput) => Promise<void>
   onUpdateMedication: (medicationId: string, input: MedicationInput) => Promise<void>
@@ -254,6 +257,7 @@ export function CareScreen({
             weekSummary={weekSummary}
             onRecordDose={onRecordDose}
             onUndoDose={onUndoDose}
+            loadDoseHistory={loadDoseHistory}
             onAddMedication={() => setMedicationForm('new')}
             onEditMedication={setMedicationForm}
             readOnly={!access.canEditHealth}

@@ -288,6 +288,7 @@ export default function Care() {
       onCreateTask={(input) => create(input, account?.name ?? '')}
       onRecordDose={meds.recordDose}
       onUndoDose={meds.undoDose}
+      loadDoseHistory={meds.loadDoseHistory}
       onCreateMedication={meds.create}
       onUpdateMedication={meds.update}
       onDeleteMedication={meds.remove}

@@ -9,7 +9,8 @@
  */
 
 type MedLike = {
-  times: string[]
+  /** Today's doses to take (none on a day the medication is not taken). */
+  slots: { time: string }[]
   stock: number
   today: { time: string }[]
 }
@@ -19,7 +20,7 @@ export type MedicationGroups<T> = { today: T[]; lowStock: T[]; others: T[] }
 /** The earliest dose slot of today that has no registration, or null when all are registered. */
 function nextPendingSlot(med: MedLike): string | null {
   const done = new Set(med.today.map((d) => d.time))
-  const pending = med.times.filter((t) => !done.has(t)).sort()
+  const pending = med.slots.map((x) => x.time).filter((t) => !done.has(t)).sort()
   return pending.length ? pending[0] : null
 }
 

@@ -13,6 +13,17 @@ import {
 } from 'react-native'
 
 import { CancelButton, Chip, FieldError, FieldLabel, TimeOptions } from './TaskPickers'
+import {
+  dosesPerWeek,
+  describeSchedule,
+  formatAmount,
+  unitsPerDay,
+  WEEKDAY_SHORT,
+  type Schedule,
+  type Weekday,
+} from '@/services/posology'
+import { useToday } from '@/hooks/useToday'
+
 import { MEDICATION_VIAS, TASK_TIMES, type Medication, type MedicationInput } from './types'
 
 const STOCK_UNITS = ['comprimidos', 'cápsulas', 'ml', 'gotas', 'doses']
@@ -41,6 +52,16 @@ export function MedicationModal({
   const [dose, setDose] = useState(medication?.dose ?? '1 comprimido')
   const [via, setVia] = useState(medication?.via ?? 'oral')
   const [times, setTimes] = useState<string[]>(medication?.times ?? [])
+  // Posology: how much at each time, and on which days (and until when) the medication is taken.
+  const todayKey = useToday()
+  const [amounts, setAmounts] = useState<Record<string, number>>(medication?.amounts ?? {})
+  const [freq, setFreq] = useState<Schedule['freq']>(medication?.schedule.freq ?? 'daily')
+  const [days, setDays] = useState<Weekday[]>(
+    medication?.schedule.days ?? [((new Date().getDay() + 6) % 7) as Weekday]
+  )
+  const [everyDays, setEveryDays] = useState(medication?.schedule.everyDays ?? 2)
+  const [endDate, setEndDate] = useState<string | null>(medication?.schedule.endDate ?? null)
+  const startDate = medication?.schedule.startDate ?? todayKey
   const [stock, setStock] = useState(medication ? String(medication.stock) : '')
   const [stockUnit, setStockUnit] = useState(medication?.stockUnit ?? 'comprimidos')
   const [attempted, setAttempted] = useState(false)
@@ -57,6 +78,32 @@ export function MedicationModal({
       ? undefined
       : 'Informe a quantidade em estoque (número inteiro).'
 
+  const amountOf = (time: string) => amounts[time] ?? 1
+  function changeAmount(time: string, delta: number) {
+    setAmounts((prev) => ({ ...prev, [time]: Math.min(20, Math.max(0.5, (prev[time] ?? 1) + delta)) }))
+  }
+  function toggleDay(day: Weekday) {
+    setDays((prev) => (prev.includes(day) ? prev.filter((d) => d !== day) : [...prev, day].sort()) as Weekday[])
+  }
+  // Treatment length, from the first day (inclusive): continuous, or N days.
+  const addDaysKey = (key: string, n: number) => {
+    const [y, m, d] = key.split('-').map(Number)
+    const date = new Date(y, m - 1, d + n)
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+  }
+  const durationPresets = [7, 14, 30, 60]
+  const activePreset = endDate ? durationPresets.find((n) => addDaysKey(startDate, n - 1) === endDate) : null
+
+  const schedule: Schedule = {
+    freq,
+    ...(freq === 'days' ? { days } : {}),
+    ...(freq === 'interval' ? { everyDays } : {}),
+    startDate,
+    endDate,
+  }
+  const scheduleError = freq === 'days' && days.length === 0 ? 'Escolha pelo menos um dia da semana.' : undefined
+  const previewMed = { times, amounts, schedule }
+
   function toggleTime(time: string) {
     // Kept in TASK_TIMES order so the card and the adherence summary list slots chronologically.
     setTimes((prev) =>
@@ -67,7 +114,7 @@ export function MedicationModal({
   async function handleSubmit() {
     if (submitting) return
     setAttempted(true)
-    if (nameError || doseError || timesError || stockError) return
+    if (nameError || doseError || timesError || stockError || scheduleError) return
 
     setSubmitting(true)
     setSubmitError(undefined)
@@ -78,6 +125,8 @@ export function MedicationModal({
         dose: dose.trim(),
         via,
         times,
+        amounts: Object.fromEntries(times.map((t) => [t, amountOf(t)])),
+        schedule,
         stock: stockValue,
         stockUnit,
       })
@@ -165,6 +214,84 @@ export function MedicationModal({
             <FieldLabel>Horários</FieldLabel>
             <TimeOptions selected={times} labelPrefix="Horário" onPick={toggleTime} />
             <FieldError message={attempted ? timesError : undefined} />
+
+            {times.length > 0 ? (
+              <>
+                <FieldLabel>Quantidade em cada horário</FieldLabel>
+                {times.map((time) => (
+                  <View key={time} className="flex-row items-center gap-3 mb-2">
+                    <Text className="w-16 font-hanken-bold text-navy text-base">{time}</Text>
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={`Diminuir a quantidade das ${time}`}
+                      onPress={() => changeAmount(time, -0.5)}
+                      className="w-11 h-11 rounded-full items-center justify-center bg-navy/10 active:opacity-70"
+                    >
+                      <MaterialIcons name="remove" size={22} color="#11375C" />
+                    </Pressable>
+                    <Text className="min-w-[48px] text-center font-hanken-extrabold text-navy text-lg">
+                      {formatAmount(amountOf(time))}
+                    </Text>
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={`Aumentar a quantidade das ${time}`}
+                      onPress={() => changeAmount(time, 0.5)}
+                      className="w-11 h-11 rounded-full items-center justify-center bg-navy/10 active:opacity-70"
+                    >
+                      <MaterialIcons name="add" size={22} color="#11375C" />
+                    </Pressable>
+                    <Text className="flex-1 font-hanken text-muted text-[14px]" numberOfLines={1}>
+                      {stockUnit}
+                    </Text>
+                  </View>
+                ))}
+              </>
+            ) : null}
+
+            <FieldLabel>Frequência</FieldLabel>
+            <View className="flex-row flex-wrap gap-2">
+              <Chip label="Todo dia" active={freq === 'daily'} onPress={() => setFreq('daily')} />
+              <Chip label="Dias da semana" active={freq === 'days'} onPress={() => setFreq('days')} />
+              <Chip label="A cada N dias" active={freq === 'interval'} onPress={() => setFreq('interval')} />
+            </View>
+            {freq === 'days' ? (
+              <View className="flex-row flex-wrap gap-2 mt-3">
+                {WEEKDAY_SHORT.map((label, i) => (
+                  <Chip key={label} label={label} active={days.includes(i as Weekday)} onPress={() => toggleDay(i as Weekday)} />
+                ))}
+              </View>
+            ) : null}
+            {freq === 'interval' ? (
+              <View className="flex-row flex-wrap gap-2 mt-3">
+                {[2, 3, 4, 5, 7, 14].map((n) => (
+                  <Chip key={n} label={`${n} dias`} active={everyDays === n} onPress={() => setEveryDays(n)} />
+                ))}
+              </View>
+            ) : null}
+            <FieldError message={attempted ? scheduleError : undefined} />
+
+            <FieldLabel>Duração do tratamento</FieldLabel>
+            <View className="flex-row flex-wrap gap-2">
+              <Chip label="Contínuo" active={endDate === null} onPress={() => setEndDate(null)} />
+              {durationPresets.map((n) => (
+                <Chip
+                  key={n}
+                  label={`${n} dias`}
+                  active={activePreset === n}
+                  onPress={() => setEndDate(addDaysKey(startDate, n - 1))}
+                />
+              ))}
+              {endDate && !activePreset ? (
+                <Chip label={`Até ${endDate.slice(8)}/${endDate.slice(5, 7)}`} active onPress={() => {}} />
+              ) : null}
+            </View>
+
+            {times.length > 0 && !scheduleError ? (
+              <Text className="font-hanken-medium text-navy text-[14px] leading-5 mt-3">
+                {describeSchedule(schedule)} · {dosesPerWeek(previewMed)} doses por semana · cerca de{' '}
+                {formatAmount(Math.round(unitsPerDay(previewMed) * 10) / 10)} {stockUnit} por dia
+              </Text>
+            ) : null}
 
             <FieldLabel>Estoque</FieldLabel>
             <TextInput

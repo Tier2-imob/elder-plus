@@ -6,6 +6,7 @@ import {
   type MedicationInput,
 } from '@/components/care/types';
 import * as medications from '@/services/firebase/medications';
+import { nextDueDay, scheduleOf, slotsOn, unitsPerDay, type PosologyMed } from '@/services/posology';
 import type { MedicationDoc, MedicationDoseDoc } from '@/services/firebase/types';
 
 /** Days (today included) covered by the dose history and the weekly adherence summary. */
@@ -31,7 +32,18 @@ function slotMoment(date: string, time: string): Date {
   return new Date(y, mo - 1, d, h, mi)
 }
 
+/** The posology view of a medication doc (the day it was registered is the first day nothing is expected before). */
+function posologyOf(doc: MedicationDoc, today: string): PosologyMed {
+  return {
+    times: doc.times,
+    amounts: doc.amounts,
+    schedule: doc.schedule,
+    createdDay: doc.createdAt ? dateKey(doc.createdAt.toDate()) : today,
+  }
+}
+
 function toMedication(doc: MedicationDoc, doses: MedicationDoseDoc[], today: string): Medication {
+  const pos = posologyOf(doc, today)
   const own = doses
     .filter((d) => d.medicationId === doc.id)
     .map((d) => ({ date: d.date, time: d.time, state: d.state }))
@@ -41,7 +53,13 @@ function toMedication(doc: MedicationDoc, doses: MedicationDoseDoc[], today: str
     principle: doc.principle,
     dose: doc.dose,
     via: doc.via,
-    times: doc.times,
+    times: [...doc.times].sort(),
+    amounts: doc.amounts ?? {},
+    schedule: scheduleOf(pos),
+    createdDay: pos.createdDay ?? today,
+    slots: slotsOn(pos, today),
+    nextDue: slotsOn(pos, today).length ? today : nextDueDay(pos, today),
+    dailyUnits: unitsPerDay(pos),
     stock: doc.stock,
     stockUnit: doc.stockUnit,
     today: own.filter((d) => d.date === today),
@@ -65,7 +83,7 @@ function weeklyAdherence(docs: MedicationDoc[], doses: MedicationDoseDoc[]): num
     const created = med.createdAt ? med.createdAt.toDate() : new Date(0)
     for (let i = 0; i < WINDOW_DAYS; i++) {
       const day = dateKey(daysAgo(i))
-      for (const time of med.times) {
+      for (const { time } of slotsOn(posologyOf(med, dateKey(new Date())), day)) {
         const logged = byId.get(medications.doseId(med.id, day, time))
         const slot = slotMoment(day, time)
         if (!logged && (slot > now || slot < created)) continue
@@ -147,6 +165,9 @@ export function useMedications(circleId: string | undefined) {
 
       const now = new Date()
       const date = dateKey(now)
+      // Only a dose that is due today can be registered, and it takes its own amount off the stock.
+      const slot = slotsOn(posologyOf(med, date), date).find((x) => x.time === time)
+      if (!slot) return
       const id = medications.doseId(medicationId, date, time)
       if (pendingDoseIds.current.has(id) || doses.some((d) => d.id === id)) return
       pendingDoseIds.current.add(id)
@@ -154,20 +175,21 @@ export function useMedications(circleId: string | undefined) {
       const lateAfter = slotMoment(date, time).getTime() + LATE_TOLERANCE_MIN * 60_000
       const state = !taken ? 'nao-tomou' : now.getTime() > lateAfter ? 'atrasou' : 'tomou'
       const stockDecremented = taken && med.stock > 0
+      const amount = stockDecremented ? Math.min(slot.amount, med.stock) : 0
       const optimistic: MedicationDoseDoc = {
-        id, medicationId, date, time, state, stockDecremented, recordedAt: null,
+        id, medicationId, date, time, state, stockDecremented, amount, recordedAt: null,
       }
 
       setMedicationsError(undefined)
       setDoses((prev) => [...prev, optimistic])
-      if (stockDecremented) adjustStock(medicationId, -1)
+      if (stockDecremented) adjustStock(medicationId, -amount)
 
       try {
-        await medications.recordDose(circleId, { medicationId, date, time, state, stockDecremented })
+        await medications.recordDose(circleId, { medicationId, date, time, state, stockDecremented, amount })
       } catch (e) {
         console.warn('recordDose failed', e)
         setDoses((prev) => prev.filter((d) => d.id !== id))
-        if (stockDecremented) adjustStock(medicationId, 1)
+        if (stockDecremented) adjustStock(medicationId, amount)
         setMedicationsError('Não foi possível registrar a dose. Tente novamente.')
       } finally {
         pendingDoseIds.current.delete(id)
@@ -187,14 +209,14 @@ export function useMedications(circleId: string | undefined) {
 
       setMedicationsError(undefined)
       setDoses((prev) => prev.filter((d) => d.id !== id))
-      if (dose.stockDecremented) adjustStock(medicationId, 1)
+      if (dose.stockDecremented) adjustStock(medicationId, dose.amount ?? 1)
 
       try {
         await medications.undoDose(circleId, dose)
       } catch (e) {
         console.warn('undoDose failed', e)
         setDoses((prev) => [...prev, dose])
-        if (dose.stockDecremented) adjustStock(medicationId, -1)
+        if (dose.stockDecremented) adjustStock(medicationId, -(dose.amount ?? 1))
         setMedicationsError('Não foi possível desfazer o registro. Tente novamente.')
       } finally {
         pendingDoseIds.current.delete(id)
@@ -233,6 +255,15 @@ export function useMedications(circleId: string | undefined) {
 
   const today = dateKey(new Date())
 
+  /** Every dose registered for a medication (the history table fetches it when it is opened). */
+  const loadDoseHistory = useCallback(
+    async (medicationId: string): Promise<MedicationDoseDoc[]> => {
+      if (!circleId) return []
+      return medications.listDosesForMedication(circleId, medicationId)
+    },
+    [circleId]
+  )
+
   return {
     medications: docs.map((d) => toMedication(d, doses, today)),
     medsAdherence: weeklyAdherence(docs, doses),
@@ -240,6 +271,7 @@ export function useMedications(circleId: string | undefined) {
     medicationsError,
     recordDose,
     undoDose,
+    loadDoseHistory,
     create,
     update,
     remove,

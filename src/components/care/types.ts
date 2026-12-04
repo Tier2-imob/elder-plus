@@ -1,5 +1,6 @@
 import type MaterialIcons from '@expo/vector-icons/MaterialIcons'
 
+import type { Schedule } from '@/services/posology'
 import type { Recurrence } from '@/services/recurrence'
 
 // ─── Tipos compartilhados da área Cuidados (privada da família) ───────────────
@@ -135,8 +136,20 @@ export type Medication = {
   principle: string
   dose: string
   via: string
-  /** Daily dose times in "HH:MM", ascending. */
+  /** Dose times in "HH:MM", ascending (on the days the medication is taken). */
   times: string[]
+  /** Amount taken at each time ("HH:MM" → units). */
+  amounts: Record<string, number>
+  /** When it is taken. Medications saved before posology existed read as "todo dia". */
+  schedule: Schedule
+  /** The day it was registered, "YYYY-MM-DD". */
+  createdDay: string
+  /** Today's doses to take (empty on a day the medication is not taken). */
+  slots: { time: string; amount: number }[]
+  /** Next day it is taken, when it is not taken today (null when the treatment is over). */
+  nextDue: string | null
+  /** Average units taken per day, for estimating how many days the stock lasts. */
+  dailyUnits: number
   stock: number
   stockUnit: string
   /** Doses registered today, one per slot at most. */
@@ -152,6 +165,8 @@ export type MedicationInput = {
   dose: string
   via: string
   times: string[]
+  amounts: Record<string, number>
+  schedule: Schedule
   stock: number
   stockUnit: string
 }

@@ -4,7 +4,12 @@ import { test } from 'node:test'
 import { groupMedications } from '../../src/services/medication-groups.ts'
 
 const LOW = 5
-const med = (id, times, stock = 30, taken = []) => ({ id, times, stock, today: taken.map((time) => ({ time })) })
+const med = (id, times, stock = 30, taken = []) => ({
+  id,
+  slots: times.map((time) => ({ time })),
+  stock,
+  today: taken.map((time) => ({ time })),
+})
 const ids = (list) => list.map((m) => m.id)
 
 test('medications with a dose still to take today come first, the one due first at the top', () => {

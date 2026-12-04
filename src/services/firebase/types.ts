@@ -1,3 +1,4 @@
+import type { Schedule } from '@/services/posology'
 import type { CircleRole, MemberStatus, PermissionKey } from '@/components/care/types'
 import type { AccountRole } from '@/components/types'
 import type { Timestamp } from 'firebase/firestore'
@@ -85,6 +86,10 @@ export type MedicationDoc = {
   stockUnit: string
   /** Creation moment (server timestamp); doses scheduled before it are not expected. */
   createdAt: Timestamp | null
+  /** Amount taken at each time ("HH:MM" → units); a time without an entry is 1 unit. */
+  amounts?: Record<string, number>
+  /** When the medication is taken (every day, some weekdays, every N days); none = every day. */
+  schedule?: Schedule
 }
 
 /**
@@ -99,8 +104,10 @@ export type MedicationDoseDoc = {
   /** Scheduled slot, "HH:MM". */
   time: string
   state: 'tomou' | 'nao-tomou' | 'atrasou'
-  /** Whether registering this dose took one unit off the stock (undo gives it back). */
+  /** Whether registering this dose took units off the stock (undo gives them back). */
   stockDecremented: boolean
+  /** How many units it took off the stock (1 when absent, as doses registered before amounts existed). */
+  amount?: number
   recordedAt: Timestamp | null
 }
 

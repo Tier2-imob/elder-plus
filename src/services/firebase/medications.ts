@@ -41,6 +41,8 @@ export async function listMedications(circleId: string): Promise<MedicationDoc[]
       stock: data.stock ?? 0,
       stockUnit: data.stockUnit,
       createdAt: data.createdAt ?? null,
+      amounts: data.amounts ?? undefined,
+      schedule: data.schedule ?? undefined,
     }
   })
 }
@@ -91,6 +93,27 @@ export async function listDosesSince(circleId: string, fromDate: string): Promis
       time: data.time,
       state: data.state,
       stockDecremented: data.stockDecremented === true,
+      amount: typeof data.amount === 'number' ? data.amount : undefined,
+      recordedAt: data.recordedAt ?? null,
+    }
+  })
+}
+
+/** Every dose registered for one medication (the history table), in no particular order. */
+export async function listDosesForMedication(circleId: string, medicationId: string): Promise<MedicationDoseDoc[]> {
+  const snap = await getDocs(
+    query(collection(db, 'circles', circleId, 'medicationDoses'), where('medicationId', '==', medicationId))
+  )
+  return snap.docs.map((d) => {
+    const data = d.data()
+    return {
+      id: d.id,
+      medicationId: data.medicationId,
+      date: data.date,
+      time: data.time,
+      state: data.state,
+      stockDecremented: data.stockDecremented === true,
+      amount: typeof data.amount === 'number' ? data.amount : undefined,
       recordedAt: data.recordedAt ?? null,
     }
   })
@@ -108,7 +131,7 @@ export async function recordDose(
   const batch = writeBatch(db)
   batch.set(doc(db, 'circles', circleId, 'medicationDoses', id), { ...dose, recordedAt: serverTimestamp() })
   if (dose.stockDecremented) {
-    batch.update(doc(db, 'circles', circleId, 'medications', dose.medicationId), { stock: increment(-1) })
+    batch.update(doc(db, 'circles', circleId, 'medications', dose.medicationId), { stock: increment(-(dose.amount ?? 1)) })
   }
   await batch.commit()
   return { id, ...dose, recordedAt: Timestamp.now() }
@@ -119,7 +142,7 @@ export async function undoDose(circleId: string, dose: MedicationDoseDoc): Promi
   const batch = writeBatch(db)
   batch.delete(doc(db, 'circles', circleId, 'medicationDoses', dose.id))
   if (dose.stockDecremented) {
-    batch.update(doc(db, 'circles', circleId, 'medications', dose.medicationId), { stock: increment(1) })
+    batch.update(doc(db, 'circles', circleId, 'medications', dose.medicationId), { stock: increment(dose.amount ?? 1) })
   }
   await batch.commit()
 }
