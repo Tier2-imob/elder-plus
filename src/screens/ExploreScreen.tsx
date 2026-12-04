@@ -1,8 +1,11 @@
 import { ConnectionErrorCard } from '@/components/ConnectionErrorCard'
+import { EmergencyContactModal } from '@/components/EmergencyContactModal'
+import { EmergencyMissingCard } from '@/components/EmergencyMissingCard'
 import { AccountHeaderButton } from '@/components/AccountHeaderButton'
 import { TaskCard } from '@/components/care/TaskCard'
 import type { FamilyMember, Task, TaskCategory } from '@/components/care/types'
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
+import { useState } from 'react'
 import { Pressable, ScrollView, Text, View } from 'react-native'
 
 export function ExploreScreen({
@@ -24,6 +27,8 @@ export function ExploreScreen({
   onOpenDocuments,
   connectionError = false,
   onRetry,
+  emergencyMissing = false,
+  onCreateEmergencyContact,
 }: {
   name?: string
   showNextTask?: boolean
@@ -46,7 +51,12 @@ export function ExploreScreen({
   /** The circles/tasks could not be loaded (no connection): shows a message with "Tentar de novo". */
   connectionError?: boolean
   onRetry?: () => void
+  /** The account has no emergency contact: the red alert card shows above everything else. */
+  emergencyMissing?: boolean
+  /** Registers the contact typed in the card's form. Rejects on failure. */
+  onCreateEmergencyContact?: (fields: { name: string; phone: string; relation: string }) => Promise<void>
 }) {
+  const [emergencyFormOpen, setEmergencyFormOpen] = useState(false)
   const greeting = name ? `Bem-vindo(a), ${name}` : 'Bem-vindo(a) de volta'
 
   return (
@@ -67,6 +77,10 @@ export function ExploreScreen({
         ) : null}
       </View>
       <View className="px-6">
+        {emergencyMissing && onCreateEmergencyContact ? (
+          <EmergencyMissingCard onPress={() => setEmergencyFormOpen(true)} />
+        ) : null}
+
         {/* Card de boas-vindas. A busca está reservada: ainda não faz nada e diz que vem em breve. */}
         <View className="rounded-2xl bg-navy p-5 mb-7">
           <Text className="font-hanken-bold text-white text-lg mb-1">{greeting}</Text>
@@ -153,6 +167,14 @@ export function ExploreScreen({
         ) : null}
       </View>
     </ScrollView>
+
+    {emergencyFormOpen && onCreateEmergencyContact ? (
+      <EmergencyContactModal
+        existing={[]}
+        onClose={() => setEmergencyFormOpen(false)}
+        onSubmit={onCreateEmergencyContact}
+      />
+    ) : null}
     </View>
   )
 }

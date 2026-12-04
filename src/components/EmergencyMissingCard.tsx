@@ -1,0 +1,36 @@
+import MaterialIcons from '@expo/vector-icons/MaterialIcons'
+import { Pressable, Text, View } from 'react-native'
+
+/**
+ * The alert at the top of the home screen while the account has no emergency contact: the same red
+ * card the Família tab uses, tappable, opening the form to register one. It goes away as soon as there
+ * is a contact.
+ */
+export function EmergencyMissingCard({ onPress }: { onPress: () => void }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="Nenhum contato de emergência cadastrado. Toque para cadastrar um."
+      onPress={onPress}
+      className="rounded-2xl p-4 mb-5 active:opacity-80"
+      style={{ backgroundColor: 'rgba(192,57,43,0.07)', borderWidth: 1.6, borderColor: '#C0392B' }}
+    >
+      <View className="flex-row items-center gap-2 mb-2">
+        <MaterialIcons name="emergency" size={22} color="#C0392B" />
+        <Text className="flex-1 font-hanken-extrabold text-[17px]" style={{ color: '#A93226' }}>
+          Contato de emergência
+        </Text>
+      </View>
+      <Text className="font-hanken text-ink text-[15px] leading-[22px]">
+        Nenhum contato de emergência definido. Cadastre alguém para chamar em caso de urgência.
+      </Text>
+      <View
+        className="min-h-[52px] mt-3 flex-row items-center justify-center gap-2 rounded-2xl"
+        style={{ backgroundColor: '#C0392B' }}
+      >
+        <MaterialIcons name="person-add" size={20} color="#FFFFFF" />
+        <Text className="font-hanken-bold text-base text-white">Cadastrar contato</Text>
+      </View>
+    </Pressable>
+  )
+}

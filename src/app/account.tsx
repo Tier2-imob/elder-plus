@@ -3,6 +3,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { AccountScreen } from '@/screens/AccountScreen'
 import { useAccount } from '@/state/account-context'
+import { formatPhone } from '@/services/person-data'
+import { useEmergencyContacts } from '@/state/emergency-contacts-context'
 import { useTaskCategories } from '@/state/task-categories-context'
 
 export default function Account() {
@@ -10,6 +12,7 @@ export default function Account() {
   const insets = useSafeAreaInsets()
   const { account, signOut } = useAccount()
   const { categories } = useTaskCategories()
+  const { contacts } = useEmergencyContacts()
 
   if (!account) return null
 
@@ -20,9 +23,17 @@ export default function Account() {
       inactiveRoles={account.inactiveRoles ?? []}
       activeRole={account.activeRole}
       categoriesCount={categories.length}
+      emergencySubtitle={
+        contacts.length === 0
+          ? 'Nenhum cadastrado'
+          : contacts.length === 1
+            ? `${contacts[0].name} · ${formatPhone(contacts[0].phone)}`
+            : `${contacts.length} contatos`
+      }
       topInset={insets.top}
       onOpenProfiles={() => router.push('/account-profiles')}
       onOpenCategories={() => router.push('/account-categories')}
+      onOpenEmergency={() => router.push('/account-emergency')}
       // No navigation: RootNavigator sends a signed-out user to the start screen.
       onSignOut={() => void signOut()}
       onBack={() => router.back()}

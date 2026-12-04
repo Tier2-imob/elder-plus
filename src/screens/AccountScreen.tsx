@@ -49,9 +49,11 @@ export function AccountScreen({
   inactiveRoles = [],
   activeRole,
   categoriesCount,
+  emergencySubtitle,
   topInset = 0,
   onOpenProfiles,
   onOpenCategories,
+  onOpenEmergency,
   onSignOut,
   onBack,
 }: {
@@ -60,9 +62,12 @@ export function AccountScreen({
   inactiveRoles?: AccountRole[]
   activeRole?: AccountRole
   categoriesCount: number
+  /** "Nenhum cadastrado", the contact's name and phone, or how many. */
+  emergencySubtitle: string
   topInset?: number
   onOpenProfiles: () => void
   onOpenCategories: () => void
+  onOpenEmergency: () => void
   onSignOut: () => void
   onBack: () => void
 }) {
@@ -99,6 +104,12 @@ export function AccountScreen({
         </View>
 
         <SettingsRow icon="badge" title="Meus perfis" subtitle={profilesSubtitle} onPress={onOpenProfiles} />
+        <SettingsRow
+          icon="emergency"
+          title="Contato de emergência"
+          subtitle={emergencySubtitle}
+          onPress={onOpenEmergency}
+        />
         <SettingsRow
           icon="label"
           title="Minhas categorias"

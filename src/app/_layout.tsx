@@ -4,6 +4,7 @@ import * as SplashScreen from 'expo-splash-screen'
 import { useEffect } from 'react'
 
 import { AccountProvider, useAccount } from '@/state/account-context'
+import { EmergencyContactsProvider } from '@/state/emergency-contacts-context'
 import { TaskCategoriesProvider } from '@/state/task-categories-context'
 import '../../global.css'
 
@@ -48,6 +49,7 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
       <Stack.Screen name="account" />
       <Stack.Screen name="account-profiles" />
       <Stack.Screen name="account-categories" />
+      <Stack.Screen name="account-emergency" />
     </Stack>
   )
 }
@@ -63,7 +65,9 @@ export default function RootLayout() {
   return (
     <AccountProvider>
       <TaskCategoriesProvider>
-        <RootNavigator fontsReady={!!(fontsLoaded || fontError)} />
+        <EmergencyContactsProvider>
+          <RootNavigator fontsReady={!!(fontsLoaded || fontError)} />
+        </EmergencyContactsProvider>
       </TaskCategoriesProvider>
     </AccountProvider>
   )

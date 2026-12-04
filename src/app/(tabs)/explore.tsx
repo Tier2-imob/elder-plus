@@ -4,6 +4,7 @@ import { useNearestTask } from '@/hooks/useNearestTask'
 import { ExploreScreen } from '@/screens/ExploreScreen'
 import { canEditCircleData, hasPermission, isAssignable } from '@/services/circle-rules'
 import { useAccount } from '@/state/account-context'
+import { useEmergencyContacts } from '@/state/emergency-contacts-context'
 import { toFamilyMember, useCircle } from '@/state/circle-context'
 
 export default function Explore() {
@@ -20,6 +21,7 @@ export default function Explore() {
     remove,
   } = useNearestTask(account?.uid)
   const { circle, circles, membership, members, circleLoadError, retryCircle } = useCircle()
+  const emergency = useEmergencyContacts()
 
   return (
     <ExploreScreen
@@ -39,6 +41,8 @@ export default function Explore() {
       onDeleteTask={remove}
       topInset={insets.top}
       bottomInset={insets.bottom}
+      emergencyMissing={!emergency.loading && emergency.contacts.length === 0}
+      onCreateEmergencyContact={emergency.create}
       connectionError={circleLoadError}
       onRetry={retryCircle}
       // Entrada de Documentos (Firebase Storage) oculta por ora: o Storage não
