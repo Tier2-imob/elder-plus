@@ -77,10 +77,6 @@ export function ExploreScreen({
         ) : null}
       </View>
       <View className="px-6">
-        {emergencyMissing && onCreateEmergencyContact ? (
-          <EmergencyMissingCard onPress={() => setEmergencyFormOpen(true)} />
-        ) : null}
-
         {/* Card de boas-vindas. A busca está reservada: ainda não faz nada e diz que vem em breve. */}
         <View className="rounded-2xl bg-navy p-5 mb-7">
           <Text className="font-hanken-bold text-white text-lg mb-1">{greeting}</Text>
@@ -101,6 +97,11 @@ export function ExploreScreen({
             </View>
           </View>
         </View>
+
+        {/* Alerta: sem contato de emergência, o card vermelho vem logo abaixo do card de boas-vindas. */}
+        {emergencyMissing && onCreateEmergencyContact ? (
+          <EmergencyMissingCard onPress={() => setEmergencyFormOpen(true)} />
+        ) : null}
 
         {/* Próxima tarefa — só quando há usuário logado */}
         {connectionError && onRetry ? (
