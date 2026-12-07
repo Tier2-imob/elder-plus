@@ -1,7 +1,9 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 import { useEffect, useState } from 'react'
+import { useIsFocused } from 'expo-router'
 import {
   ActivityIndicator,
+  BackHandler,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -549,6 +551,27 @@ export function CircleSetupScreen({
   }
   const [cancelBusy, setCancelBusy] = useState(false)
   const [cancelError, setCancelError] = useState<string | undefined>(undefined)
+
+  // The phone's back button does what the screen's own "voltar" does: out of the invite form, back to
+  // the create form; out of "adding a circle", back to the user's circles (asking before discarding what
+  // was typed). Only while this tab is the one on screen: the tabs stay mounted, and Explorar's back
+  // must not be caught here. Without this, back left the whole screen for the home tab.
+  const focused = useIsFocused()
+  useEffect(() => {
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (!focused) return false
+      if (joining) {
+        setJoining(false)
+        return true
+      }
+      if (onCancelAdding) {
+        requestLeave(onCancelAdding)
+        return true
+      }
+      return false
+    })
+    return () => subscription.remove()
+  })
 
   async function cancelPending() {
     if (!onCancelPending || cancelBusy) return

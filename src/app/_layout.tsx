@@ -1,6 +1,7 @@
 import { useFonts } from 'expo-font'
 import { Stack, useRouter, useSegments } from 'expo-router'
 import * as SplashScreen from 'expo-splash-screen'
+import { StatusBar } from 'expo-status-bar'
 import { useEffect } from 'react'
 
 import { AccountProvider, useAccount } from '@/state/account-context'
@@ -63,12 +64,16 @@ export default function RootLayout() {
   })
 
   return (
-    <AccountProvider>
-      <TaskCategoriesProvider>
-        <EmergencyContactsProvider>
-          <RootNavigator fontsReady={!!(fontsLoaded || fontError)} />
-        </EmergencyContactsProvider>
-      </TaskCategoriesProvider>
-    </AccountProvider>
+    <>
+      {/* Every screen is light: the clock, battery and signal icons must be dark to be seen on it. */}
+      <StatusBar style="dark" />
+      <AccountProvider>
+        <TaskCategoriesProvider>
+          <EmergencyContactsProvider>
+            <RootNavigator fontsReady={!!(fontsLoaded || fontError)} />
+          </EmergencyContactsProvider>
+        </TaskCategoriesProvider>
+      </AccountProvider>
+    </>
   )
 }
