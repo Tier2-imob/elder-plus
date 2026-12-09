@@ -156,7 +156,7 @@ export function CareScreen({
         className="px-6 pb-4 bg-offwhite"
         style={{ paddingTop: topInset + 20 }}
       >
-        <AccountHeaderButton style={{ marginBottom: 10 }} />
+        <AccountHeaderButton style={{ marginBottom: 10, marginLeft: 4 }} />
         <CircleSwitcher {...circleSwitcher} />
 
         {/* Abas: Rotina / Saúde / Família */}
