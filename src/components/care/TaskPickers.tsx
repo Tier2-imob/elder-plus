@@ -1,6 +1,10 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
+import { useState } from 'react'
 import { Modal, Pressable, Text, View } from 'react-native'
 
+import { sortedTimes } from '@/services/time-input'
+
+import { TimePickerModal } from './TimePickerModal'
 import { TASK_TIMES, type FamilyMember } from './types'
 
 // Peças compartilhadas entre o TaskCard, a janela de detalhes da tarefa e os formulários
@@ -132,10 +136,14 @@ export function TimeOptions({
   labelPrefix: string
   onPick: (time: string) => void
 }) {
+  const [picking, setPicking] = useState(false)
+  const chosen = Array.isArray(selected) ? selected : selected ? [selected] : []
+  // The usual times, plus any time chosen with the picker or typed earlier, in clock order.
+  const options = sortedTimes([...TASK_TIMES, ...chosen])
   return (
     <View className="flex-row flex-wrap gap-2">
-      {TASK_TIMES.map((time) => {
-        const active = Array.isArray(selected) ? selected.includes(time) : time === selected
+      {options.map((time) => {
+        const active = chosen.includes(time)
         return (
           <Pressable
             key={time}
@@ -152,6 +160,28 @@ export function TimeOptions({
           </Pressable>
         )
       })}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Escolher outro horário"
+        onPress={() => setPicking(true)}
+        className="flex-row items-center gap-1 px-3.5 py-2.5 rounded-xl active:opacity-70"
+        style={{ borderWidth: 1.4, borderStyle: 'dashed', borderColor: '#11375C' }}
+      >
+        <MaterialIcons name="schedule" size={16} color="#11375C" />
+        <Text className="font-hanken-bold text-sm" style={{ color: '#11375C' }}>
+          Outro horário
+        </Text>
+      </Pressable>
+      {picking ? (
+        <TimePickerModal
+          onClose={() => setPicking(false)}
+          onPick={(time) => {
+            setPicking(false)
+            // A time already in a multi pick stays: picking it again must not switch it off.
+            if (!Array.isArray(selected) || !selected.includes(time)) onPick(time)
+          }}
+        />
+      ) : null}
     </View>
   )
 }

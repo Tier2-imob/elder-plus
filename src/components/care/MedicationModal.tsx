@@ -12,6 +12,8 @@ import {
   View,
 } from 'react-native'
 
+import { sortedTimes } from '@/services/time-input'
+
 import { CancelButton, Chip, FieldError, FieldLabel, TimeOptions } from './TaskPickers'
 import {
   dosesPerWeek,
@@ -24,7 +26,7 @@ import {
 } from '@/services/posology'
 import { useToday } from '@/hooks/useToday'
 
-import { MEDICATION_VIAS, TASK_TIMES, type Medication, type MedicationInput } from './types'
+import { MEDICATION_VIAS, type Medication, type MedicationInput } from './types'
 
 const STOCK_UNITS = ['comprimidos', 'cápsulas', 'ml', 'gotas', 'doses']
 
@@ -105,10 +107,8 @@ export function MedicationModal({
   const previewMed = { times, amounts, schedule }
 
   function toggleTime(time: string) {
-    // Kept in TASK_TIMES order so the card and the adherence summary list slots chronologically.
-    setTimes((prev) =>
-      prev.includes(time) ? prev.filter((t) => t !== time) : TASK_TIMES.filter((t) => t === time || prev.includes(t))
-    )
+    // Kept in clock order so the card and the adherence summary list slots chronologically.
+    setTimes((prev) => (prev.includes(time) ? prev.filter((t) => t !== time) : sortedTimes([...prev, time])))
   }
 
   async function handleSubmit() {

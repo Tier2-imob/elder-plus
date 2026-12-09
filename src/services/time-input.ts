@@ -34,3 +34,27 @@ export function parseTimeInput(text: string): string | null {
   if (hours > 23 || minutes > 59) return null
   return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`
 }
+
+/** The picker offers minutes in steps of 5; any other minute can still be typed. */
+export const MINUTE_STEP = 5
+export const PICKER_HOURS = Array.from({ length: 24 }, (_, i) => i)
+export const PICKER_MINUTES = Array.from({ length: 60 / MINUTE_STEP }, (_, i) => i * MINUTE_STEP)
+
+const two = (n: number) => String(n).padStart(2, '0')
+
+/** "HH:MM" from the picker's hour and minute. */
+export function joinTime(hour: number, minute: number): string {
+  return `${two(hour)}:${two(minute)}`
+}
+
+/** The hour and minute of an "HH:MM" string; null when it is not a real time of day. */
+export function splitTime(time: string | null | undefined): { hour: number; minute: number } | null {
+  const parsed = time ? parseTimeInput(time) : null
+  if (!parsed) return null
+  return { hour: Number(parsed.slice(0, 2)), minute: Number(parsed.slice(3)) }
+}
+
+/** The times without repeats, earliest first ("HH:MM" strings sort as clock times). */
+export function sortedTimes(times: string[]): string[] {
+  return [...new Set(times)].sort()
+}

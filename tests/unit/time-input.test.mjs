@@ -44,3 +44,25 @@ test('parseTimeInput refuses empty, incomplete and impossible times', () => {
     assert.equal(parseTimeInput(text), null, text)
   }
 })
+
+import { PICKER_MINUTES, joinTime, sortedTimes, splitTime } from '../../src/services/time-input.ts'
+
+test('the picker offers minutes in steps of five', () => {
+  assert.equal(PICKER_MINUTES.length, 12)
+  assert.deepEqual(PICKER_MINUTES.slice(0, 3), [0, 5, 10])
+  assert.equal(PICKER_MINUTES.at(-1), 55)
+})
+
+test('joinTime and splitTime go back and forth', () => {
+  assert.equal(joinTime(9, 5), '09:05')
+  assert.equal(joinTime(21, 30), '21:30')
+  assert.deepEqual(splitTime('09:05'), { hour: 9, minute: 5 })
+  assert.deepEqual(splitTime('9'), { hour: 9, minute: 0 })
+  assert.equal(splitTime('25:00'), null)
+  assert.equal(splitTime(''), null)
+  assert.equal(splitTime(null), null)
+})
+
+test('sortedTimes orders the times and drops repeats', () => {
+  assert.deepEqual(sortedTimes(['21:00', '08:00', '14:30', '08:00']), ['08:00', '14:30', '21:00'])
+})
