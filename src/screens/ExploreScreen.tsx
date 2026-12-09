@@ -1,7 +1,7 @@
 import { ConnectionErrorCard } from '@/components/ConnectionErrorCard'
 import { EmergencyContactModal } from '@/components/EmergencyContactModal'
 import { EmergencyMissingCard } from '@/components/EmergencyMissingCard'
-import { AccountHeaderButton } from '@/components/AccountHeaderButton'
+import { ScreenHeader } from '@/components/ScreenHeader'
 import { TaskCard } from '@/components/care/TaskCard'
 import type { FamilyMember, Task, TaskCategory } from '@/components/care/types'
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
@@ -63,19 +63,22 @@ export function ExploreScreen({
     <View className="flex-1 bg-offwhite">
     <ScrollView
       className="flex-1"
-      contentContainerStyle={{ paddingTop: topInset + 20, paddingBottom: bottomInset + 116 }}
+      contentContainerStyle={{ paddingBottom: bottomInset + 116 }}
       keyboardShouldPersistTaps="handled"
     >
-      <View className="flex-row items-center justify-between px-7 mb-5">
-        {/* The profile picture and the Elder+ mark: one tap target to "Minha conta" (on every main screen). */}
-        <AccountHeaderButton />
-        {onOpenDocuments ? (
-          <Pressable accessibilityRole="button" accessibilityLabel="Meus documentos"
-                     onPress={onOpenDocuments} hitSlop={8} className="active:opacity-60">
-            <MaterialIcons name="folder" size={24} color="#11375C" />
-          </Pressable>
-        ) : null}
-      </View>
+      {/* The profile picture and the Elder+ mark (to "Minha conta"): the same fixed spot as in Cuidados. */}
+      <ScreenHeader
+        topInset={topInset}
+        style={{ marginBottom: 20 }}
+        right={
+          onOpenDocuments ? (
+            <Pressable accessibilityRole="button" accessibilityLabel="Meus documentos"
+                       onPress={onOpenDocuments} hitSlop={8} className="active:opacity-60">
+              <MaterialIcons name="folder" size={24} color="#11375C" />
+            </Pressable>
+          ) : undefined
+        }
+      />
       <View className="px-6">
         {/* Card de boas-vindas. A busca está reservada: ainda não faz nada e diz que vem em breve. */}
         <View className="rounded-2xl bg-navy p-5 mb-7">

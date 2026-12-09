@@ -1,5 +1,5 @@
 import { CircleSwitcher } from '@/components/care/CircleSwitcher'
-import { AccountHeaderButton } from '@/components/AccountHeaderButton'
+import { ScreenHeader } from '@/components/ScreenHeader'
 import {
   FamilyView,
   type FamilyLifecycle,
@@ -152,11 +152,9 @@ export function CareScreen({
   return (
     <View className="flex-1 bg-offwhite">
       {/* Topo */}
-      <View
-        className="px-6 pb-4 bg-offwhite"
-        style={{ paddingTop: topInset + 20 }}
-      >
-        <AccountHeaderButton style={{ marginBottom: 10, marginLeft: 4 }} />
+      <View className="pb-4 bg-offwhite">
+        <ScreenHeader topInset={topInset} style={{ marginBottom: 10 }} />
+        <View className="px-6">
         <CircleSwitcher {...circleSwitcher} />
 
         {/* Abas: Rotina / Saúde / Família */}
@@ -189,6 +187,7 @@ export function CareScreen({
               </Pressable>
             )
           })}
+        </View>
         </View>
       </View>
 
