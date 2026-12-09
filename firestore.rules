@@ -473,6 +473,35 @@ service cloud.firestore {
           || (canDeleteCircle(circleId) && !isCircleActive(circleId));
       }
 
+      // Recado direcionado: para UM membro. Só o autor e o destinatário leem (a consulta do app diz qual
+      // dos dois é); o destinatário tem de ser membro ativo e outra pessoa. Não se edita; o autor ou o
+      // destinatário apaga.
+      match /directNotes/{noteId} {
+        allow read: if isActiveMember(circleId)
+          && (resource.data.toUid == request.auth.uid || resource.data.authorUid == request.auth.uid);
+        allow create: if isActiveMember(circleId) && isCircleActive(circleId)
+          && request.resource.data.keys().hasOnly(['text', 'authorUid', 'authorName', 'toUid', 'toName', 'createdAt'])
+          && request.resource.data.authorUid == request.auth.uid
+          && request.resource.data.toUid is string
+          && request.resource.data.toUid != request.auth.uid
+          && exists(memberPath(circleId, request.resource.data.toUid))
+          && get(memberPath(circleId, request.resource.data.toUid)).data.status == 'ativo'
+          && request.resource.data.text is string
+          && request.resource.data.text.size() >= 1
+          && request.resource.data.text.size() <= 500
+          && request.resource.data.authorName is string
+          && request.resource.data.authorName.size() <= 80
+          && request.resource.data.toName is string
+          && request.resource.data.toName.size() <= 80
+          && request.resource.data.createdAt == request.time;
+        allow update: if false;
+        allow delete: if (
+            isActiveMember(circleId) && isCircleActive(circleId)
+            && (resource.data.authorUid == request.auth.uid || resource.data.toUid == request.auth.uid)
+          )
+          || (canDeleteCircle(circleId) && !isCircleActive(circleId));
+      }
+
       match /medicationDoses/{doseId} {
         allow read: if can(circleId, 'ver-saude');
         // Inativo = somente leitura; apagar só na exclusão definitiva do círculo.

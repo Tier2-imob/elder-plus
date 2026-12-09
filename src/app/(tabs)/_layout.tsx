@@ -2,9 +2,11 @@ import { Tabs } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { FloatingNav, type NavKey } from '@/components/FloatingNav'
+import { NotesFloatingButton } from '@/components/NotesFloatingButton'
 import { useAccount } from '@/state/account-context'
 import { CareTasksProvider } from '@/state/care-tasks-context'
 import { CircleProvider } from '@/state/circle-context'
+import { CircleNotesProvider } from '@/state/circle-notes-context'
 
 function navKeyOf(routeName: string): NavKey {
   return routeName === 'care' ? 'care' : 'explore'
@@ -23,6 +25,7 @@ export default function TabsLayout() {
   return (
     <CircleProvider account={account}>
       <CareTasksProvider>
+        <CircleNotesProvider>
         <Tabs
           screenOptions={{ headerShown: false }}
           tabBar={({ state, navigation }) => (
@@ -36,6 +39,8 @@ export default function TabsLayout() {
           <Tabs.Screen name="explore" />
           <Tabs.Screen name="care" />
         </Tabs>
+        <NotesFloatingButton />
+        </CircleNotesProvider>
       </CareTasksProvider>
     </CircleProvider>
   )
