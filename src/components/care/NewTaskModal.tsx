@@ -22,7 +22,7 @@ import {
   type Recurrence,
   type WeekdayIndex,
 } from '@/services/recurrence'
-import { maskTime, parseTimeInput } from '@/services/time-input'
+import { parseTimeInput } from '@/services/time-input'
 
 import { TimePickerModal } from './TimePickerModal'
 import { useTaskCategories } from '@/state/task-categories-context'
@@ -79,7 +79,6 @@ export function NewTaskModal({
   // The time field sits low in the form: when it is focused the keyboard would cover it, so the form
   // scrolls it into view (and the modal makes room for the keyboard, see the KeyboardAvoidingView).
   const scroll = useRef<ScrollView>(null)
-  const timeFieldY = useRef(0)
   const [timePickerOpen, setTimePickerOpen] = useState(false)
 
   // The user's own categories, offered next to the built-in ones.
@@ -212,32 +211,22 @@ export function NewTaskModal({
             <Text className="font-hanken-bold text-navy text-[15px] mb-2">{dayLabel(dayKey)}</Text>
             <DatePicker today={todayKey} selected={dayKey} onSelect={setPickedDay} />
 
-            <View onLayout={(e) => (timeFieldY.current = e.nativeEvent.layout.y)}>
-              <FieldLabel>Horário</FieldLabel>
-            </View>
-            <View className="flex-row items-center gap-2">
-              <TextInput
-                value={timeText}
-                onChangeText={(text) => setTimeText(maskTime(text))}
-                placeholder="HH:MM  (ex: 09:30)"
-                placeholderTextColor="#606E78"
-                keyboardType="number-pad"
-                maxLength={5}
-                onFocus={() => setTimeout(() => scroll.current?.scrollTo({ y: timeFieldY.current, animated: true }), 250)}
-                accessibilityLabel="Horário da tarefa, no formato horas e minutos"
-                accessibilityHint={attempted ? timeError : undefined}
-                className={`flex-1 min-h-[52px] rounded-2xl border-[1.6px] ${attempted && timeError ? 'border-terracotta' : 'border-hairline'} bg-white px-4 font-hanken-medium text-[15px] text-ink`}
-              />
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Escolher o horário em uma lista"
-                onPress={() => setTimePickerOpen(true)}
-                className="min-h-[52px] px-4 flex-row items-center justify-center gap-1.5 rounded-2xl bg-navy active:opacity-90"
+            <FieldLabel>Horário</FieldLabel>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={time ? `Horário da tarefa: ${time}. Toque para mudar` : 'Escolher o horário da tarefa'}
+              accessibilityHint={attempted ? timeError : undefined}
+              onPress={() => setTimePickerOpen(true)}
+              className={`min-h-[52px] flex-row items-center gap-3 rounded-2xl border-[1.6px] ${attempted && timeError ? 'border-terracotta' : 'border-hairline'} bg-white px-4 active:opacity-80`}
+            >
+              <MaterialIcons name="schedule" size={22} color="#11375C" />
+              <Text
+                className={`flex-1 text-[17px] ${time ? 'font-hanken-bold text-navy' : 'font-hanken-medium text-muted'}`}
               >
-                <MaterialIcons name="schedule" size={20} color="#FFFFFF" />
-                <Text className="font-hanken-bold text-[15px] text-white">Escolher</Text>
-              </Pressable>
-            </View>
+                {time ?? 'Toque para escolher o horário'}
+              </Text>
+              <MaterialIcons name="chevron-right" size={22} color="#606E78" />
+            </Pressable>
             {timePickerOpen ? (
               <TimePickerModal
                 initial={time}

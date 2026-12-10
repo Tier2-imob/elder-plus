@@ -16,13 +16,12 @@ import { ModalSheet } from './TaskPickers'
 
 const ITEM_H = 52
 const ROWS = 5 // rows in view: the chosen one in the middle, two above and two below
-const REPS = 7 // the numbers repeat this many times so the wheel never runs out (it loops)
 const NAVY = '#11375C'
 
 /**
  * Picking a time like the phone's own clock: two wheels (hours and minutes) with the chosen number in
- * the middle and its neighbours faded above and below. The wheels coast and snap to a number and loop
- * (23 → 00). Tapping the number in the middle types it: only that wheel changes. Tapping a faded
+ * the middle and its neighbours faded above and below. The wheels coast and snap to a number, and stop
+ * at their ends (00 and 23 for hours, 00 and 59 for minutes). Tapping the number in the middle types it: only that wheel changes. Tapping a faded
  * number brings it to the middle. `initial` is the time already chosen ("HH:MM"); with none, now.
  */
 export function TimePickerModal({
@@ -72,9 +71,9 @@ export function TimePickerModal({
             accessibilityRole="button"
             accessibilityLabel={`Confirmar ${shown}`}
             onPress={() => onPick(shown)}
-            className="min-h-[48px] px-6 items-center justify-center rounded-2xl bg-navy active:opacity-90"
+            className="min-h-[48px] px-8 items-center justify-center rounded-2xl bg-navy active:opacity-90"
           >
-            <Text className="font-hanken-bold text-base text-white">Confirmar {shown}</Text>
+            <Text className="font-hanken-bold text-base text-white">Confirmar</Text>
           </Pressable>
         </View>
       </ModalSheet>
@@ -114,7 +113,7 @@ const Row = memo(function Row({
   )
 })
 
-/** One wheel of `count` numbers (0..count-1) that loops. Reports the chosen number through onChange. */
+/** One wheel of `count` numbers (0..count-1). Reports the chosen number through onChange. */
 function Wheel({
   label,
   count,
@@ -127,42 +126,38 @@ function Wheel({
   onChange: (value: number) => void
 }) {
   const listRef = useRef<FlatList<number>>(null)
-  const total = count * REPS
-  const middleCycle = Math.floor(REPS / 2)
-  const data = useMemo(() => Array.from({ length: total }, (_, i) => i), [total])
-  const [live, setLive] = useState(middleCycle * count + value)
+  const data = useMemo(() => Array.from({ length: count }, (_, i) => i), [count])
+  // Every spot the wheel can rest on: the number i is in the middle when the scroll is at i * ITEM_H.
+  const offsets = useMemo(() => data.map((i) => i * ITEM_H), [data])
+  const [live, setLive] = useState(value)
   const [editing, setEditing] = useState(false)
   const [typed, setTyped] = useState('')
   // The last number reported to the parent, to tell a change made by touch from one made by typing.
   const settled = useRef(value)
 
-  // A number set from outside (typed) moves the wheel to it, the short way round from where it is.
+  // A number set from outside (typed) moves the wheel to it.
   useEffect(() => {
     if (value === settled.current) return
     settled.current = value
-    const index = Math.floor(live / count) * count + value
-    listRef.current?.scrollToOffset({ offset: index * ITEM_H, animated: true })
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- only a new value moves the wheel
+    listRef.current?.scrollToOffset({ offset: value * ITEM_H, animated: true })
   }, [value])
 
+  const clamp = (index: number) => Math.max(0, Math.min(count - 1, index))
+
   function settle(y: number) {
-    const index = Math.max(0, Math.min(total - 1, Math.round(y / ITEM_H)))
-    const number = index % count
-    if (number !== settled.current) {
-      settled.current = number
-      onChange(number)
+    const index = clamp(Math.round(y / ITEM_H))
+    // Whatever the platform's snapping left, put the number exactly in the middle.
+    if (Math.abs(y - index * ITEM_H) > 0.5) {
+      listRef.current?.scrollToOffset({ offset: index * ITEM_H, animated: true })
     }
-    // Near the first or last repeat: jump (unseen) to the same number in the middle repeat.
-    const cycle = Math.floor(index / count)
-    if (cycle < 1 || cycle > REPS - 2) {
-      const middle = middleCycle * count + number
-      listRef.current?.scrollToOffset({ offset: middle * ITEM_H, animated: false })
-      setLive(middle)
+    if (index !== settled.current) {
+      settled.current = index
+      onChange(index)
     }
   }
 
   function onScroll(e: NativeSyntheticEvent<NativeScrollEvent>) {
-    const index = Math.max(0, Math.min(total - 1, Math.round(e.nativeEvent.contentOffset.y / ITEM_H)))
+    const index = clamp(Math.round(e.nativeEvent.contentOffset.y / ITEM_H))
     if (index !== live) setLive(index)
   }
 
@@ -178,9 +173,8 @@ function Wheel({
       setEditing(true)
       return
     }
-    const number = index % count
-    settled.current = number
-    onChange(number)
+    settled.current = index
+    onChange(index)
     listRef.current?.scrollToOffset({ offset: index * ITEM_H, animated: true })
   }
 
@@ -191,18 +185,17 @@ function Wheel({
   }
 
   const pad = ITEM_H * Math.floor(ROWS / 2)
-  const current = live % count
 
   return (
     <View
       accessible
       accessibilityRole="adjustable"
       accessibilityLabel={label}
-      accessibilityValue={{ text: String(current).padStart(2, '0') }}
+      accessibilityValue={{ text: String(value).padStart(2, '0') }}
       accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
       onAccessibilityAction={(e) => {
         const step = e.nativeEvent.actionName === 'increment' ? 1 : -1
-        onChange((value + step + count) % count)
+        onChange(clamp(value + step))
       }}
       style={{ flex: 1, height: ITEM_H * ROWS }}
     >
@@ -225,18 +218,15 @@ function Wheel({
         keyExtractor={(i) => String(i)}
         extraData={live}
         renderItem={({ item }) => (
-          <Row
-            text={String(item % count).padStart(2, '0')}
-            level={levelOf(item, live)}
-            onPress={() => pressRow(item)}
-          />
+          <Row text={String(item).padStart(2, '0')} level={levelOf(item, live)} onPress={() => pressRow(item)} />
         )}
         getItemLayout={(_, index) => ({ length: ITEM_H, offset: pad + ITEM_H * index, index })}
         contentContainerStyle={{ paddingVertical: pad }}
-        contentOffset={{ x: 0, y: live * ITEM_H }}
-        snapToInterval={ITEM_H}
+        contentOffset={{ x: 0, y: value * ITEM_H }}
+        snapToOffsets={offsets}
         snapToAlignment="start"
         decelerationRate="fast"
+        disableIntervalMomentum
         showsVerticalScrollIndicator={false}
         scrollEventThrottle={16}
         onScroll={onScroll}
@@ -244,8 +234,6 @@ function Wheel({
         onScrollEndDrag={onScrollEndDrag}
         initialNumToRender={ROWS + 4}
         windowSize={5}
-        maxToRenderPerBatch={12}
-        removeClippedSubviews
         nestedScrollEnabled
       />
       {editing ? (
@@ -268,7 +256,7 @@ function Wheel({
             selectTextOnFocus
             value={typed}
             onChangeText={(text) => setTyped(text.replace(/\D/g, '').slice(0, 2))}
-            placeholder={String(current).padStart(2, '0')}
+            placeholder={String(value).padStart(2, '0')}
             placeholderTextColor="rgba(17,55,92,0.35)"
             keyboardType="number-pad"
             returnKeyType="done"
