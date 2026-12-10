@@ -2,6 +2,7 @@
   "projects": {
     "default": "demo-elder",
     "dev": "demo-elder",
-    "hml": "elder-29dc3"
+    "hml": "elder-29dc3",
+    "prod": "PREENCHER-ID-DO-PROJETO-DE-PRODUCAO"
   }
 }

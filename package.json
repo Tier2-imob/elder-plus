@@ -58,7 +58,9 @@
     "emulators": "firebase emulators:start --only auth,firestore --project dev",
     "migrate:dev": "node scripts/migrate.mjs --env dev",
     "migrate:hml": "node scripts/migrate.mjs --env hml",
+    "migrate:prod": "node scripts/migrate.mjs --env prod",
     "rules:hml": "firebase deploy --only firestore:rules --project hml",
+    "rules:prod": "firebase deploy --only firestore:rules --project prod",
     "test": "npm run test:unit && npm run test:rules",
     "test:unit": "node --test tests/unit/*.test.mjs",
     "test:rules": "node tests/run-rules-tests.mjs"

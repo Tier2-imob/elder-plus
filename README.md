@@ -77,6 +77,9 @@ npm test            # unitários + regras do Firestore
   quando `EXPO_PUBLIC_FIREBASE_EMULATOR_HOST` está no `.env.local`.
 - **Homologação:** projeto `elder-29dc3`. Migrations: `npm run migrate:dev` / `npm run migrate:hml`
   (`-- --dry-run` para simular); ver `scripts/migrations/`.
+- **Produção:** projeto próprio, criado no Firebase Console com conta de faturamento. Passo a passo em
+  [docs/AMBIENTES.md](docs/AMBIENTES.md). Regras: `npm run rules:prod`; migrations:
+  `npm run migrate:prod -- --confirm-prod`.
 
 ## Join the community
 
