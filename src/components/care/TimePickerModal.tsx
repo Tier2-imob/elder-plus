@@ -58,12 +58,12 @@ export function TimePickerModal({
           <Wheel label="Minuto" count={60} value={minute} onChange={setMinute} />
         </View>
 
-        <View className="flex-row items-center justify-between mt-3">
+        <View className="flex-row items-center gap-3 mt-3">
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Cancelar"
             onPress={onClose}
-            className="min-h-[48px] px-6 items-center justify-center rounded-2xl bg-terracotta active:opacity-80"
+            className="flex-1 min-h-[48px] items-center justify-center rounded-2xl bg-terracotta active:opacity-80"
           >
             <Text className="font-hanken-bold text-base text-white">Cancelar</Text>
           </Pressable>
@@ -71,7 +71,7 @@ export function TimePickerModal({
             accessibilityRole="button"
             accessibilityLabel={`Confirmar ${shown}`}
             onPress={() => onPick(shown)}
-            className="min-h-[48px] px-8 items-center justify-center rounded-2xl bg-navy active:opacity-90"
+            className="flex-1 min-h-[48px] items-center justify-center rounded-2xl bg-navy active:opacity-90"
           >
             <Text className="font-hanken-bold text-base text-white">Confirmar</Text>
           </Pressable>

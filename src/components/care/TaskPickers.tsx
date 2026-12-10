@@ -62,15 +62,27 @@ export function GhostButton({ label, icon, onPress }: { label: string; icon: str
   )
 }
 
-export function CancelButton({ label = 'Cancelar', onPress }: { label?: string; onPress: () => void }) {
+/**
+ * `large` iguala o tamanho ao do botão principal da janela (altura 52 e texto maior), para quando os dois
+ * ficam um sobre o outro.
+ */
+export function CancelButton({
+  label = 'Cancelar',
+  onPress,
+  large = false,
+}: {
+  label?: string
+  onPress: () => void
+  large?: boolean
+}) {
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={onPress}
-      className="items-center py-3 mt-3 rounded-2xl bg-terracotta active:opacity-80"
+      className={`items-center justify-center mt-3 rounded-2xl bg-terracotta active:opacity-80 ${large ? 'min-h-[52px]' : 'py-3'}`}
     >
-      <Text className="font-hanken-bold text-sm text-white">{label}</Text>
+      <Text className={`font-hanken-bold text-white ${large ? 'text-base' : 'text-sm'}`}>{label}</Text>
     </Pressable>
   )
 }

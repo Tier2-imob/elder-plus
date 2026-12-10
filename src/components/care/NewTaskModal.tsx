@@ -324,7 +324,7 @@ export function NewTaskModal({
             )}
             <Text className="font-hanken-bold text-base text-white">Criar tarefa</Text>
           </Pressable>
-          <CancelButton onPress={onClose} />
+          <CancelButton large onPress={onClose} />
         </View>
 
         {categoryModalOpen ? (
