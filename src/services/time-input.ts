@@ -35,10 +35,16 @@ export function parseTimeInput(text: string): string | null {
   return `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`
 }
 
-/** The picker offers minutes in steps of 5; any other minute can still be typed. */
-export const MINUTE_STEP = 5
-export const PICKER_HOURS = Array.from({ length: 24 }, (_, i) => i)
-export const PICKER_MINUTES = Array.from({ length: 60 / MINUTE_STEP }, (_, i) => i * MINUTE_STEP)
+/**
+ * What was typed over one wheel of the time picker (hours or minutes): a whole number from 0 to `max`,
+ * or null when it is empty or out of range (the wheel then keeps its number).
+ */
+export function parseWheelEntry(text: string, max: number): number | null {
+  const digits = text.replace(/\D/g, '')
+  if (digits.length === 0 || digits.length > 2) return null
+  const n = Number(digits)
+  return n <= max ? n : null
+}
 
 const two = (n: number) => String(n).padStart(2, '0')
 

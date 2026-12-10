@@ -45,12 +45,18 @@ test('parseTimeInput refuses empty, incomplete and impossible times', () => {
   }
 })
 
-import { PICKER_MINUTES, joinTime, sortedTimes, splitTime } from '../../src/services/time-input.ts'
+import { joinTime, parseWheelEntry, sortedTimes, splitTime } from '../../src/services/time-input.ts'
 
-test('the picker offers minutes in steps of five', () => {
-  assert.equal(PICKER_MINUTES.length, 12)
-  assert.deepEqual(PICKER_MINUTES.slice(0, 3), [0, 5, 10])
-  assert.equal(PICKER_MINUTES.at(-1), 55)
+test('parseWheelEntry reads what was typed over one wheel, or refuses it', () => {
+  assert.equal(parseWheelEntry('7', 23), 7)
+  assert.equal(parseWheelEntry('07', 23), 7)
+  assert.equal(parseWheelEntry('23', 23), 23)
+  assert.equal(parseWheelEntry('24', 23), null)
+  assert.equal(parseWheelEntry('59', 59), 59)
+  assert.equal(parseWheelEntry('60', 59), null)
+  assert.equal(parseWheelEntry('', 59), null)
+  assert.equal(parseWheelEntry('123', 59), null)
+  assert.equal(parseWheelEntry('0', 59), 0)
 })
 
 test('joinTime and splitTime go back and forth', () => {
