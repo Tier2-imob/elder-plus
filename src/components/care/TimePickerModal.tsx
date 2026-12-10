@@ -259,6 +259,11 @@ function Wheel({
             placeholder={String(value).padStart(2, '0')}
             placeholderTextColor="rgba(17,55,92,0.35)"
             keyboardType="number-pad"
+            textAlign="center"
+            autoCorrect={false}
+            // The caret stays right after the digits: a key the field refuses (",", ".", "-", space) must
+            // not push it to the edge.
+            selection={{ start: typed.length, end: typed.length }}
             returnKeyType="done"
             maxLength={2}
             onSubmitEditing={commitTyped}

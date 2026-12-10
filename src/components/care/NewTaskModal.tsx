@@ -217,15 +217,14 @@ export function NewTaskModal({
               accessibilityLabel={time ? `Horário da tarefa: ${time}. Toque para mudar` : 'Escolher o horário da tarefa'}
               accessibilityHint={attempted ? timeError : undefined}
               onPress={() => setTimePickerOpen(true)}
-              className={`min-h-[52px] flex-row items-center gap-3 rounded-2xl border-[1.6px] ${attempted && timeError ? 'border-terracotta' : 'border-hairline'} bg-white px-4 active:opacity-80`}
+              className="min-h-[56px] flex-row items-center gap-3 rounded-2xl bg-navy px-4 active:opacity-90"
+              style={attempted && timeError ? { borderWidth: 2.5, borderColor: '#DD7C54' } : undefined}
             >
-              <MaterialIcons name="schedule" size={22} color="#11375C" />
-              <Text
-                className={`flex-1 text-[17px] ${time ? 'font-hanken-bold text-navy' : 'font-hanken-medium text-muted'}`}
-              >
+              <MaterialIcons name="schedule" size={24} color="#FFFFFF" />
+              <Text className="flex-1 font-hanken-bold text-[17px] text-white">
                 {time ?? 'Toque para escolher o horário'}
               </Text>
-              <MaterialIcons name="chevron-right" size={22} color="#606E78" />
+              <MaterialIcons name="chevron-right" size={24} color="#FFFFFF" />
             </Pressable>
             {timePickerOpen ? (
               <TimePickerModal
