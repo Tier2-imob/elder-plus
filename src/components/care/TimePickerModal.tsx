@@ -237,43 +237,86 @@ function Wheel({
         nestedScrollEnabled
       />
       {editing ? (
-        <View
-          style={{
-            position: 'absolute',
-            top: pad,
-            left: 8,
-            right: 8,
-            height: ITEM_H,
-            borderRadius: 16,
-            backgroundColor: '#FFFFFF',
-            borderWidth: 2,
-            borderColor: NAVY,
-            justifyContent: 'center',
-          }}
-        >
-          <TextInput
-            autoFocus
-            selectTextOnFocus
-            value={typed}
-            onChangeText={(text) => setTyped(text.replace(/\D/g, '').slice(0, 2))}
-            placeholder={String(value).padStart(2, '0')}
-            placeholderTextColor="rgba(17,55,92,0.35)"
-            keyboardType="number-pad"
-            textAlign="center"
-            autoCorrect={false}
-            // The caret stays right after the digits: a key the field refuses (",", ".", "-", space) must
-            // not push it to the edge.
-            selection={{ start: typed.length, end: typed.length }}
-            returnKeyType="done"
-            maxLength={2}
-            onSubmitEditing={commitTyped}
-            onBlur={commitTyped}
-            accessibilityLabel={`Digitar ${label.toLowerCase()}`}
-            className="font-hanken-bold text-center"
-            style={{ fontSize: 34, color: NAVY, padding: 0 }}
-          />
-        </View>
+        <TypingBox
+          top={pad}
+          label={label}
+          typed={typed}
+          placeholder={String(value).padStart(2, '0')}
+          onChange={(text) => setTyped(text.replace(/\D/g, '').slice(0, 2))}
+          onDone={commitTyped}
+        />
       ) : null}
+    </View>
+  )
+}
+
+/**
+ * O campo de digitação de uma coluna. O que aparece na tela (os dígitos e o cursor) é desenhado por nós;
+ * o campo de texto de verdade fica invisível por cima, só para receber o teclado. Assim uma tecla que o
+ * campo recusa (",", ".", "-", espaço) não mexe em nada do que se vê: o cursor do sistema, que nesses
+ * casos ia parar na ponta do campo, nunca aparece.
+ */
+function TypingBox({
+  top,
+  label,
+  typed,
+  placeholder,
+  onChange,
+  onDone,
+}: {
+  top: number
+  label: string
+  typed: string
+  placeholder: string
+  onChange: (text: string) => void
+  onDone: () => void
+}) {
+  const [caretOn, setCaretOn] = useState(true)
+  useEffect(() => {
+    const timer = setInterval(() => setCaretOn((on) => !on), 530)
+    return () => clearInterval(timer)
+  }, [])
+
+  return (
+    <View
+      style={{
+        position: 'absolute',
+        top,
+        left: 8,
+        right: 8,
+        height: ITEM_H,
+        borderRadius: 16,
+        backgroundColor: '#FFFFFF',
+        borderWidth: 2,
+        borderColor: NAVY,
+        alignItems: 'center',
+        justifyContent: 'center',
+        flexDirection: 'row',
+      }}
+    >
+      <Text
+        className="font-hanken-bold"
+        style={{ fontSize: 34, color: typed ? NAVY : 'rgba(17,55,92,0.35)' }}
+      >
+        {typed || placeholder}
+      </Text>
+      <View
+        style={{ width: 2, height: 34, marginLeft: 2, backgroundColor: NAVY, opacity: caretOn ? 1 : 0 }}
+      />
+      <TextInput
+        autoFocus
+        caretHidden
+        value={typed}
+        onChangeText={onChange}
+        keyboardType="number-pad"
+        autoCorrect={false}
+        returnKeyType="done"
+        maxLength={2}
+        onSubmitEditing={onDone}
+        onBlur={onDone}
+        accessibilityLabel={`Digitar ${label.toLowerCase()}`}
+        style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, opacity: 0 }}
+      />
     </View>
   )
 }
