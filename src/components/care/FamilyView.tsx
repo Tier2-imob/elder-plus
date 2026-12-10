@@ -148,10 +148,9 @@ function LifecycleSection({ lifecycle }: { lifecycle: FamilyLifecycle }) {
               accessibilityRole="button"
               accessibilityLabel="Cancelar, manter o círculo ativo"
               onPress={() => setConfirmInactivate(false)}
-              className="min-h-[56px] items-center justify-center rounded-2xl mt-2 active:opacity-70"
-              style={{ backgroundColor: 'rgba(17,55,92,0.06)' }}
+              className="min-h-[56px] items-center justify-center rounded-2xl mt-2 bg-terracotta active:opacity-80"
             >
-              <Text className="font-hanken-bold text-base text-navy">Cancelar</Text>
+              <Text className="font-hanken-bold text-base text-white">Cancelar</Text>
             </Pressable>
           ) : null}
         </View>
@@ -208,10 +207,9 @@ function LifecycleSection({ lifecycle }: { lifecycle: FamilyLifecycle }) {
                     setDeleteOpen(false)
                     setTyped('')
                   }}
-                  className="min-h-[56px] items-center justify-center rounded-2xl mt-2 active:opacity-70"
-                  style={{ backgroundColor: 'rgba(17,55,92,0.06)' }}
+                  className="min-h-[56px] items-center justify-center rounded-2xl mt-2 bg-terracotta active:opacity-80"
                 >
-                  <Text className="font-hanken-bold text-base text-navy">Cancelar</Text>
+                  <Text className="font-hanken-bold text-base text-white">Cancelar</Text>
                 </Pressable>
               ) : null}
             </View>

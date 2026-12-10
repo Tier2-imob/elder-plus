@@ -68,10 +68,9 @@ export function CancelButton({ label = 'Cancelar', onPress }: { label?: string; 
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={onPress}
-      className="items-center py-3 mt-3 rounded-2xl active:opacity-70"
-      style={{ backgroundColor: 'rgba(17,55,92,0.06)' }}
+      className="items-center py-3 mt-3 rounded-2xl bg-terracotta active:opacity-80"
     >
-      <Text className="font-hanken-bold text-sm text-muted">{label}</Text>
+      <Text className="font-hanken-bold text-sm text-white">{label}</Text>
     </Pressable>
   )
 }

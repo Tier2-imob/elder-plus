@@ -63,9 +63,9 @@ export function TimePickerModal({
             accessibilityRole="button"
             accessibilityLabel="Cancelar"
             onPress={onClose}
-            className="min-h-[48px] px-5 items-center justify-center rounded-2xl active:opacity-60"
+            className="min-h-[48px] px-6 items-center justify-center rounded-2xl bg-terracotta active:opacity-80"
           >
-            <Text className="font-hanken-bold text-base text-muted">Cancelar</Text>
+            <Text className="font-hanken-bold text-base text-white">Cancelar</Text>
           </Pressable>
           <Pressable
             accessibilityRole="button"
