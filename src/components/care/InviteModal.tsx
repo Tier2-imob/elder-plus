@@ -262,7 +262,7 @@ export function InviteModal({
                 )}
                 <Text className="font-hanken-bold text-base text-white">Gerar convite</Text>
               </Pressable>
-              <CancelButton onPress={onClose} />
+              <CancelButton minHeight={56} onPress={onClose} />
             </>
           )}
         </ModalSheet>

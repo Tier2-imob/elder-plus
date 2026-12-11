@@ -64,25 +64,29 @@ export function GhostButton({ label, icon, onPress }: { label: string; icon: str
 
 /**
  * `large` iguala o tamanho ao do botão principal da janela (altura 52 e texto maior), para quando os dois
- * ficam um sobre o outro.
+ * ficam um sobre o outro. `minHeight` faz o mesmo para um botão principal de outra altura (ex.: 56).
  */
 export function CancelButton({
   label = 'Cancelar',
   onPress,
   large = false,
+  minHeight,
 }: {
   label?: string
   onPress: () => void
   large?: boolean
+  minHeight?: number
 }) {
+  const sized = large || minHeight !== undefined
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={onPress}
-      className={`items-center justify-center mt-3 rounded-2xl bg-terracotta active:opacity-80 ${large ? 'min-h-[52px]' : 'py-3'}`}
+      className={`items-center justify-center mt-3 rounded-2xl bg-terracotta active:opacity-80 ${sized ? '' : 'py-3'}`}
+      style={sized ? { minHeight: minHeight ?? 52 } : undefined}
     >
-      <Text className={`font-hanken-bold text-white ${large ? 'text-base' : 'text-sm'}`}>{label}</Text>
+      <Text className={`font-hanken-bold text-white ${sized ? 'text-base' : 'text-sm'}`}>{label}</Text>
     </Pressable>
   )
 }

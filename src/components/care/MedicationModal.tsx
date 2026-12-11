@@ -14,7 +14,8 @@ import {
 
 import { sortedTimes } from '@/services/time-input'
 
-import { CancelButton, Chip, FieldError, FieldLabel, TimeOptions } from './TaskPickers'
+import { CancelButton, Chip, FieldError, FieldLabel } from './TaskPickers'
+import { TimePickerModal } from './TimePickerModal'
 import {
   dosesPerWeek,
   describeSchedule,
@@ -49,6 +50,7 @@ export function MedicationModal({
   onDelete?: () => Promise<void>
 }) {
   const editing = medication !== undefined
+  const [timePickerOpen, setTimePickerOpen] = useState(false)
   const [name, setName] = useState(medication?.name ?? '')
   const [principle, setPrinciple] = useState(medication?.principle ?? '')
   const [dose, setDose] = useState(medication?.dose ?? '1 comprimido')
@@ -106,9 +108,13 @@ export function MedicationModal({
   const scheduleError = freq === 'days' && days.length === 0 ? 'Escolha pelo menos um dia da semana.' : undefined
   const previewMed = { times, amounts, schedule }
 
-  function toggleTime(time: string) {
-    // Kept in clock order so the card and the adherence summary list slots chronologically.
-    setTimes((prev) => (prev.includes(time) ? prev.filter((t) => t !== time) : sortedTimes([...prev, time])))
+  function addTime(time: string) {
+    // Em ordem de relógio, para o card e o resumo de adesão listarem os horários cronologicamente.
+    setTimes((prev) => sortedTimes([...prev, time]))
+  }
+
+  function removeTime(time: string) {
+    setTimes((prev) => prev.filter((t) => t !== time))
   }
 
   async function handleSubmit() {
@@ -212,8 +218,30 @@ export function MedicationModal({
             </View>
 
             <FieldLabel>Horários</FieldLabel>
-            <TimeOptions selected={times} labelPrefix="Horário" onPick={toggleTime} />
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={times.length > 0 ? 'Adicionar outro horário' : 'Escolher um horário do medicamento'}
+              accessibilityHint={attempted ? timesError : undefined}
+              onPress={() => setTimePickerOpen(true)}
+              className="min-h-[56px] flex-row items-center gap-3 rounded-2xl bg-navy px-4 active:opacity-90"
+              style={attempted && timesError ? { borderWidth: 2.5, borderColor: '#DD7C54' } : undefined}
+            >
+              <MaterialIcons name="schedule" size={24} color="#FFFFFF" />
+              <Text className="flex-1 font-hanken-bold text-[17px] text-white">
+                {times.length > 0 ? 'Adicionar outro horário' : 'Toque para escolher o horário'}
+              </Text>
+              <MaterialIcons name="chevron-right" size={24} color="#FFFFFF" />
+            </Pressable>
             <FieldError message={attempted ? timesError : undefined} />
+            {timePickerOpen ? (
+              <TimePickerModal
+                onClose={() => setTimePickerOpen(false)}
+                onPick={(picked) => {
+                  addTime(picked)
+                  setTimePickerOpen(false)
+                }}
+              />
+            ) : null}
 
             {times.length > 0 ? (
               <>
@@ -243,6 +271,14 @@ export function MedicationModal({
                     <Text className="flex-1 font-hanken text-muted text-[14px]" numberOfLines={1}>
                       {stockUnit}
                     </Text>
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={`Remover o horário ${time}`}
+                      onPress={() => removeTime(time)}
+                      className="w-11 h-11 rounded-full items-center justify-center active:opacity-60"
+                    >
+                      <MaterialIcons name="close" size={22} color="#606E78" />
+                    </Pressable>
                   </View>
                 ))}
               </>
@@ -348,7 +384,7 @@ export function MedicationModal({
             </Pressable>
           ) : null}
 
-          <CancelButton onPress={onClose} />
+          <CancelButton large onPress={onClose} />
         </View>
       </KeyboardAvoidingView>
     </Modal>
