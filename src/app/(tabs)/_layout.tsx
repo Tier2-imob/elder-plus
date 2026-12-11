@@ -8,8 +8,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { FloatingNav, type NavKey } from '@/components/FloatingNav'
 import { useAccount } from '@/state/account-context'
 import { CareTasksProvider } from '@/state/care-tasks-context'
-import { CircleProvider } from '@/state/circle-context'
-import { CircleNotesProvider, useHasMural, useNotes } from '@/state/circle-notes-context'
+import { CircleProvider, useCircle } from '@/state/circle-context'
+import { readCache, writeCache } from '@/services/local-cache'
+import { CircleNotesProvider, useNotes } from '@/state/circle-notes-context'
 import { TabChromeContext } from '@/state/tab-chrome'
 
 function navKeyOf(routeName: string): NavKey {
@@ -65,7 +66,32 @@ function TabsContent() {
   const insets = useSafeAreaInsets()
   const router = useRouter()
   const segments = useSegments()
-  const hasMural = useHasMural()
+  const { account } = useAccount()
+  const { circles, circleLoading } = useCircle()
+  // Os círculos chegam do servidor um pouco depois da abertura. Para a aba Mural já nascer no lugar certo
+  // (sem aparecer depois), guardamos no aparelho se o usuário tinha círculos da última vez.
+  const cacheKey = account?.uid ? `hasMural:${account.uid}` : null
+  const [cachedHasMural, setCachedHasMural] = useState<boolean | null>(null)
+  const loaded = !circleLoading
+  const realHasMural = circles.length > 0
+  const hasMural = loaded ? realHasMural : (cachedHasMural ?? false)
+  // Até saber (pelo servidor ou pelo aparelho) a barra fica escondida, em vez de aparecer e mudar.
+  const navReady = loaded || cachedHasMural !== null
+
+  useEffect(() => {
+    if (!cacheKey) return
+    let active = true
+    readCache<boolean>(cacheKey).then((saved) => {
+      if (active) setCachedHasMural(saved)
+    })
+    return () => {
+      active = false
+    }
+  }, [cacheKey])
+  useEffect(() => {
+    if (cacheKey && loaded) void writeCache(cacheKey, realHasMural)
+  }, [cacheKey, loaded, realHasMural])
+
   const { unreadTotal } = useNotes()
   // Uma tela (o Mural com uma conversa aberta) pode pedir para esconder a barra e o arrasto.
   const [chromeHidden, setChromeHidden] = useState(false)
@@ -74,8 +100,8 @@ function TabsContent() {
 
   // Se o círculo some (ou fica sem acesso) com o mural aberto, volta para o Explorar.
   useEffect(() => {
-    if (onMural && !hasMural) router.navigate('/explore')
-  }, [onMural, hasMural, router])
+    if (onMural && loaded && !realHasMural) router.navigate('/explore')
+  }, [onMural, loaded, realHasMural, router])
 
   return (
     <TabChromeContext.Provider value={setChromeHidden}>
@@ -84,7 +110,7 @@ function TabsContent() {
         screenOptions={{ headerShown: false }}
         tabBar={({ state, navigation }) => (
           <FloatingNav
-            hidden={chromeHidden}
+            hidden={chromeHidden || !navReady}
             active={navKeyOf(state.routes[state.index].name)}
             onPress={(key) => navigation.navigate(key)}
             bottomInset={insets.bottom}
