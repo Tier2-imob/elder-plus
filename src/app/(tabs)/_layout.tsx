@@ -17,7 +17,7 @@ function navKeyOf(routeName: string): NavKey {
 
 /**
  * Permite trocar de aba arrastando a tela para o lado (Explorar, Cuidados e, quando há círculo,
- * Mural). O gesto só "ativa" com movimento horizontal claro e desiste se o dedo andar na vertical
+ * Mural), em ciclo: da última aba se vai para a primeira e vice-versa. O gesto só "ativa" com movimento horizontal claro e desiste se o dedo andar na vertical
  * (rolagem da página). Listas horizontais internas (círculos, cartões de saúde) rolam por conta
  * própria e têm prioridade.
  */
@@ -35,9 +35,11 @@ function SwipeBetweenTabs({ order, children }: { order: NavKey[]; children: Reac
       const far = Math.abs(e.translationX) > 80 || Math.abs(e.velocityX) > 800
       if (!far) return
       const at = order.indexOf(current)
-      // Arrastar para a esquerda leva à aba da direita e vice-versa.
-      const target = order[e.translationX < 0 ? at + 1 : at - 1]
-      if (at >= 0 && target) runOnJS(go)(target)
+      // Arrastar para a esquerda leva à aba da direita e vice-versa. As pontas se ligam: depois da
+      // última vem a primeira, e antes da primeira vem a última.
+      if (at < 0 || order.length < 2) return
+      const step = e.translationX < 0 ? 1 : -1
+      runOnJS(go)(order[(at + step + order.length) % order.length])
     })
 
   return (
