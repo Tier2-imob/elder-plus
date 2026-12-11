@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
   <!-- Ligar sem passar pelo discador. O Android pede a confirmação desta permissão ao usuário (uma vez). -->
   <uses-permission android:name="android.permission.CALL_PHONE" />
+  <!-- Saber quando a ligação termina (e quanto durou), para chamar o próximo contato de emergência. -->
+  <uses-permission android:name="android.permission.READ_PHONE_STATE" />
 </manifest>

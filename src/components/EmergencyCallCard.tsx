@@ -1,43 +1,95 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
-import { useState } from 'react'
-import { Pressable, Text, View } from 'react-native'
+import { useRef, useState } from 'react'
+import { Alert, Pressable, Text, View } from 'react-native'
 
-import { callDirectly } from '../../modules/direct-call'
+import { callAndWait } from '../../modules/direct-call'
+import { afterCall } from '@/services/emergency-chain'
 import { useColors } from '@/theme/theme-context'
 
 /** Quanto tempo o botão precisa ficar pressionado para ligar (evita ligar sem querer no bolso). */
 const HOLD_MS = 1500
 
+type Contact = { name: string; phone: string }
+
+/** O telefone é guardado só com DDD + número; em formato internacional (+55) a operadora aceita de qualquer lugar. */
+const dialable = (phone: string) => (/^\d{10,11}$/.test(phone) ? `+55${phone}` : phone)
+
+/** Pergunta se a pessoa conseguiu falar com alguém (usado depois de uma ligação longa). */
+function askIfTalked(name: string): Promise<boolean> {
+  return new Promise((resolve) => {
+    Alert.alert(
+      'Conseguiu falar com alguém?',
+      `A ligação para ${name} durou um tempo. Se ninguém atendeu de verdade (por exemplo, caiu na caixa postal), chame o próximo contato.`,
+      [
+        { text: 'Sim, consegui', onPress: () => resolve(true) },
+        { text: 'Não, ligar para o próximo', onPress: () => resolve(false) },
+      ],
+      { cancelable: false },
+    )
+  })
+}
+
 /**
- * O botão de emergência da tela inicial: segurando-o, liga direto, sem discador, para o primeiro
- * contato de emergência cadastrado. (Versão de teste: ainda não chama o contato seguinte.)
+ * O botão de emergência da tela inicial: segurando-o, liga direto, sem discador, para o primeiro contato
+ * de emergência. Se a ligação for curta (ninguém atendeu), liga sozinho para o próximo; se for longa,
+ * pergunta se a pessoa conseguiu falar com alguém. Segue até o último contato.
  */
-export function EmergencyCallCard({ name, phone }: { name: string; phone: string }) {
+export function EmergencyCallCard({ contacts }: { contacts: Contact[] }) {
   const colors = useColors()
   const [message, setMessage] = useState<string | undefined>(undefined)
+  const [status, setStatus] = useState<string | undefined>(undefined)
   const [pressed, setPressed] = useState(false)
+  const running = useRef(false)
 
-  async function call() {
+  async function run() {
+    if (running.current || contacts.length === 0) return
+    running.current = true
     setMessage(undefined)
     try {
-      // O telefone é guardado só com DDD + número (10 ou 11 dígitos). Em formato internacional (+55) a
-      // operadora aceita a chamada de qualquer lugar, sem depender do DDD local ou da operadora padrão.
-      const result = await callDirectly(/^\d{10,11}$/.test(phone) ? `+55${phone}` : phone)
-      if (result === 'denied') setMessage('Sem a permissão de ligar o botão não funciona. Permita nas configurações do aplicativo.')
-      else if (result === 'unavailable') setMessage('A ligação direta não está disponível neste aparelho ou nesta versão do aplicativo.')
+      for (let i = 0; i < contacts.length; i++) {
+        const contact = contacts[i]
+        const hasNext = i < contacts.length - 1
+        setStatus(`Ligando para ${contact.name}…`)
+        const outcome = await callAndWait(dialable(contact.phone))
+
+        if (outcome.status === 'denied') {
+          setMessage('Sem a permissão de ligar o botão não funciona. Permita nas configurações do aplicativo.')
+          return
+        }
+        if (outcome.status === 'unavailable') {
+          setMessage('A ligação direta não está disponível neste aparelho ou nesta versão do aplicativo.')
+          return
+        }
+        if (outcome.status === 'unknown') {
+          if (hasNext) {
+            setMessage('Para chamar os próximos contatos sozinho, permita ao aplicativo acompanhar as ligações nas configurações.')
+          }
+          return
+        }
+
+        const next = afterCall(outcome.seconds, hasNext)
+        if (next === 'finish') return
+        if (next === 'ask' && (await askIfTalked(contact.name))) return
+      }
     } catch (e) {
-      console.warn('callDirectly failed', e)
+      console.warn('emergency call failed', e)
       setMessage('Não foi possível ligar. Tente de novo.')
+    } finally {
+      running.current = false
+      setStatus(undefined)
     }
   }
+
+  const first = contacts[0]
+  if (!first) return null
 
   return (
     <View className="mb-7">
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`Emergência. Segure por um segundo e meio para ligar para ${name}`}
+        accessibilityLabel={`Emergência. Segure por um segundo e meio para ligar para ${first.name}`}
         delayLongPress={HOLD_MS}
-        onLongPress={call}
+        onLongPress={run}
         onPressIn={() => setPressed(true)}
         onPressOut={() => setPressed(false)}
         className="min-h-[76px] flex-row items-center gap-3 rounded-2xl px-5 py-3"
@@ -47,7 +99,9 @@ export function EmergencyCallCard({ name, phone }: { name: string; phone: string
         <MaterialIcons name="emergency" size={30} color={colors.onPrimary} />
         <View className="flex-1">
           <Text className="font-hanken-extrabold text-onPrimary text-lg">Emergência</Text>
-          <Text className="font-hanken text-onPrimary text-[14px]">Segure para ligar para {name}</Text>
+          <Text className="font-hanken text-onPrimary text-[14px]">
+            {status ?? `Segure para ligar para ${first.name}`}
+          </Text>
         </View>
         <MaterialIcons name="call" size={26} color={colors.onPrimary} />
       </Pressable>

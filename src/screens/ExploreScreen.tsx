@@ -30,7 +30,7 @@ export function ExploreScreen({
   connectionError = false,
   onRetry,
   emergencyMissing = false,
-  emergencyContact,
+  emergencyContacts,
   onCreateEmergencyContact,
 }: {
   name?: string
@@ -57,7 +57,7 @@ export function ExploreScreen({
   /** The account has no emergency contact: the red alert card shows above everything else. */
   emergencyMissing?: boolean
   /** O primeiro contato de emergência cadastrado: o botão de emergência liga para ele. */
-  emergencyContact?: { name: string; phone: string } | null
+  emergencyContacts?: { name: string; phone: string }[]
   /** Registers the contact typed in the card's form. Rejects on failure. */
   onCreateEmergencyContact?: (fields: { name: string; phone: string; relation: string }) => Promise<void>
 }) {
@@ -110,8 +110,8 @@ export function ExploreScreen({
         {/* Alerta: sem contato de emergência, o card vermelho vem logo abaixo do card de boas-vindas. */}
         {emergencyMissing && onCreateEmergencyContact ? (
           <EmergencyMissingCard onPress={() => setEmergencyFormOpen(true)} />
-        ) : emergencyContact ? (
-          <EmergencyCallCard name={emergencyContact.name} phone={emergencyContact.phone} />
+        ) : emergencyContacts && emergencyContacts.length > 0 ? (
+          <EmergencyCallCard contacts={emergencyContacts} />
         ) : null}
 
         {/* Próxima tarefa — só quando há usuário logado */}

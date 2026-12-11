@@ -43,7 +43,7 @@ export default function Explore() {
       bottomInset={insets.bottom}
       emergencyMissing={!emergency.loading && emergency.contacts.length === 0}
       onCreateEmergencyContact={emergency.create}
-      emergencyContact={emergency.contacts[0] ?? null}
+      emergencyContacts={emergency.contacts}
       connectionError={circleLoadError}
       onRetry={retryCircle}
       // Entrada de Documentos (Firebase Storage) oculta por ora: o Storage não
