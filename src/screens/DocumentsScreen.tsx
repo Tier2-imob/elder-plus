@@ -40,7 +40,7 @@ function DocumentRow({
   const meta = [size, document.contentType].filter(Boolean).join(' • ')
 
   return (
-    <View className="flex-row items-center gap-3.5 p-3.5 rounded-2xl border border-edge bg-surface mb-3">
+    <View className="flex-row items-center gap-3.5 p-3.5 rounded-2xl border border-hairline bg-surface mb-3">
       <View className="w-[46px] h-[46px] rounded-2xl items-center justify-center bg-primary/10">
         <MaterialIcons name="insert-drive-file" size={22} color={colors.heading} />
       </View>
@@ -141,7 +141,7 @@ export function DocumentsScreen({
             accessibilityLabel="Escolher foto"
             onPress={onPickImage}
             disabled={uploading}
-            className="flex-1 flex-row items-center justify-center gap-2 rounded-2xl border border-edge bg-surface px-4 py-4 active:opacity-70"
+            className="flex-1 flex-row items-center justify-center gap-2 rounded-2xl border border-hairline bg-surface px-4 py-4 active:opacity-70"
             style={{ opacity: uploading ? 0.6 : 1 }}
           >
             <MaterialIcons name="image" size={20} color={colors.heading} />

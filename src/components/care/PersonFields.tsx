@@ -99,7 +99,7 @@ function Field({
 
 const inputClass = (invalid: boolean) =>
   `min-h-[56px] rounded-2xl border-[1.6px] ${
-    invalid ? 'border-terracotta' : 'border-edge'
+    invalid ? 'border-terracotta' : 'border-hairline'
   } bg-surface px-4 font-hanken-medium text-[17px] text-ink`
 
 /**

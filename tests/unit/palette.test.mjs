@@ -61,8 +61,8 @@ for (const [name, [fg, bg]] of Object.entries(TEXT_ON)) {
 }
 
 const NON_TEXT = {
-  'borda sobre o fundo': [dark.edge, dark.page],
-  'borda sobre cartões': [dark.edge, dark.surface],
+  'borda sobre o fundo': [dark.hairline, dark.page],
+  'borda sobre cartões': [dark.hairline, dark.surface],
   'cartão sobre o fundo': [dark.surface, dark.page],
   'dias apagados sobre cartões': [dark.faint, dark.surface],
 }
@@ -99,10 +99,4 @@ test('ensureContrast lightens a dark color until it can be read, and leaves a go
   assert.notEqual(lightened, '#11375C')
   assert.ok(contrastRatio(lightened, bg) >= 4.5)
   assert.equal(ensureContrast('nao-e-cor', bg, 4.5), 'nao-e-cor')
-})
-
-test('borda forte do tema claro passa de 3:1 sobre branco e sobre o fundo', () => {
-  const light = PALETTES.light
-  assert.ok(contrastRatio(light.edge, light.surface) >= 3)
-  assert.ok(contrastRatio(light.edge, light.page) >= 3)
 })

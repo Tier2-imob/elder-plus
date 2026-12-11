@@ -96,7 +96,7 @@ function ConsentCheckbox({
     >
       <View
         className={`w-7 h-7 rounded-lg items-center justify-center border-2 ${
-          checked ? 'bg-primary border-primary' : invalid ? 'bg-surface border-terracotta' : 'bg-surface border-edge'
+          checked ? 'bg-primary border-primary' : invalid ? 'bg-surface border-terracotta' : 'bg-surface border-hairline'
         }`}
       >
         {checked ? <MaterialIcons name="check" size={20} color={colors.onPrimary} /> : null}
@@ -231,7 +231,7 @@ function JoinForm({
           returnKeyType="go"
           onSubmitEditing={lookup}
           accessibilityLabel="Código do convite"
-          className="min-h-[56px] rounded-2xl border-[1.6px] border-edge bg-surface px-4 font-hanken-bold text-[19px] tracking-widest text-ink"
+          className="min-h-[56px] rounded-2xl border-[1.6px] border-hairline bg-surface px-4 font-hanken-bold text-[19px] tracking-widest text-ink"
         />
         <ErrorText message={error} />
         <PrimaryButton label="Continuar" icon="arrow-forward" busy={busy} onPress={lookup} />
@@ -253,7 +253,7 @@ function JoinForm({
           : `${preview.invitedByName} convidou você como ${preview.roleLabel}.`}
       </Text>
 
-      <View className="rounded-3xl border border-edge bg-surface p-5">
+      <View className="rounded-3xl border border-hairline bg-surface p-5">
         <Text className="font-hanken-bold text-heading text-base mb-2">Você vai poder</Text>
         {[
           ...preview.canSee.map((label) => ({ icon: 'visibility' as const, text: `Ver ${label}` })),
@@ -388,8 +388,8 @@ function CreateForm({
                 className="min-h-[48px] px-4 rounded-full items-center justify-center active:opacity-70"
                 style={{
                   backgroundColor: forSelf === option.value ? colors.heading : colors.tint(0.06),
-                  borderWidth: 2,
-                  borderColor: forSelf === option.value ? colors.heading : colors.edge,
+                  borderWidth: 1.4,
+                  borderColor: forSelf === option.value ? colors.heading : colors.hairline,
                 }}
               >
                 <Text
@@ -424,7 +424,7 @@ function CreateForm({
       >
         <View
           className={`w-7 h-7 rounded-lg items-center justify-center border-2 ${
-            accepted ? 'bg-primary border-primary' : attempted && consentError ? 'bg-surface border-terracotta' : 'bg-surface border-edge'
+            accepted ? 'bg-primary border-primary' : attempted && consentError ? 'bg-surface border-terracotta' : 'bg-surface border-hairline'
           }`}
         >
           {accepted ? <MaterialIcons name="check" size={20} color={colors.onPrimary} /> : null}

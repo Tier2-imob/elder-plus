@@ -25,7 +25,7 @@ function SettingsRow({
       accessibilityRole="button"
       accessibilityLabel={`${title}. ${subtitle}`}
       onPress={onPress}
-      className="min-h-[72px] flex-row items-center gap-4 rounded-3xl border border-edge bg-surface px-5 mb-3 active:opacity-70"
+      className="min-h-[72px] flex-row items-center gap-4 rounded-3xl border border-hairline bg-surface px-5 mb-3 active:opacity-70"
     >
       <View className="w-12 h-12 rounded-2xl items-center justify-center bg-primary/10">
         <MaterialIcons name={icon} size={24} color={colors.heading} />
@@ -51,7 +51,7 @@ function ContrastRow() {
       accessibilityLabel="Modo escuro de alto contraste"
       accessibilityState={{ checked: contrast }}
       onPress={() => setContrast(!contrast)}
-      className="min-h-[72px] flex-row items-center gap-4 rounded-3xl border border-edge bg-surface px-5 mb-3 active:opacity-70"
+      className="min-h-[72px] flex-row items-center gap-4 rounded-3xl border border-hairline bg-surface px-5 mb-3 active:opacity-70"
     >
       <View className="w-12 h-12 rounded-2xl items-center justify-center bg-primary/10">
         <MaterialIcons name="contrast" size={24} color={colors.heading} />
@@ -122,7 +122,7 @@ export function AccountScreen({
           accessibilityRole="button"
           accessibilityLabel="Voltar"
           onPress={onBack}
-          className="w-14 h-14 rounded-full items-center justify-center bg-surface border border-edge active:opacity-70"
+          className="w-14 h-14 rounded-full items-center justify-center bg-surface border border-hairline active:opacity-70"
         >
           <MaterialIcons name="arrow-back" size={22} color={colors.heading} />
         </Pressable>

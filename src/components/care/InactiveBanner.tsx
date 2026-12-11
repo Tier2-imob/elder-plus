@@ -39,7 +39,7 @@ export function InactiveBanner({
       accessible
       accessibilityLabel={`Círculo de ${personName} inativo. Os dados estão guardados e só podem ser lidos.`}
       className="rounded-3xl p-5 mb-5"
-      style={{ backgroundColor: colors.alpha(colors.terracotta, 0.12), borderWidth: 2, borderColor: colors.terracotta }}
+      style={{ backgroundColor: colors.alpha(colors.terracotta, 0.12), borderWidth: 1.4, borderColor: colors.terracotta }}
     >
       <View className="flex-row items-center gap-3 mb-2">
         <MaterialIcons name="pause-circle-outline" size={26} color={colors.notice} />

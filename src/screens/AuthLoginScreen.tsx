@@ -52,7 +52,7 @@ export function AuthLoginScreen({
             accessibilityRole="button"
             accessibilityLabel="Voltar"
             onPress={onBack}
-            className="w-[42px] h-[42px] rounded-full items-center justify-center bg-surface border border-edge active:opacity-70"
+            className="w-[42px] h-[42px] rounded-full items-center justify-center bg-surface border border-hairline active:opacity-70"
           >
             <MaterialIcons name="arrow-back" size={20} color={colors.heading} />
           </Pressable>
@@ -89,7 +89,7 @@ export function AuthLoginScreen({
           autoFocus
           returnKeyType="next"
           onSubmitEditing={() => passwordRef.current?.focus()}
-          className="min-h-[56px] rounded-2xl border-[1.6px] border-edge bg-surface px-4 font-hanken-medium text-[15.5px] text-ink"
+          className="min-h-[56px] rounded-2xl border-[1.6px] border-hairline bg-surface px-4 font-hanken-medium text-[15.5px] text-ink"
         />
 
         <Text className="font-hanken-medium text-heading text-xs mb-2 mt-5">Sua senha</Text>
@@ -103,7 +103,7 @@ export function AuthLoginScreen({
           textContentType="password"
           returnKeyType="done"
           onSubmitEditing={handleSubmit}
-          className="min-h-[56px] rounded-2xl border-[1.6px] border-edge bg-surface px-4 font-hanken-medium text-[15.5px] text-ink"
+          className="min-h-[56px] rounded-2xl border-[1.6px] border-hairline bg-surface px-4 font-hanken-medium text-[15.5px] text-ink"
         />
         <Pressable
           accessibilityRole="link"
@@ -147,7 +147,7 @@ export function AuthLoginScreen({
           accessibilityLabel="Continuar com Google"
           disabled={submitting}
           onPress={onGoogle}
-          className="min-h-[56px] rounded-2xl flex-row items-center justify-center gap-2.5 border border-edge bg-surface active:opacity-70"
+          className="min-h-[56px] rounded-2xl flex-row items-center justify-center gap-2.5 border border-hairline bg-surface active:opacity-70"
         >
           <MaterialIcons name="account-circle" size={20} color={colors.heading} />
           <Text className="font-hanken-bold text-heading text-base">Continuar com Google</Text>

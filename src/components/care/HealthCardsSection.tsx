@@ -155,7 +155,7 @@ export function HealthCardsSection({
 
           {readOnly && !hasCards ? (
             <View
-              className="rounded-3xl border border-edge bg-surface items-center justify-center px-6"
+              className="rounded-3xl border border-hairline bg-surface items-center justify-center px-6"
               style={{ width: cardWidth, height: CARD_HEIGHT }}
             >
               <MaterialIcons name="health-and-safety" size={28} color={colors.heading} />

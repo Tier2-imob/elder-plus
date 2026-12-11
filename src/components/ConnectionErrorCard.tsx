@@ -17,7 +17,7 @@ export function ConnectionErrorCard({
   return (
     <View
       className="rounded-3xl p-5"
-      style={{ backgroundColor: colors.alpha(colors.terracotta, 0.1), borderWidth: 2, borderColor: colors.terracotta }}
+      style={{ backgroundColor: colors.alpha(colors.terracotta, 0.1), borderWidth: 1.4, borderColor: colors.terracotta }}
     >
       <View className="flex-row items-center gap-3 mb-2">
         <MaterialIcons name="wifi-off" size={26} color={colors.notice} />
