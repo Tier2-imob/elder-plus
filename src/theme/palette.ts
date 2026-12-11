@@ -64,15 +64,15 @@ export type Palette = {
 export const PALETTES: Record<ThemeName, Palette> = {
   light: {
     page: '#FDF9F6',
-    surface: '#FFFFFF',
+    surface: '#FDF9F6',
     heading: '#11375C',
     primary: '#11375C',
     onPrimary: '#FFFFFF',
     ink: '#16283A',
     muted: '#606E78',
     hairline: '#E4DCD3',
-    field: '#8296AB',
-    placeholder: '#1A2D42',
+    field: '#7F93A8',
+    placeholder: '#172A3E',
     terracotta: '#DD7C54',
     terracottaDark: '#B14D23',
     danger: '#C0392B',

@@ -112,3 +112,9 @@ test('campos do tema escuro: texto e dica passam de 7:1', () => {
   assert.ok(contrastRatio(d.ink, d.field) >= 7)
   assert.ok(contrastRatio(d.placeholder, d.field) >= 7)
 })
+
+test('tema claro: campo passa de 3:1 sobre a página e sobre os cards (ambos #FDF9F6)', () => {
+  const l = PALETTES.light
+  assert.equal(l.surface, l.page)
+  assert.ok(contrastRatio(l.field, l.page) >= 3)
+})
