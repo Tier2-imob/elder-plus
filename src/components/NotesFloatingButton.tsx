@@ -10,7 +10,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { CountBadge, NotesBoard } from '@/components/care/NotesBoard'
 import { useCircleNotes, useHasMural } from '@/state/circle-notes-context'
-import { Modal } from '@/theme/theme-context'
+import { Modal, useColors } from '@/theme/theme-context'
 
 /**
  * The mural's floating icon: top-right, level with the "Minha conta" button on the left, on every main
@@ -18,6 +18,7 @@ import { Modal } from '@/theme/theme-context'
  * no active circle (there is no mural then).
  */
 export function NotesFloatingButton() {
+  const colors = useColors()
   const hasMural = useHasMural()
   const insets = useSafeAreaInsets()
   const { unread } = useCircleNotes()
@@ -34,7 +35,7 @@ export function NotesFloatingButton() {
           className="w-12 h-12 items-center justify-center rounded-full bg-primary active:opacity-85"
           style={{ elevation: 3, shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 6, shadowOffset: { width: 0, height: 2 } }}
         >
-          <MaterialIcons name="forum" size={22} color="#FFFFFF" />
+          <MaterialIcons name="forum" size={22} color={colors.onPrimary} />
         </Pressable>
         {unread.total > 0 ? (
           <View pointerEvents="none" style={{ position: 'absolute', top: -6, right: -6 }}>
@@ -49,6 +50,7 @@ export function NotesFloatingButton() {
 }
 
 function MuralModal({ onClose, topInset }: { onClose: () => void; topInset: number }) {
+  const colors = useColors()
   return (
     <Modal animationType="slide" visible onRequestClose={onClose}>
       <View className="flex-1 bg-page" style={{ paddingTop: topInset + 12 }}>
@@ -59,7 +61,7 @@ function MuralModal({ onClose, topInset }: { onClose: () => void; topInset: numb
             onPress={onClose}
             className="min-h-[48px] px-3 flex-row items-center gap-1.5 active:opacity-60"
           >
-            <MaterialIcons name="close" size={22} color="#11375C" />
+            <MaterialIcons name="close" size={22} color={colors.heading} />
             <Text className="font-hanken-bold text-heading text-base">Fechar</Text>
           </Pressable>
         </View>

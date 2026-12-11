@@ -16,7 +16,7 @@ import { hasErrors, validateHealthCard } from '@/services/health-cards'
 
 import { CancelButton, FieldError, FieldLabel } from './TaskPickers'
 import type { HealthCard, HealthCardInput } from './types'
-import { Modal } from '@/theme/theme-context'
+import { Modal, useColors } from '@/theme/theme-context'
 
 const INPUT_CLASS =
   'min-h-[52px] rounded-2xl border-[1.6px] bg-surface px-4 font-hanken-medium text-[15px] text-ink'
@@ -39,6 +39,7 @@ export function HealthCardModal({
   onSubmit: (input: HealthCardInput) => Promise<void>
   onDelete?: () => Promise<void>
 }) {
+  const colors = useColors()
   const editing = card !== undefined
   const [operator, setOperator] = useState(card?.operator ?? '')
   const [number, setNumber] = useState(card?.number ?? '')
@@ -113,7 +114,7 @@ export function HealthCardModal({
               value={operator}
               onChangeText={setOperator}
               placeholder="Ex: Unimed"
-              placeholderTextColor="#606E78"
+              placeholderTextColor={colors.muted}
               autoFocus={!editing}
               accessibilityLabel="Operadora do plano"
               accessibilityHint={attempted ? errors.operator : undefined}
@@ -126,7 +127,7 @@ export function HealthCardModal({
               value={number}
               onChangeText={setNumber}
               placeholder="Ex: 0 123 456789 00 1"
-              placeholderTextColor="#606E78"
+              placeholderTextColor={colors.muted}
               autoCapitalize="characters"
               accessibilityLabel="Número da carteirinha"
               accessibilityHint={numberError}
@@ -139,7 +140,7 @@ export function HealthCardModal({
               value={code}
               onChangeText={setCode}
               placeholder="Ex: código de acesso ou de validação"
-              placeholderTextColor="#606E78"
+              placeholderTextColor={colors.muted}
               autoCapitalize="characters"
               accessibilityLabel="Código do cartão (opcional)"
               accessibilityHint={codeError}
@@ -152,7 +153,7 @@ export function HealthCardModal({
               value={holder}
               onChangeText={setHolder}
               placeholder="Nome impresso no cartão"
-              placeholderTextColor="#606E78"
+              placeholderTextColor={colors.muted}
               accessibilityLabel="Titular do cartão (opcional)"
               className={`${INPUT_CLASS} border-hairline`}
             />
@@ -170,9 +171,9 @@ export function HealthCardModal({
             className="min-h-[52px] rounded-2xl flex-row items-center justify-center gap-2 bg-primary mt-4 active:opacity-90"
           >
             {submitting ? (
-              <ActivityIndicator size="small" color="#FFFFFF" />
+              <ActivityIndicator size="small" color={colors.onPrimary} />
             ) : (
-              <MaterialIcons name={editing ? 'check' : 'add'} size={19} color="#FFFFFF" />
+              <MaterialIcons name={editing ? 'check' : 'add'} size={19} color={colors.onPrimary} />
             )}
             <Text className="font-hanken-bold text-base text-onPrimary">
               {editing ? 'Salvar alterações' : 'Adicionar cartão'}
@@ -186,9 +187,9 @@ export function HealthCardModal({
               disabled={submitting}
               onPress={handleDelete}
               className="items-center py-3 mt-3 rounded-2xl active:opacity-70"
-              style={{ backgroundColor: 'rgba(192,57,43,0.08)' }}
+              style={{ backgroundColor: colors.dangerTint(0.08) }}
             >
-              <Text className="font-hanken-bold text-sm" style={{ color: '#C0392B' }}>
+              <Text className="font-hanken-bold text-sm" style={{ color: colors.danger }}>
                 {confirmDelete ? 'Toque de novo para confirmar a exclusão' : 'Excluir cartão'}
               </Text>
             </Pressable>

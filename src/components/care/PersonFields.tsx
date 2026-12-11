@@ -10,6 +10,7 @@ import {
   parseBirthDate,
   parsePhone,
 } from '@/services/person-data'
+import { useColors } from '@/theme/theme-context'
 
 /** What the fields show: the birth date as "dd/mm/aaaa" and the phone masked, both as typed. */
 export type PersonFormValues = { name: string; birthDate: string; phone: string }
@@ -116,6 +117,7 @@ export function PersonFields({
   namePlaceholder?: string
   autoFocusName?: boolean
 }) {
+  const colors = useColors()
   const show = (field: 'name' | 'birthDate' | 'phone') =>
     (form.attempted || form.touched[field]) && form.errors[field] ? form.errors[field] : undefined
 
@@ -128,7 +130,7 @@ export function PersonFields({
             onChangeText={form.setName}
             onBlur={() => form.touch('name')}
             placeholder={namePlaceholder}
-            placeholderTextColor="#606E78"
+            placeholderTextColor={colors.muted}
             autoCapitalize="words"
             autoFocus={autoFocusName}
             accessibilityLabel="Nome da pessoa assistida"
@@ -144,7 +146,7 @@ export function PersonFields({
           onChangeText={form.setBirthDate}
           onBlur={() => form.touch('birthDate')}
           placeholder="dd/mm/aaaa"
-          placeholderTextColor="#606E78"
+          placeholderTextColor={colors.muted}
           keyboardType="number-pad"
           maxLength={10}
           accessibilityLabel="Data de nascimento, dia, mês e ano (opcional)"
@@ -159,7 +161,7 @@ export function PersonFields({
           onChangeText={form.setPhone}
           onBlur={() => form.touch('phone')}
           placeholder="(11) 91234-5678"
-          placeholderTextColor="#606E78"
+          placeholderTextColor={colors.muted}
           keyboardType="phone-pad"
           autoComplete="tel"
           textContentType="telephoneNumber"

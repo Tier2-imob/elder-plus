@@ -2,6 +2,7 @@ import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native'
 
 import { Logo } from '@/components/Logo'
+import { useColors } from '@/theme/theme-context'
 
 /** The document shape DocumentsScreen renders. Mirrors StoredDocument without importing services. */
 type DocumentItem = {
@@ -34,13 +35,14 @@ function DocumentRow({
   document: DocumentItem
   onDelete: (fullPath: string) => void
 }) {
+  const colors = useColors()
   const size = formatSize(document.size)
   const meta = [size, document.contentType].filter(Boolean).join(' • ')
 
   return (
     <View className="flex-row items-center gap-3.5 p-3.5 rounded-2xl border border-hairline bg-surface mb-3">
       <View className="w-[46px] h-[46px] rounded-2xl items-center justify-center bg-primary/10">
-        <MaterialIcons name="insert-drive-file" size={22} color="#11375C" />
+        <MaterialIcons name="insert-drive-file" size={22} color={colors.heading} />
       </View>
       <View className="flex-1">
         <Text className="font-hanken-bold text-heading text-[15px] mb-0.5" numberOfLines={1}>
@@ -59,7 +61,7 @@ function DocumentRow({
         hitSlop={8}
         className="w-9 h-9 rounded-full items-center justify-center active:opacity-60"
       >
-        <MaterialIcons name="delete-outline" size={22} color="#DD7C54" />
+        <MaterialIcons name="delete-outline" size={22} color={colors.terracotta} />
       </Pressable>
     </View>
   )
@@ -88,6 +90,7 @@ export function DocumentsScreen({
   topInset?: number
   bottomInset?: number
 }) {
+  const colors = useColors()
   return (
     <View className="flex-1 bg-page">
       {/* Topo com voltar + logo */}
@@ -100,7 +103,7 @@ export function DocumentsScreen({
             hitSlop={8}
             className="active:opacity-60"
           >
-            <MaterialIcons name="arrow-back" size={24} color="#11375C" />
+            <MaterialIcons name="arrow-back" size={24} color={colors.heading} />
           </Pressable>
           <Logo size="sm" style={{ width: 80, height: 24 }} />
           <View style={{ width: 24 }} />
@@ -130,7 +133,7 @@ export function DocumentsScreen({
             className="flex-1 flex-row items-center justify-center gap-2 rounded-2xl bg-primary px-4 py-4 active:opacity-80"
             style={{ opacity: uploading ? 0.6 : 1 }}
           >
-            <MaterialIcons name="upload-file" size={20} color="#FFFFFF" />
+            <MaterialIcons name="upload-file" size={20} color={colors.onPrimary} />
             <Text className="font-hanken-bold text-onPrimary text-sm">Escolher arquivo</Text>
           </Pressable>
           <Pressable
@@ -141,7 +144,7 @@ export function DocumentsScreen({
             className="flex-1 flex-row items-center justify-center gap-2 rounded-2xl border border-hairline bg-surface px-4 py-4 active:opacity-70"
             style={{ opacity: uploading ? 0.6 : 1 }}
           >
-            <MaterialIcons name="image" size={20} color="#11375C" />
+            <MaterialIcons name="image" size={20} color={colors.heading} />
             <Text className="font-hanken-bold text-heading text-sm">Escolher foto</Text>
           </Pressable>
         </View>
@@ -149,7 +152,7 @@ export function DocumentsScreen({
         {/* Estado de envio */}
         {uploading && (
           <View className="flex-row items-center gap-2.5 mb-4 px-1">
-            <ActivityIndicator size="small" color="#11375C" />
+            <ActivityIndicator size="small" color={colors.heading} />
             <Text className="font-hanken text-muted text-sm">Enviando documento…</Text>
           </View>
         )}
@@ -164,12 +167,12 @@ export function DocumentsScreen({
         {/* Lista / carregamento / vazio */}
         {loading && documents.length === 0 ? (
           <View className="flex-row items-center gap-2.5 py-6 px-1">
-            <ActivityIndicator size="small" color="#11375C" />
+            <ActivityIndicator size="small" color={colors.heading} />
             <Text className="font-hanken text-muted text-sm">Carregando documentos…</Text>
           </View>
         ) : documents.length === 0 ? (
           <View className="items-center py-12 px-6">
-            <MaterialIcons name="folder-open" size={48} color="#CFD7DE" />
+            <MaterialIcons name="folder-open" size={48} color={colors.faint} />
             <Text className="font-hanken-bold text-faint text-base mt-3 text-center">
               Nenhum documento ainda
             </Text>

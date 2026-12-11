@@ -13,7 +13,7 @@ import {
 import { DiscardChangesPanel } from './DiscardChanges'
 import { PersonFields, toFormValues, usePersonForm, type PersonFormData } from './PersonFields'
 import { CancelButton, ModalSheet } from './TaskPickers'
-import { Modal } from '@/theme/theme-context'
+import { Modal, useColors } from '@/theme/theme-context'
 
 /**
  * "Dados da pessoa": edits the assisted person's name, birth date and phone. It opens with the
@@ -30,6 +30,7 @@ export function PersonDataModal({
   onSave: (data: PersonFormData) => Promise<void>
   onClose: () => void
 }) {
+  const colors = useColors()
   const form = usePersonForm(toFormValues(person), { nameRequired: true })
   const [confirmLeave, setConfirmLeave] = useState(false)
   const [submitting, setSubmitting] = useState(false)
@@ -92,9 +93,9 @@ export function PersonDataModal({
                 className="min-h-[56px] rounded-2xl flex-row items-center justify-center gap-2 bg-primary mt-4 active:opacity-90"
               >
                 {submitting ? (
-                  <ActivityIndicator size="small" color="#FFFFFF" />
+                  <ActivityIndicator size="small" color={colors.onPrimary} />
                 ) : (
-                  <MaterialIcons name="check" size={21} color="#FFFFFF" />
+                  <MaterialIcons name="check" size={21} color={colors.onPrimary} />
                 )}
                 <Text className="font-hanken-bold text-base text-onPrimary">Salvar</Text>
               </Pressable>

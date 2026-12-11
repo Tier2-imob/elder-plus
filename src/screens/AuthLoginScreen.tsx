@@ -3,6 +3,7 @@ import { useMemo, useRef, useState } from "react";
 import { ActivityIndicator, Pressable, Text, TextInput, View } from "react-native";
 
 import { PasswordInput } from "@/components/PasswordInput";
+import { useColors } from '@/theme/theme-context'
 
 export function AuthLoginScreen({
   topInset = 0,
@@ -29,6 +30,7 @@ export function AuthLoginScreen({
   // wrapper decides WHEN to block; the screen just reflects it in the submit button.
   disabled?: boolean;
 }) {
+  const colors = useColors()
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const passwordRef = useRef<TextInput>(null);
@@ -52,7 +54,7 @@ export function AuthLoginScreen({
             onPress={onBack}
             className="w-[42px] h-[42px] rounded-full items-center justify-center bg-surface border border-hairline active:opacity-70"
           >
-            <MaterialIcons name="arrow-back" size={20} color="#11375C" />
+            <MaterialIcons name="arrow-back" size={20} color={colors.heading} />
           </Pressable>
         </View>
 
@@ -61,9 +63,9 @@ export function AuthLoginScreen({
             accessible
             accessibilityRole="alert"
             className="flex-row items-start gap-3 rounded-2xl p-4 mb-5"
-            style={{ backgroundColor: 'rgba(17,55,92,0.07)' }}
+            style={{ backgroundColor: colors.tint(0.07) }}
           >
-            <MaterialIcons name="lock-reset" size={22} color="#11375C" />
+            <MaterialIcons name="lock-reset" size={22} color={colors.heading} />
             <Text className="flex-1 font-hanken text-ink text-[15px] leading-[22px]">{notice}</Text>
           </View>
         ) : null}
@@ -78,7 +80,7 @@ export function AuthLoginScreen({
           value={email}
           onChangeText={setEmail}
           placeholder="Ex: fernanda@email.com"
-          placeholderTextColor="#606E78"
+          placeholderTextColor={colors.muted}
           keyboardType="email-address"
           autoCapitalize="none"
           autoCorrect={false}
@@ -96,7 +98,7 @@ export function AuthLoginScreen({
           value={password}
           onChangeText={setPassword}
           placeholder="Sua senha"
-          placeholderTextColor="#606E78"
+          placeholderTextColor={colors.muted}
           autoComplete="current-password"
           textContentType="password"
           returnKeyType="done"
@@ -128,9 +130,9 @@ export function AuthLoginScreen({
         >
           <Text className={`font-hanken-bold text-base ${canSubmit ? "text-onPrimary" : "text-terracottaDark"}`}>Entrar</Text>
           {submitting ? (
-            <ActivityIndicator size="small" color={canSubmit ? "#FFFFFF" : "#606E78"} />
+            <ActivityIndicator size="small" color={canSubmit ? colors.onPrimary : colors.muted} />
           ) : (
-            <MaterialIcons name="arrow-forward" size={19} color={canSubmit ? "#FFFFFF" : "#606E78"} />
+            <MaterialIcons name="arrow-forward" size={19} color={canSubmit ? colors.onPrimary : colors.muted} />
           )}
         </Pressable>
 
@@ -147,7 +149,7 @@ export function AuthLoginScreen({
           onPress={onGoogle}
           className="min-h-[56px] rounded-2xl flex-row items-center justify-center gap-2.5 border border-hairline bg-surface active:opacity-70"
         >
-          <MaterialIcons name="account-circle" size={20} color="#11375C" />
+          <MaterialIcons name="account-circle" size={20} color={colors.heading} />
           <Text className="font-hanken-bold text-heading text-base">Continuar com Google</Text>
         </Pressable>
       </View>

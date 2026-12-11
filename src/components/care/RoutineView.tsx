@@ -11,6 +11,7 @@ import { MedicationDoseRows } from './MedicationDoseRows'
 import { TaskCard } from './TaskCard'
 import { type FamilyMember, type Medication, type Task, type TaskCategory } from './types'
 import { slotsOn } from '@/services/posology'
+import { useColors } from '@/theme/theme-context'
 
 // Tasks of a day in time order. Times are zero-padded "HH:MM", so string order is time order.
 function byDay(tasks: Task[], dayKey: string) {
@@ -49,6 +50,7 @@ export function RoutineView({
   canRecordDoses = false,
   onRecordDose,
 }: ToggleProps) {
+  const colors = useColors()
   // The current week, Monday to Sunday; it moves on by itself when the day changes.
   const todayKey = useToday()
   const week = useMemo(() => weekDays(parseDateKey(todayKey) ?? new Date()), [todayKey])
@@ -80,10 +82,10 @@ export function RoutineView({
           accessible
           accessibilityRole="alert"
           className="flex-row items-center gap-3 rounded-2xl px-4 py-3.5 mb-5"
-          style={{ backgroundColor: 'rgba(176,120,42,0.12)' }}
+          style={{ backgroundColor: colors.warnTint(0.12) }}
         >
-          <MaterialIcons name="hourglass-top" size={22} color="#906222" />
-          <Text className="flex-1 font-hanken-bold text-[15px] leading-[21px]" style={{ color: '#906222' }}>
+          <MaterialIcons name="hourglass-top" size={22} color={colors.warn} />
+          <Text className="flex-1 font-hanken-bold text-[15px] leading-[21px]" style={{ color: colors.warn }}>
             {awaitingCount === 1
               ? '1 tarefa aguarda a sua confirmação.'
               : `${awaitingCount} tarefas aguardam a sua confirmação.`}
@@ -107,11 +109,11 @@ export function RoutineView({
             <View className="flex-row items-center gap-3 mb-3">
               <View
                 className="w-11 h-11 rounded-2xl items-center justify-center"
-                style={{ backgroundColor: isToday ? '#11375C' : 'rgba(17,55,92,0.07)' }}
+                style={{ backgroundColor: isToday ? colors.heading : colors.tint(0.07) }}
               >
                 <Text
                   className="font-hanken-extrabold text-base"
-                  style={{ color: isToday ? '#FFFFFF' : '#11375C' }}
+                  style={{ color: isToday ? colors.onPrimary : colors.heading }}
                 >
                   {day.date}
                 </Text>
@@ -144,7 +146,7 @@ export function RoutineView({
             {dayTasks.length === 0 && doseCount === 0 ? (
               <View
                 className="rounded-2xl border border-hairline py-4 px-5"
-                style={{ backgroundColor: 'rgba(17,55,92,0.03)' }}
+                style={{ backgroundColor: colors.tint(0.03) }}
               >
                 <Text className="font-hanken text-muted text-sm">Nenhuma tarefa agendada.</Text>
               </View>

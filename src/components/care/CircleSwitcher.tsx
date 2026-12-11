@@ -1,5 +1,6 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 import { Pressable, ScrollView, Text, View } from 'react-native'
+import { useColors } from '@/theme/theme-context'
 
 /**
  * "Meus círculos": the care circles the user takes part in, as a titled section — one pill per
@@ -18,6 +19,7 @@ export function CircleSwitcher({
   /** Absent when no other circle can be added (limit, no care profile). */
   onAdd?: () => void
 }) {
+  const colors = useColors()
   if (circles.length < 2 && !onAdd) return null
 
   return (
@@ -43,17 +45,17 @@ export function CircleSwitcher({
             className="min-h-[48px] flex-row items-center gap-1.5 px-4 rounded-full active:opacity-70"
             style={{
               opacity: c.inactive && !active ? 0.6 : 1,
-              backgroundColor: active ? '#11375C' : 'rgba(17,55,92,0.06)',
+              backgroundColor: active ? colors.heading : colors.tint(0.06),
               borderWidth: 1.4,
-              borderColor: active ? '#11375C' : '#E4DCD3',
+              borderColor: active ? colors.heading : colors.hairline,
             }}
           >
             <MaterialIcons
               name={c.inactive ? 'pause-circle-outline' : 'diversity-3'}
               size={18}
-              color={active ? '#FFFFFF' : '#11375C'}
+              color={active ? colors.onPrimary : colors.heading}
             />
-            <Text className="font-hanken-bold text-[15px]" style={{ color: active ? '#FFFFFF' : '#11375C' }}>
+            <Text className="font-hanken-bold text-[15px]" style={{ color: active ? colors.onPrimary : colors.heading }}>
               {c.name}
               {c.inactive ? ' · inativo' : ''}
             </Text>
@@ -66,9 +68,9 @@ export function CircleSwitcher({
           accessibilityLabel="Adicionar outro círculo de cuidado"
           onPress={onAdd}
           className="min-h-[48px] flex-row items-center gap-1 px-4 rounded-full border border-dashed active:opacity-70"
-          style={{ borderColor: '#11375C' }}
+          style={{ borderColor: colors.primary }}
         >
-          <MaterialIcons name="add" size={18} color="#11375C" />
+          <MaterialIcons name="add" size={18} color={colors.heading} />
           <Text className="font-hanken-bold text-[15px] text-heading">Adicionar</Text>
         </Pressable>
       ) : null}

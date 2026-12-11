@@ -6,6 +6,7 @@ import { AccountSubHeader } from '@/components/AccountSubHeader'
 import { EmergencyContactModal } from '@/components/EmergencyContactModal'
 import { MAX_EMERGENCY_CONTACTS, canAddContact } from '@/services/emergency-contacts'
 import { formatPhone } from '@/services/person-data'
+import { useColors } from '@/theme/theme-context'
 
 type Contact = { id: string; name: string; phone: string; relation: string }
 type Fields = { name: string; phone: string; relation: string }
@@ -27,6 +28,7 @@ export function AccountEmergencyScreen({
   onDelete: (id: string) => Promise<void>
   onBack: () => void
 }) {
+  const colors = useColors()
   // 'new' = create form; a contact = edit form for it; null = closed.
   const [form, setForm] = useState<Contact | 'new' | null>(null)
   const canAdd = canAddContact(contacts.length)
@@ -49,14 +51,14 @@ export function AccountEmergencyScreen({
               className="flex-row items-center gap-3 rounded-2xl border border-hairline bg-surface px-4 py-3 mb-2"
               style={{ minHeight: 68 }}
             >
-              <View className="w-10 h-10 rounded-full items-center justify-center" style={{ backgroundColor: 'rgba(192,57,43,0.1)' }}>
-                <MaterialIcons name="emergency" size={20} color="#C0392B" />
+              <View className="w-10 h-10 rounded-full items-center justify-center" style={{ backgroundColor: colors.dangerTint(0.1) }}>
+                <MaterialIcons name="emergency" size={20} color={colors.danger} />
               </View>
               <View className="flex-1">
                 <Text className="font-hanken-bold text-heading text-[16px]" numberOfLines={1}>
                   {contact.name}
                 </Text>
-                <Text className="font-hanken text-[14px]" style={{ color: '#606E78' }} numberOfLines={1}>
+                <Text className="font-hanken text-[14px]" style={{ color: colors.muted }} numberOfLines={1}>
                   {formatPhone(contact.phone)}
                   {contact.relation ? ` · ${contact.relation}` : ''}
                 </Text>
@@ -68,7 +70,7 @@ export function AccountEmergencyScreen({
                 hitSlop={8}
                 className="w-11 h-11 items-center justify-center rounded-full active:opacity-60"
               >
-                <MaterialIcons name="edit" size={20} color="#11375C" />
+                <MaterialIcons name="edit" size={20} color={colors.heading} />
               </Pressable>
             </View>
           ))
@@ -81,9 +83,9 @@ export function AccountEmergencyScreen({
           disabled={!canAdd}
           onPress={() => setForm('new')}
           className="min-h-[56px] flex-row items-center justify-center gap-2 rounded-2xl border border-dashed mt-2 active:opacity-70"
-          style={{ borderColor: '#11375C', backgroundColor: 'rgba(17,55,92,0.04)', opacity: canAdd ? 1 : 0.5 }}
+          style={{ borderColor: colors.primary, backgroundColor: colors.tint(0.04), opacity: canAdd ? 1 : 0.5 }}
         >
-          <MaterialIcons name="add" size={20} color="#11375C" />
+          <MaterialIcons name="add" size={20} color={colors.heading} />
           <Text className="font-hanken-bold text-base text-heading">Adicionar contato</Text>
         </Pressable>
         {!canAdd ? (

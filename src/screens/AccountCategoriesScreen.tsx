@@ -4,6 +4,7 @@ import { Pressable, ScrollView, Text, View } from 'react-native'
 
 import { AccountSubHeader } from '@/components/AccountSubHeader'
 import { CategoryModal } from '@/components/care/CategoryModal'
+import { useColors } from '@/theme/theme-context'
 
 type Category = { id: string; label: string; color: string }
 
@@ -24,6 +25,7 @@ export function AccountCategoriesScreen({
   onDelete: (id: string) => Promise<void>
   onBack: () => void
 }) {
+  const colors = useColors()
   // 'new' = create form; a category = edit form for it; null = closed.
   const [form, setForm] = useState<Category | 'new' | null>(null)
 
@@ -45,7 +47,7 @@ export function AccountCategoriesScreen({
               className="flex-row items-center gap-3 rounded-2xl border border-hairline bg-surface px-4 mb-2"
               style={{ minHeight: 60 }}
             >
-              <View className="w-4 h-4 rounded-full" style={{ backgroundColor: category.color }} />
+              <View className="w-4 h-4 rounded-full" style={{ backgroundColor: colors.legible(category.color) }} />
               <Text className="flex-1 font-hanken-bold text-heading text-[16px]" numberOfLines={1}>
                 {category.label}
               </Text>
@@ -56,7 +58,7 @@ export function AccountCategoriesScreen({
                 hitSlop={8}
                 className="w-11 h-11 items-center justify-center rounded-full active:opacity-60"
               >
-                <MaterialIcons name="edit" size={20} color="#11375C" />
+                <MaterialIcons name="edit" size={20} color={colors.heading} />
               </Pressable>
             </View>
           ))
@@ -67,9 +69,9 @@ export function AccountCategoriesScreen({
           accessibilityLabel="Criar nova categoria de tarefa"
           onPress={() => setForm('new')}
           className="min-h-[56px] flex-row items-center justify-center gap-2 rounded-2xl border border-dashed mt-2 active:opacity-70"
-          style={{ borderColor: '#11375C', backgroundColor: 'rgba(17,55,92,0.04)' }}
+          style={{ borderColor: colors.primary, backgroundColor: colors.tint(0.04) }}
         >
-          <MaterialIcons name="add" size={20} color="#11375C" />
+          <MaterialIcons name="add" size={20} color={colors.heading} />
           <Text className="font-hanken-bold text-base text-heading">Nova categoria</Text>
         </Pressable>
       </ScrollView>

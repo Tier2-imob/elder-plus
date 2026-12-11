@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Pressable, ScrollView, Text, View, type LayoutChangeEvent } from 'react-native'
 
 import type { HealthCard } from './types'
+import { useColors } from '@/theme/theme-context'
 
 const GAP = 12
 const CARD_HEIGHT = 196
@@ -31,6 +32,7 @@ export function HealthCardsSection({
   /** Viewer without `editar-saude`. */
   readOnly?: boolean
 }) {
+  const colors = useColors()
   const scroll = useRef<ScrollView>(null)
   const [width, setWidth] = useState(0)
   // Where the first registered card sits: after the add card, or at the start for a viewer without it.
@@ -86,12 +88,12 @@ export function HealthCardsSection({
               style={{
                 width: cardWidth,
                 height: CARD_HEIGHT,
-                borderColor: '#11375C',
-                backgroundColor: 'rgba(17,55,92,0.04)',
+                borderColor: colors.primary,
+                backgroundColor: colors.tint(0.04),
               }}
             >
               <View className="w-12 h-12 rounded-2xl items-center justify-center bg-primary/10 mb-3">
-                <MaterialIcons name="add" size={26} color="#11375C" />
+                <MaterialIcons name="add" size={26} color={colors.heading} />
               </View>
               <Text className="font-hanken-bold text-heading text-[17px] mb-1">Adicionar cartão</Text>
               {hasCards ? null : (
@@ -115,7 +117,7 @@ export function HealthCardsSection({
                   </Text>
                 </View>
                 {readOnly ? (
-                  <MaterialIcons name="health-and-safety" size={24} color="#FFFFFF" />
+                  <MaterialIcons name="health-and-safety" size={24} color={colors.onPrimary} />
                 ) : (
                   <Pressable
                     accessibilityRole="button"
@@ -123,9 +125,9 @@ export function HealthCardsSection({
                     onPress={() => onEdit(card)}
                     hitSlop={10}
                     className="w-9 h-9 rounded-full items-center justify-center active:opacity-60"
-                    style={{ backgroundColor: 'rgba(255,255,255,0.16)' }}
+                    style={{ backgroundColor: colors.alpha(colors.onPrimary, 0.16) }}
                   >
-                    <MaterialIcons name="edit" size={18} color="#FFFFFF" />
+                    <MaterialIcons name="edit" size={18} color={colors.onPrimary} />
                   </Pressable>
                 )}
               </View>
@@ -156,7 +158,7 @@ export function HealthCardsSection({
               className="rounded-3xl border border-hairline bg-surface items-center justify-center px-6"
               style={{ width: cardWidth, height: CARD_HEIGHT }}
             >
-              <MaterialIcons name="health-and-safety" size={28} color="#11375C" />
+              <MaterialIcons name="health-and-safety" size={28} color={colors.heading} />
               <Text className="font-hanken text-muted text-[14px] text-center mt-2">
                 Nenhum cartão do plano de saúde cadastrado.
               </Text>

@@ -16,6 +16,7 @@ import {
   type InviteSummary,
   type PermissionKey,
 } from './types'
+import { useColors } from '@/theme/theme-context'
 
 /** Everything the Família tab needs to manage the circle (present only for managers). */
 export type FamilyManagement = {
@@ -81,6 +82,7 @@ const normalizeName = (text: string) =>
  * can reactivate); deleting for good erases them (LGPD) and asks to type the person's name.
  */
 function LifecycleSection({ lifecycle }: { lifecycle: FamilyLifecycle }) {
+  const colors = useColors()
   const [busy, setBusy] = useState<'inactivate' | 'delete' | null>(null)
   const [confirmInactivate, setConfirmInactivate] = useState(false)
   const [deleteOpen, setDeleteOpen] = useState(false)
@@ -130,14 +132,14 @@ function LifecycleSection({ lifecycle }: { lifecycle: FamilyLifecycle }) {
               else setConfirmInactivate(true)
             }}
             className="min-h-[56px] items-center justify-center rounded-2xl mt-3 px-4 active:opacity-70"
-            style={{ backgroundColor: confirmInactivate ? '#11375C' : 'rgba(17,55,92,0.08)' }}
+            style={{ backgroundColor: confirmInactivate ? colors.heading : colors.tint(0.08) }}
           >
             {busy === 'inactivate' ? (
-              <ActivityIndicator size="small" color={confirmInactivate ? '#FFFFFF' : '#11375C'} />
+              <ActivityIndicator size="small" color={confirmInactivate ? colors.onPrimary : colors.heading} />
             ) : (
               <Text
                 className="font-hanken-bold text-base text-center"
-                style={{ color: confirmInactivate ? '#FFFFFF' : '#11375C' }}
+                style={{ color: confirmInactivate ? colors.onPrimary : colors.heading }}
               >
                 {confirmInactivate ? 'Toque de novo para inativar' : 'Inativar círculo'}
               </Text>
@@ -158,7 +160,7 @@ function LifecycleSection({ lifecycle }: { lifecycle: FamilyLifecycle }) {
 
       {lifecycle.onDelete ? (
         <View className={lifecycle.onInactivate ? 'mt-6 pt-5 border-t border-hairline' : ''}>
-          <Text className="font-hanken-bold text-base mb-1" style={{ color: '#C0392B' }}>
+          <Text className="font-hanken-bold text-base mb-1" style={{ color: colors.danger }}>
             Excluir definitivamente
           </Text>
           <Text className="font-hanken text-ink text-[15px] leading-[22px]">
@@ -175,7 +177,7 @@ function LifecycleSection({ lifecycle }: { lifecycle: FamilyLifecycle }) {
                 value={typed}
                 onChangeText={setTyped}
                 placeholder={lifecycle.subjectName}
-                placeholderTextColor="#606E78"
+                placeholderTextColor={colors.muted}
                 autoCapitalize="none"
                 autoCorrect={false}
                 accessibilityLabel={`Digite ${lifecycle.subjectName} para confirmar a exclusão`}
@@ -191,10 +193,10 @@ function LifecycleSection({ lifecycle }: { lifecycle: FamilyLifecycle }) {
                   if (del) void run('delete', del)
                 }}
                 className="min-h-[56px] items-center justify-center rounded-2xl mt-3 px-4 active:opacity-70"
-                style={{ backgroundColor: nameMatches ? '#C0392B' : 'rgba(192,57,43,0.25)' }}
+                style={{ backgroundColor: nameMatches ? colors.danger : colors.dangerTint(0.25) }}
               >
                 {busy === 'delete' ? (
-                  <ActivityIndicator size="small" color="#FFFFFF" />
+                  <ActivityIndicator size="small" color={colors.onPrimary} />
                 ) : (
                   <Text className="font-hanken-bold text-base text-onPrimary">Excluir para sempre</Text>
                 )}
@@ -219,9 +221,9 @@ function LifecycleSection({ lifecycle }: { lifecycle: FamilyLifecycle }) {
               accessibilityLabel="Excluir o círculo definitivamente"
               onPress={() => setDeleteOpen(true)}
               className="min-h-[56px] items-center justify-center rounded-2xl mt-3 px-4 active:opacity-70"
-              style={{ backgroundColor: 'rgba(192,57,43,0.08)' }}
+              style={{ backgroundColor: colors.dangerTint(0.08) }}
             >
-              <Text className="font-hanken-bold text-base" style={{ color: '#C0392B' }}>
+              <Text className="font-hanken-bold text-base" style={{ color: colors.danger }}>
                 Excluir definitivamente
               </Text>
             </Pressable>
@@ -244,6 +246,7 @@ function LifecycleSection({ lifecycle }: { lifecycle: FamilyLifecycle }) {
 
 /** "Você neste círculo": leaving it. */
 function SelfSection({ self }: { self: FamilySelf }) {
+  const colors = useColors()
   const [busy, setBusy] = useState<'leave' | null>(null)
   const [confirmLeave, setConfirmLeave] = useState(false)
   const [message, setMessage] = useState<{ text: string; error: boolean } | undefined>(undefined)
@@ -272,7 +275,7 @@ function SelfSection({ self }: { self: FamilySelf }) {
           accessibilityRole={message.error ? 'alert' : undefined}
           accessibilityLiveRegion="polite"
           className="font-hanken-medium text-[15px] leading-[22px] mt-3"
-          style={{ color: message.error ? '#B14D23' : '#307A34' }}
+          style={{ color: message.error ? colors.terracottaDark : colors.success }}
         >
           {message.text}
         </Text>
@@ -288,12 +291,12 @@ function SelfSection({ self }: { self: FamilySelf }) {
           disabled={!!busy}
           onPress={() => (confirmLeave ? run('leave', self.onLeave) : setConfirmLeave(true))}
           className="min-h-[56px] items-center justify-center rounded-2xl mt-5 px-4 active:opacity-70"
-          style={{ backgroundColor: 'rgba(192,57,43,0.08)' }}
+          style={{ backgroundColor: colors.dangerTint(0.08) }}
         >
           {busy === 'leave' ? (
-            <ActivityIndicator size="small" color="#C0392B" />
+            <ActivityIndicator size="small" color={colors.danger} />
           ) : (
-            <Text className="font-hanken-bold text-base text-center" style={{ color: '#C0392B' }}>
+            <Text className="font-hanken-bold text-base text-center" style={{ color: colors.danger }}>
               {confirmLeave ? 'Toque de novo para sair do círculo' : 'Sair do círculo'}
             </Text>
           )}
@@ -325,10 +328,11 @@ function SmallAction({
   busy: boolean
   onPress: () => void
 }) {
+  const colors = useColors()
   const style = {
-    primary: { bg: '#11375C', fg: '#FFFFFF' },
-    danger: { bg: 'rgba(192,57,43,0.10)', fg: '#C0392B' },
-    neutral: { bg: 'rgba(17,55,92,0.06)', fg: '#11375C' },
+    primary: { bg: colors.heading, fg: colors.onPrimary },
+    danger: { bg: colors.dangerTint(0.10), fg: colors.danger },
+    neutral: { bg: colors.tint(0.06), fg: colors.heading },
   }[tone]
   return (
     <Pressable
@@ -368,6 +372,7 @@ export function FamilyView({
   personInfo?: FamilyPersonInfo
   /** The circle's mural de recados, shown under the person's card. */
 }) {
+  const colors = useColors()
   const [personFormOpen, setPersonFormOpen] = useState(false)
   const [inviteOpen, setInviteOpen] = useState(false)
   const [editing, setEditing] = useState<FamilyMember | null>(null)
@@ -393,9 +398,9 @@ export function FamilyView({
   return (
     <View>
       {/* A pessoa assistida: nome, nascimento, telefone e "Editar dados" */}
-      <View className="p-4 rounded-2xl mb-6" style={{ backgroundColor: 'rgba(17,55,92,0.05)' }}>
+      <View className="p-4 rounded-2xl mb-6" style={{ backgroundColor: colors.tint(0.05) }}>
         <View className="flex-row items-center gap-3">
-          <MaterialIcons name="diversity-3" size={24} color="#11375C" />
+          <MaterialIcons name="diversity-3" size={24} color={colors.heading} />
           <View className="flex-1">
             <Text className="font-hanken text-muted text-sm">Círculo de cuidado de</Text>
             <Text className="font-hanken-extrabold text-heading text-xl">{circleName}</Text>
@@ -404,7 +409,7 @@ export function FamilyView({
 
         {personInfo?.birthDate ? (
           <View className="flex-row items-center gap-3 mt-3">
-            <MaterialIcons name="cake" size={20} color="#606E78" />
+            <MaterialIcons name="cake" size={20} color={colors.muted} />
             <Text className="flex-1 font-hanken text-ink text-base">
               {formatBirthDate(personInfo.birthDate)}
               {ageFromBirthDate(personInfo.birthDate) !== null ? ` · ${ageFromBirthDate(personInfo.birthDate)} anos` : ''}
@@ -419,7 +424,7 @@ export function FamilyView({
             onPress={() => void Linking.openURL(`tel:${personInfo.phone}`)}
             className="min-h-[48px] flex-row items-center gap-3 mt-1 active:opacity-70"
           >
-            <MaterialIcons name="call" size={20} color="#606E78" />
+            <MaterialIcons name="call" size={20} color={colors.muted} />
             <Text className="flex-1 font-hanken text-ink text-base">{formatPhone(personInfo.phone)}</Text>
             <Text className="font-hanken-bold text-sm text-terracottaDark">Ligar</Text>
           </Pressable>
@@ -432,7 +437,7 @@ export function FamilyView({
             {personInfo.medications.length ? (
               personInfo.medications.map((med) => (
                 <View key={med.id} className="flex-row items-center gap-3 mb-2">
-                  <MaterialIcons name="medication" size={20} color="#DD7C54" />
+                  <MaterialIcons name="medication" size={20} color={colors.terracotta} />
                   <Text className="flex-1 font-hanken text-ink text-[15px] leading-[22px]">
                     <Text className="font-hanken-bold">{med.name}</Text>
                     {med.dose ? ` · ${med.dose}` : ''}
@@ -459,7 +464,7 @@ export function FamilyView({
             onPress={() => setPersonFormOpen(true)}
             className="min-h-[56px] flex-row items-center justify-center gap-2 rounded-2xl mt-4 bg-primary active:opacity-90"
           >
-            <MaterialIcons name="edit" size={20} color="#FFFFFF" />
+            <MaterialIcons name="edit" size={20} color={colors.onPrimary} />
             <Text className="font-hanken-bold text-base text-onPrimary">Editar dados</Text>
           </Pressable>
         ) : null}
@@ -481,10 +486,10 @@ export function FamilyView({
           accessibilityLabel="Convidar pessoa para o círculo de cuidado"
           onPress={() => setInviteOpen(true)}
           className="min-h-[56px] flex-row items-center justify-center gap-2 rounded-2xl border border-dashed mb-6 active:opacity-70"
-          style={{ borderColor: '#11375C', backgroundColor: 'rgba(17,55,92,0.04)' }}
+          style={{ borderColor: colors.primary, backgroundColor: colors.tint(0.04) }}
         >
-          <MaterialIcons name="person-add" size={21} color="#11375C" />
-          <Text className="font-hanken-bold text-base" style={{ color: '#11375C' }}>
+          <MaterialIcons name="person-add" size={21} color={colors.heading} />
+          <Text className="font-hanken-bold text-base" style={{ color: colors.heading }}>
             Convidar para o círculo
           </Text>
         </Pressable>
@@ -505,7 +510,7 @@ export function FamilyView({
         <View className="mb-4">
           <SectionTitle>Aguardando aprovação</SectionTitle>
           {management.pendingMembers.map((member) => (
-            <View key={member.id} className="rounded-3xl border bg-surface p-5 mb-3" style={{ borderColor: '#DD7C54' }}>
+            <View key={member.id} className="rounded-3xl border bg-surface p-5 mb-3" style={{ borderColor: colors.terracotta }}>
               <Text className="font-hanken-extrabold text-heading text-[17px]">{member.name}</Text>
               <Text className="font-hanken text-muted text-[15px] mb-4">{member.role}</Text>
               {member.circleRole === 'titular' ? (
@@ -548,16 +553,16 @@ export function FamilyView({
           <View
             key={member.id}
             className="rounded-3xl border bg-surface p-5 mb-4"
-            style={{ borderColor: '#E4DCD3' }}
+            style={{ borderColor: colors.hairline }}
           >
             <View className="flex-row items-center gap-3.5 mb-3">
               <View
                 className="w-12 h-12 rounded-full items-center justify-center"
-                style={{ backgroundColor: 'rgba(17,55,92,0.08)' }}
+                style={{ backgroundColor: colors.tint(0.08) }}
               >
                 <Text
                   className="font-hanken-extrabold text-sm"
-                  style={{ color: '#11375C' }}
+                  style={{ color: colors.heading }}
                 >
                   {member.initials}
                 </Text>
@@ -586,7 +591,7 @@ export function FamilyView({
 
             {/* Último acesso */}
             <View className="flex-row items-center gap-1.5 mb-3">
-              <MaterialIcons name="history" size={16} color="#606E78" />
+              <MaterialIcons name="history" size={16} color={colors.muted} />
               <Text className="font-hanken text-muted text-sm">Último acesso: {member.lastAccess}</Text>
             </View>
 
@@ -598,9 +603,9 @@ export function FamilyView({
                 <View
                   key={permission}
                   className="px-2.5 py-1 rounded-full"
-                  style={{ backgroundColor: 'rgba(17,55,92,0.08)' }}
+                  style={{ backgroundColor: colors.tint(0.08) }}
                 >
-                  <Text className="font-hanken-bold text-xs" style={{ color: '#11375C' }}>
+                  <Text className="font-hanken-bold text-xs" style={{ color: colors.heading }}>
                     {PERMISSION_LABELS[permission]}
                   </Text>
                 </View>

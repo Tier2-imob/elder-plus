@@ -37,7 +37,7 @@ import {
   type NewTaskInput,
   type TaskCategory,
 } from './types'
-import { Modal } from '@/theme/theme-context'
+import { Modal, useColors } from '@/theme/theme-context'
 
 type Selection = { kind: 'builtin'; key: TaskCategory } | { kind: 'custom'; custom: CustomCategory }
 
@@ -57,6 +57,7 @@ export function NewTaskModal({
   onClose: () => void
   onSubmit: (input: NewTaskInput) => Promise<void>
 }) {
+  const colors = useColors()
   const todayKey = useToday()
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
@@ -154,7 +155,7 @@ export function NewTaskModal({
               value={title}
               onChangeText={setTitle}
               placeholder="Ex: Consulta com a geriatra"
-              placeholderTextColor="#606E78"
+              placeholderTextColor={colors.muted}
               autoFocus
               returnKeyType="next"
               accessibilityLabel="Título"
@@ -168,7 +169,7 @@ export function NewTaskModal({
               value={description}
               onChangeText={setDescription}
               placeholder="Detalhes, endereço, o que levar…"
-              placeholderTextColor="#606E78"
+              placeholderTextColor={colors.muted}
               multiline
               textAlignVertical="top"
               accessibilityLabel="Descrição (opcional)"
@@ -200,10 +201,10 @@ export function NewTaskModal({
                 accessibilityLabel="Criar nova categoria"
                 onPress={() => setCategoryModalOpen(true)}
                 className="flex-row items-center gap-1 px-3 py-2 rounded-full active:opacity-70"
-                style={{ borderWidth: 1.4, borderStyle: 'dashed', borderColor: '#11375C' }}
+                style={{ borderWidth: 1.4, borderStyle: 'dashed', borderColor: colors.primary }}
               >
-                <MaterialIcons name="add" size={14} color="#11375C" />
-                <Text className="font-hanken-bold text-xs" style={{ color: '#11375C' }}>Nova categoria</Text>
+                <MaterialIcons name="add" size={14} color={colors.heading} />
+                <Text className="font-hanken-bold text-xs" style={{ color: colors.heading }}>Nova categoria</Text>
               </Pressable>
             </View>
 
@@ -218,13 +219,13 @@ export function NewTaskModal({
               accessibilityHint={attempted ? timeError : undefined}
               onPress={() => setTimePickerOpen(true)}
               className="min-h-[56px] flex-row items-center gap-3 rounded-2xl bg-primary px-4 active:opacity-90"
-              style={attempted && timeError ? { borderWidth: 2.5, borderColor: '#DD7C54' } : undefined}
+              style={attempted && timeError ? { borderWidth: 2.5, borderColor: colors.terracotta } : undefined}
             >
-              <MaterialIcons name="schedule" size={24} color="#FFFFFF" />
+              <MaterialIcons name="schedule" size={24} color={colors.onPrimary} />
               <Text className="flex-1 font-hanken-bold text-[17px] text-onPrimary">
                 {time ?? 'Toque para escolher o horário'}
               </Text>
-              <MaterialIcons name="chevron-right" size={24} color="#FFFFFF" />
+              <MaterialIcons name="chevron-right" size={24} color={colors.onPrimary} />
             </Pressable>
             {timePickerOpen ? (
               <TimePickerModal
@@ -318,9 +319,9 @@ export function NewTaskModal({
             className="min-h-[52px] rounded-2xl flex-row items-center justify-center gap-2 bg-primary mt-4 active:opacity-90"
           >
             {submitting ? (
-              <ActivityIndicator size="small" color="#FFFFFF" />
+              <ActivityIndicator size="small" color={colors.onPrimary} />
             ) : (
-              <MaterialIcons name="add" size={19} color="#FFFFFF" />
+              <MaterialIcons name="add" size={19} color={colors.onPrimary} />
             )}
             <Text className="font-hanken-bold text-base text-onPrimary">Criar tarefa</Text>
           </Pressable>

@@ -3,8 +3,10 @@ import { Image, Pressable, Text, View } from 'react-native'
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 
 import type { AccountRole, RoleRowProps } from '@/components/types'
+import { useColors } from '@/theme/theme-context'
 
 function RoleCard({ icon, title, description, tone, onPress }: RoleRowProps){
+  const colors = useColors()
     const [pressed, setPressed] = useState(false)
     const isNavy = tone === 'navy'
 
@@ -18,13 +20,13 @@ function RoleCard({ icon, title, description, tone, onPress }: RoleRowProps){
             className={`flex-row items-center gap-3.5 p-3.5 rounded-2xl border border-hairline bg-surface mb-3 ${pressed ? 'opacity-70' : ''}`}
         >
             <View className={`w-[46px] h-[46px] rounded-2xl items-center justify-center ${isNavy ? 'bg-primary/10' : 'bg-terracotta/10'}`}>
-                <MaterialIcons name={icon} size={24} color={isNavy ? '#11375C' : '#DD7C54'} />
+                <MaterialIcons name={icon} size={24} color={isNavy ? colors.heading : colors.terracotta} />
             </View>
             <View className='flex-1'>
                 <Text className='font-hanken-bold text-heading text-[15px] mb-0.5'>{title}</Text>
                 <Text className='font-hanken text-muted text-[12.5px] leading-4'>{description}</Text>
             </View>
-            <MaterialIcons name='chevron-right' size={22} color='#DD7C54' />
+            <MaterialIcons name='chevron-right' size={22} color={colors.terracotta} />
         </Pressable>
     )
 }
@@ -45,6 +47,7 @@ export function LoginScreen({
     notice?: string
     topInset?: number
 }){
+  const colors = useColors()
     return(
         <View className='flex-1 bg-page w-full h-full'>
             {backgroundIlustration ? (
@@ -64,7 +67,7 @@ export function LoginScreen({
                         accessibilityRole='alert'
                         className='flex-row items-start gap-3 rounded-2xl p-4 mb-5 bg-surface border border-hairline'
                     >
-                        <MaterialIcons name='lock-reset' size={22} color='#11375C' />
+                        <MaterialIcons name='lock-reset' size={22} color={colors.heading} />
                         <Text className='flex-1 font-hanken text-ink text-[15px] leading-[22px]'>{notice}</Text>
                     </View>
                 ) : null}

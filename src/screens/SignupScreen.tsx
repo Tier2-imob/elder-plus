@@ -8,6 +8,7 @@ import { maskInput, maskPhone, parsePhone } from "@/services/person-data";
 
 import type { AccountRole } from "@/components/types";
 import { ROLE_CONTEXT } from "@/constants/constants";
+import { useColors } from '@/theme/theme-context'
 
 export function SignupScreen({
   role,
@@ -37,6 +38,7 @@ export function SignupScreen({
   submitting?: boolean;
   errorMessage?: string;
 }) {
+  const colors = useColors()
   const context = ROLE_CONTEXT[role];
   const isNavy = context.tone === "navy";
   const [name, setName] = useState("");
@@ -119,7 +121,7 @@ export function SignupScreen({
             onPress={onBack}
             className="w-[42px] h-[42px] rounded-full items-center justify-center bg-surface border border-hairline active:opacity-70"
           >
-            <MaterialIcons name="arrow-back" size={20} color="#11375C" />
+            <MaterialIcons name="arrow-back" size={20} color={colors.heading} />
           </Pressable>
 
           <View className={`flex-row items-center gap-1.5 rounded-full px-3 py-1.5 ${isNavy ? "bg-primary/10" : "bg-terracotta/10"}`}>
@@ -140,7 +142,7 @@ export function SignupScreen({
           value={name}
           onChangeText={setName}
           placeholder="Ex: Fernanda Ramos"
-          placeholderTextColor="#606E78"
+          placeholderTextColor={colors.muted}
           autoFocus
           autoCapitalize="words"
           autoComplete="name"
@@ -164,7 +166,7 @@ export function SignupScreen({
           value={email}
           onChangeText={setEmail}
           placeholder="Ex: fernanda@email.com"
-          placeholderTextColor="#606E78"
+          placeholderTextColor={colors.muted}
           keyboardType="email-address"
           autoCapitalize="none"
           autoCorrect={false}
@@ -186,7 +188,7 @@ export function SignupScreen({
           value={password}
           onChangeText={setPassword}
           placeholder="Pelo menos 6 caracteres"
-          placeholderTextColor="#606E78"
+          placeholderTextColor={colors.muted}
           autoComplete="new-password"
           textContentType="newPassword"
           returnKeyType="done"
@@ -211,7 +213,7 @@ export function SignupScreen({
           value={emergencyName}
           onChangeText={setEmergencyName}
           placeholder="Nome do contato"
-          placeholderTextColor="#606E78"
+          placeholderTextColor={colors.muted}
           autoCapitalize="words"
           returnKeyType="next"
           accessibilityLabel="Nome do contato de emergência (opcional)"
@@ -221,7 +223,7 @@ export function SignupScreen({
           value={emergencyPhone}
           onChangeText={(text) => setEmergencyPhone((prev) => maskInput(prev, text, maskPhone))}
           placeholder="Telefone com DDD"
-          placeholderTextColor="#606E78"
+          placeholderTextColor={colors.muted}
           keyboardType="phone-pad"
           returnKeyType="done"
           accessibilityLabel="Telefone do contato de emergência, com DDD (opcional)"
@@ -249,9 +251,9 @@ export function SignupScreen({
         >
           <Text className={`font-hanken-bold text-base ${canContinue ? "text-onPrimary" : "text-terracottaDark"}`}>Continuar</Text>
           {submitting ? (
-            <ActivityIndicator size="small" color={canContinue ? "#FFFFFF" : "#606E78"} />
+            <ActivityIndicator size="small" color={canContinue ? colors.onPrimary : colors.muted} />
           ) : (
-            <MaterialIcons name="arrow-forward" size={19} color={canContinue ? "#FFFFFF" : "#606E78"} />
+            <MaterialIcons name="arrow-forward" size={19} color={canContinue ? colors.onPrimary : colors.muted} />
           )}
         </Pressable>
 
@@ -269,7 +271,7 @@ export function SignupScreen({
           onPress={handleGoogle}
           className="min-h-[56px] rounded-2xl flex-row items-center justify-center gap-2.5 border border-hairline bg-surface active:opacity-70"
         >
-          <MaterialIcons name="account-circle" size={20} color="#11375C" />
+          <MaterialIcons name="account-circle" size={20} color={colors.heading} />
           <Text className="font-hanken-bold text-heading text-base">Continuar com Google</Text>
         </Pressable>
 
@@ -285,7 +287,7 @@ export function SignupScreen({
               accepted ? "bg-primary border-primary" : termsError ? "bg-surface border-terracotta" : "bg-surface border-hairline"
             }`}
           >
-            {accepted ? <MaterialIcons name="check" size={15} color="#FFFFFF" /> : null}
+            {accepted ? <MaterialIcons name="check" size={15} color={colors.onPrimary} /> : null}
           </View>
           <Text className="flex-1 font-hanken text-muted text-[12px] leading-[17px]">
             Li e aceito os <Text className="font-hanken-bold text-terracottaDark">Termos de Uso</Text> e a{" "}

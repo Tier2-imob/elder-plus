@@ -18,6 +18,7 @@ import { CircleSwitcher } from '@/components/care/CircleSwitcher'
 import { DiscardChangesModal } from '@/components/care/DiscardChanges'
 import { PersonFields, usePersonForm } from '@/components/care/PersonFields'
 import { AccountHeaderButton } from '@/components/AccountHeaderButton'
+import { useColors } from '@/theme/theme-context'
 
 /**
  * What Cuidados shows before the routine/health/family content is available:
@@ -61,11 +62,12 @@ const CONSENT_TEXT = {
 }
 
 function Feature({ icon, text }: { icon: keyof typeof MaterialIcons.glyphMap; text: string }) {
+  const colors = useColors()
   return (
     // items-start: with a large system font the text wraps to several lines and the icon stays on top.
     <View className="flex-row items-start gap-3.5 mb-4">
       <View className="w-12 h-12 rounded-2xl items-center justify-center bg-primary/10">
-        <MaterialIcons name={icon} size={23} color="#11375C" />
+        <MaterialIcons name={icon} size={23} color={colors.heading} />
       </View>
       <Text className="font-hanken text-ink text-base leading-6 flex-1 pt-3">{text}</Text>
     </View>
@@ -83,6 +85,7 @@ function ConsentCheckbox({
   invalid: boolean
   onToggle: () => void
 }) {
+  const colors = useColors()
   return (
     <Pressable
       accessibilityRole="checkbox"
@@ -96,7 +99,7 @@ function ConsentCheckbox({
           checked ? 'bg-primary border-primary' : invalid ? 'bg-surface border-terracotta' : 'bg-surface border-hairline'
         }`}
       >
-        {checked ? <MaterialIcons name="check" size={20} color="#FFFFFF" /> : null}
+        {checked ? <MaterialIcons name="check" size={20} color={colors.onPrimary} /> : null}
       </View>
       <Text className="flex-1 font-hanken text-ink text-[15px] leading-[22px]">{text}</Text>
     </Pressable>
@@ -114,6 +117,7 @@ function PrimaryButton({
   busy: boolean
   onPress: () => void
 }) {
+  const colors = useColors()
   return (
     <Pressable
       accessibilityRole="button"
@@ -123,7 +127,7 @@ function PrimaryButton({
       onPress={onPress}
       className="min-h-[56px] rounded-2xl flex-row items-center justify-center gap-2.5 bg-primary mt-5 px-4 active:opacity-90"
     >
-      {busy ? <ActivityIndicator size="small" color="#FFFFFF" /> : <MaterialIcons name={icon} size={23} color="#FFFFFF" />}
+      {busy ? <ActivityIndicator size="small" color={colors.onPrimary} /> : <MaterialIcons name={icon} size={23} color={colors.onPrimary} />}
       <Text className="font-hanken-bold text-lg text-onPrimary">{label}</Text>
     </Pressable>
   )
@@ -142,13 +146,14 @@ function ErrorText({ message }: { message?: string }) {
 }
 
 function SecondaryLink({ label, onPress }: { label: string; onPress: () => void }) {
+  const colors = useColors()
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={onPress}
       className="min-h-[56px] items-center justify-center mt-3 rounded-2xl active:opacity-70"
-      style={{ backgroundColor: 'rgba(17,55,92,0.06)' }}
+      style={{ backgroundColor: colors.tint(0.06) }}
     >
       <Text className="font-hanken-bold text-base text-heading">{label}</Text>
     </Pressable>
@@ -165,6 +170,7 @@ function JoinForm({
   onAccept: (code: string) => Promise<void>
   onBack: () => void
 }) {
+  const colors = useColors()
   const [code, setCode] = useState('')
   const [preview, setPreview] = useState<InvitePreview | null>(null)
   const [accepted, setAccepted] = useState(false)
@@ -218,7 +224,7 @@ function JoinForm({
           value={code}
           onChangeText={setCode}
           placeholder="ELDER-XXXX-XXXX"
-          placeholderTextColor="#606E78"
+          placeholderTextColor={colors.muted}
           autoCapitalize="characters"
           autoCorrect={false}
           autoFocus
@@ -255,7 +261,7 @@ function JoinForm({
           ...(preview.canManage ? [{ icon: 'group' as const, text: 'Convidar e aprovar pessoas' }] : []),
         ].map((item) => (
           <View key={item.text} className="flex-row items-center gap-3 py-1.5">
-            <MaterialIcons name={item.icon} size={20} color="#11375C" />
+            <MaterialIcons name={item.icon} size={20} color={colors.heading} />
             <Text className="font-hanken text-ink text-base">{item.text}</Text>
           </View>
         ))}
@@ -317,6 +323,7 @@ function CreateForm({
   /** Whether the person's data was filled in, so leaving the screen can ask before discarding it. */
   onDirtyChange: (dirty: boolean) => void
 }) {
+  const colors = useColors()
   // With both profiles the user picks; with one, it's decided.
   const [forSelf, setForSelf] = useState(canForSelf && (!canForOther || preferSelf))
   const isElder = forSelf
@@ -380,14 +387,14 @@ function CreateForm({
                 onPress={() => setForSelf(option.value)}
                 className="min-h-[48px] px-4 rounded-full items-center justify-center active:opacity-70"
                 style={{
-                  backgroundColor: forSelf === option.value ? '#11375C' : 'rgba(17,55,92,0.06)',
+                  backgroundColor: forSelf === option.value ? colors.heading : colors.tint(0.06),
                   borderWidth: 1.4,
-                  borderColor: forSelf === option.value ? '#11375C' : '#E4DCD3',
+                  borderColor: forSelf === option.value ? colors.heading : colors.hairline,
                 }}
               >
                 <Text
                   className="font-hanken-bold text-[15px]"
-                  style={{ color: forSelf === option.value ? '#FFFFFF' : '#11375C' }}
+                  style={{ color: forSelf === option.value ? colors.onPrimary : colors.heading }}
                 >
                   {option.label}
                 </Text>
@@ -420,7 +427,7 @@ function CreateForm({
             accepted ? 'bg-primary border-primary' : attempted && consentError ? 'bg-surface border-terracotta' : 'bg-surface border-hairline'
           }`}
         >
-          {accepted ? <MaterialIcons name="check" size={20} color="#FFFFFF" /> : null}
+          {accepted ? <MaterialIcons name="check" size={20} color={colors.onPrimary} /> : null}
         </View>
         <Text className="flex-1 font-hanken text-ink text-[15px] leading-[22px]">
           {isElder ? CONSENT_TEXT.elder : CONSENT_TEXT.family}
@@ -451,9 +458,9 @@ function CreateForm({
         className="min-h-[56px] rounded-2xl flex-row items-center justify-center gap-2.5 bg-primary mt-5 px-4 active:opacity-90"
       >
         {submitting ? (
-          <ActivityIndicator size="small" color="#FFFFFF" />
+          <ActivityIndicator size="small" color={colors.onPrimary} />
         ) : (
-          <MaterialIcons name="group-add" size={23} color="#FFFFFF" />
+          <MaterialIcons name="group-add" size={23} color={colors.onPrimary} />
         )}
         <Text className="font-hanken-bold text-lg text-onPrimary">Criar círculo</Text>
       </Pressable>
@@ -477,10 +484,11 @@ function Message({
   text: string
   children?: React.ReactNode
 }) {
+  const colors = useColors()
   return (
     <View className="items-center pt-10">
       <View className="w-20 h-20 rounded-3xl items-center justify-center bg-primary/10 mb-6">
-        <MaterialIcons name={icon} size={36} color="#11375C" />
+        <MaterialIcons name={icon} size={36} color={colors.heading} />
       </View>
       <Text accessibilityRole="header" className="font-hanken-extrabold text-heading text-[26px] leading-8 text-center mb-3">
         {title}
@@ -541,6 +549,7 @@ export function CircleSetupScreen({
   topInset?: number
   bottomInset?: number
 }) {
+  const colors = useColors()
   const [joining, setJoining] = useState(false)
   // Leaving the create form with data typed in asks first ("Descartar alterações?").
   const [formDirty, setFormDirty] = useState(false)
@@ -603,7 +612,7 @@ export function CircleSetupScreen({
             />
           ) : mode === 'loading' ? (
             <View className="items-center pt-16" accessible accessibilityLabel="Carregando o círculo de cuidado">
-              <ActivityIndicator size="large" color="#11375C" />
+              <ActivityIndicator size="large" color={colors.heading} />
             </View>
           ) : mode === 'create' ? (
             <>
@@ -648,12 +657,12 @@ export function CircleSetupScreen({
                     disabled={cancelBusy}
                     onPress={cancelPending}
                     className="min-h-[56px] items-center justify-center rounded-2xl mt-3 active:opacity-70"
-                    style={{ backgroundColor: 'rgba(192,57,43,0.08)' }}
+                    style={{ backgroundColor: colors.dangerTint(0.08) }}
                   >
                     {cancelBusy ? (
-                      <ActivityIndicator size="small" color="#C0392B" />
+                      <ActivityIndicator size="small" color={colors.danger} />
                     ) : (
-                      <Text className="font-hanken-bold text-base" style={{ color: '#C0392B' }}>
+                      <Text className="font-hanken-bold text-base" style={{ color: colors.danger }}>
                         Cancelar pedido
                       </Text>
                     )}

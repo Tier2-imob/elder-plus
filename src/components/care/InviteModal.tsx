@@ -21,7 +21,7 @@ import {
   type CircleRole,
   type PermissionKey,
 } from './types'
-import { Modal } from '@/theme/theme-context'
+import { Modal, useColors } from '@/theme/theme-context'
 
 /** Roles a manager can invite (`titular` only while the assisted person has no linked account). */
 const INVITABLE_ROLES: CircleRole[] = ['familiar', 'profissional', 'observador', 'admin']
@@ -94,6 +94,7 @@ export function InviteModal({
   }) => Promise<{ code: string; expiresAt: Date }>
   onClose: () => void
 }) {
+  const colors = useColors()
   const roles: CircleRole[] = canInviteTitular ? [...INVITABLE_ROLES, 'titular'] : INVITABLE_ROLES
   const [role, setRole] = useState<CircleRole>('familiar')
   const [label, setLabel] = useState('')
@@ -137,7 +138,7 @@ export function InviteModal({
           {created ? (
             <View className="items-center">
               <View className="w-16 h-16 rounded-3xl items-center justify-center bg-primary/10 mb-4">
-                <MaterialIcons name="mark-email-read" size={30} color="#11375C" />
+                <MaterialIcons name="mark-email-read" size={30} color={colors.heading} />
               </View>
               <Text accessibilityRole="header" className="font-hanken-extrabold text-heading text-xl mb-2">
                 Convite gerado
@@ -150,7 +151,7 @@ export function InviteModal({
                 accessible
                 accessibilityLabel={`Código do convite: ${created.code.split('').join(' ')}`}
                 className="w-full items-center py-4 rounded-2xl mb-2"
-                style={{ backgroundColor: 'rgba(17,55,92,0.06)' }}
+                style={{ backgroundColor: colors.tint(0.06) }}
               >
                 <Text selectable className="font-hanken-extrabold text-heading text-[26px] tracking-widest">
                   {created.code}
@@ -165,7 +166,7 @@ export function InviteModal({
                 onPress={share}
                 className="w-full min-h-[56px] rounded-2xl flex-row items-center justify-center gap-2 bg-primary active:opacity-90"
               >
-                <MaterialIcons name="share" size={21} color="#FFFFFF" />
+                <MaterialIcons name="share" size={21} color={colors.onPrimary} />
                 <Text className="font-hanken-bold text-base text-onPrimary">Compartilhar convite</Text>
               </Pressable>
               <View className="w-full">
@@ -193,7 +194,7 @@ export function InviteModal({
                   value={label}
                   onChangeText={setLabel}
                   placeholder="Ex: Filho, Geriatra, Cuidadora"
-                  placeholderTextColor="#606E78"
+                  placeholderTextColor={colors.muted}
                   autoCapitalize="sentences"
                   accessibilityLabel="Relação com a pessoa assistida (opcional)"
                   className="min-h-[56px] rounded-2xl border-[1.6px] border-hairline bg-surface px-4 font-hanken-medium text-base text-ink"
@@ -222,7 +223,7 @@ export function InviteModal({
                               checked ? 'bg-primary border-primary' : 'bg-surface border-hairline'
                             }`}
                           >
-                            {checked ? <MaterialIcons name="check" size={20} color="#FFFFFF" /> : null}
+                            {checked ? <MaterialIcons name="check" size={20} color={colors.onPrimary} /> : null}
                           </View>
                           <View className="flex-1">
                             <Text className="font-hanken text-ink text-base">{PERMISSION_LABELS[p]}</Text>
@@ -256,9 +257,9 @@ export function InviteModal({
                 className="min-h-[56px] rounded-2xl flex-row items-center justify-center gap-2 bg-primary mt-4 active:opacity-90"
               >
                 {submitting ? (
-                  <ActivityIndicator size="small" color="#FFFFFF" />
+                  <ActivityIndicator size="small" color={colors.onPrimary} />
                 ) : (
-                  <MaterialIcons name="person-add" size={21} color="#FFFFFF" />
+                  <MaterialIcons name="person-add" size={21} color={colors.onPrimary} />
                 )}
                 <Text className="font-hanken-bold text-base text-onPrimary">Gerar convite</Text>
               </Pressable>

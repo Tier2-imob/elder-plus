@@ -8,6 +8,7 @@ import type { FamilyMember, Task, TaskCategory } from '@/components/care/types'
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 import { useState } from 'react'
 import { Pressable, ScrollView, Text, View } from 'react-native'
+import { useColors } from '@/theme/theme-context'
 
 export function ExploreScreen({
   name,
@@ -60,6 +61,7 @@ export function ExploreScreen({
   /** Registers the contact typed in the card's form. Rejects on failure. */
   onCreateEmergencyContact?: (fields: { name: string; phone: string; relation: string }) => Promise<void>
 }) {
+  const colors = useColors()
   const [emergencyFormOpen, setEmergencyFormOpen] = useState(false)
   const greeting = name ? `Bem-vindo(a), ${name}` : 'Bem-vindo(a) de volta'
 
@@ -78,7 +80,7 @@ export function ExploreScreen({
           onOpenDocuments ? (
             <Pressable accessibilityRole="button" accessibilityLabel="Meus documentos"
                        onPress={onOpenDocuments} hitSlop={8} className="active:opacity-60">
-              <MaterialIcons name="folder" size={24} color="#11375C" />
+              <MaterialIcons name="folder" size={24} color={colors.heading} />
             </Pressable>
           ) : undefined
         }
@@ -97,7 +99,7 @@ export function ExploreScreen({
             accessibilityState={{ disabled: true }}
             className="flex-row items-center gap-2.5 rounded-2xl bg-onPrimary/10 px-4 py-3.5"
           >
-            <MaterialIcons name="search" size={20} color="rgba(255,255,255,0.7)" />
+            <MaterialIcons name="search" size={20} color={colors.alpha(colors.onPrimary, 0.7)} />
             <Text className="flex-1 font-hanken text-onPrimary/70 text-sm">Buscar…</Text>
             <View className="rounded-full bg-onPrimary/15 px-2.5 py-1">
               <Text className="font-hanken-bold text-onPrimary text-xs">Em breve</Text>
@@ -127,7 +129,7 @@ export function ExploreScreen({
             {taskLoading ? (
               <View className="flex-row items-center gap-3.5 p-3.5 rounded-2xl bg-surface">
                 <View className="w-[46px] h-[46px] rounded-2xl items-center justify-center bg-primary/10">
-                  <MaterialIcons name="schedule" size={22} color="#11375C" />
+                  <MaterialIcons name="schedule" size={22} color={colors.heading} />
                 </View>
                 <View className="flex-1">
                   <Text className="font-hanken text-muted text-[13px]">Carregando…</Text>
@@ -142,7 +144,7 @@ export function ExploreScreen({
                   accessibilityLabel={`Círculo de ${nearestTaskCircleName}`}
                   className="self-start flex-row items-center gap-1.5 rounded-full px-3 py-1.5 mb-2 bg-primary"
                 >
-                  <MaterialIcons name="diversity-3" size={16} color="#FFFFFF" />
+                  <MaterialIcons name="diversity-3" size={16} color={colors.onPrimary} />
                   <Text numberOfLines={1} className="font-hanken-bold text-onPrimary text-sm">
                     {nearestTaskCircleName}
                   </Text>
@@ -166,7 +168,7 @@ export function ExploreScreen({
             ) : (
               <View className="flex-row items-center gap-3.5 p-3.5 rounded-2xl bg-surface">
                 <View className="w-[46px] h-[46px] rounded-2xl items-center justify-center bg-primary/10">
-                  <MaterialIcons name="event-available" size={22} color="#11375C" />
+                  <MaterialIcons name="event-available" size={22} color={colors.heading} />
                 </View>
                 <View className="flex-1">
                   <Text className="font-hanken text-muted text-[13px]">Nenhuma tarefa pendente</Text>

@@ -1,5 +1,6 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 import { Pressable, Text, View } from 'react-native'
+import { useColors } from '@/theme/theme-context'
 
 /** Back button and title of a settings screen opened from "Minha conta". */
 export function AccountSubHeader({
@@ -11,6 +12,7 @@ export function AccountSubHeader({
   description?: string
   onBack: () => void
 }) {
+  const colors = useColors()
   return (
     <View>
       <Pressable
@@ -19,7 +21,7 @@ export function AccountSubHeader({
         onPress={onBack}
         className="w-14 h-14 rounded-full items-center justify-center bg-surface border border-hairline mb-7 active:opacity-70"
       >
-        <MaterialIcons name="arrow-back" size={22} color="#11375C" />
+        <MaterialIcons name="arrow-back" size={22} color={colors.heading} />
       </Pressable>
       <Text accessibilityRole="header" className="font-hanken-extrabold text-heading text-[28px] leading-[34px] mb-2">
         {title}

@@ -1,6 +1,7 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 import { useState } from 'react'
 import { ActivityIndicator, Pressable, Text, View } from 'react-native'
+import { useColors } from '@/theme/theme-context'
 
 /**
  * Shown on every tab of an inactive circle: its data is kept but read-only. A manager gets the
@@ -17,6 +18,7 @@ export function InactiveBanner({
   /** Manager only; rejects with a user-facing PT message. */
   onReactivate?: () => Promise<void>
 }) {
+  const colors = useColors()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | undefined>(undefined)
 
@@ -37,10 +39,10 @@ export function InactiveBanner({
       accessible
       accessibilityLabel={`Círculo de ${personName} inativo. Os dados estão guardados e só podem ser lidos.`}
       className="rounded-3xl p-5 mb-5"
-      style={{ backgroundColor: 'rgba(221,124,84,0.12)', borderWidth: 1.4, borderColor: '#DD7C54' }}
+      style={{ backgroundColor: colors.alpha(colors.terracotta, 0.12), borderWidth: 1.4, borderColor: colors.terracotta }}
     >
       <View className="flex-row items-center gap-3 mb-2">
-        <MaterialIcons name="pause-circle-outline" size={26} color="#9F4E2E" />
+        <MaterialIcons name="pause-circle-outline" size={26} color={colors.notice} />
         <Text accessibilityRole="header" className="flex-1 font-hanken-extrabold text-notice text-lg">
           Círculo inativo{sinceLabel ? ` desde ${sinceLabel}` : ''}
         </Text>
@@ -68,9 +70,9 @@ export function InactiveBanner({
           className="min-h-[56px] flex-row items-center justify-center gap-2 rounded-2xl mt-4 bg-primary active:opacity-90"
         >
           {busy ? (
-            <ActivityIndicator size="small" color="#FFFFFF" />
+            <ActivityIndicator size="small" color={colors.onPrimary} />
           ) : (
-            <MaterialIcons name="play-circle-outline" size={22} color="#FFFFFF" />
+            <MaterialIcons name="play-circle-outline" size={22} color={colors.onPrimary} />
           )}
           <Text className="font-hanken-bold text-base text-onPrimary">Reativar círculo</Text>
         </Pressable>

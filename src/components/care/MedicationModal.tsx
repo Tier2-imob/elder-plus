@@ -27,7 +27,7 @@ import {
 import { useToday } from '@/hooks/useToday'
 
 import { MEDICATION_VIAS, type Medication, type MedicationInput } from './types'
-import { Modal } from '@/theme/theme-context'
+import { Modal, useColors } from '@/theme/theme-context'
 
 const STOCK_UNITS = ['comprimidos', 'cápsulas', 'ml', 'gotas', 'doses']
 
@@ -49,6 +49,7 @@ export function MedicationModal({
   onSubmit: (input: MedicationInput) => Promise<void>
   onDelete?: () => Promise<void>
 }) {
+  const colors = useColors()
   const editing = medication !== undefined
   const [timePickerOpen, setTimePickerOpen] = useState(false)
   const [name, setName] = useState(medication?.name ?? '')
@@ -180,7 +181,7 @@ export function MedicationModal({
               value={name}
               onChangeText={setName}
               placeholder="Ex: Losartana 50mg"
-              placeholderTextColor="#606E78"
+              placeholderTextColor={colors.muted}
               autoFocus={!editing}
               accessibilityLabel="Nome do medicamento"
               accessibilityHint={attempted ? nameError : undefined}
@@ -193,7 +194,7 @@ export function MedicationModal({
               value={principle}
               onChangeText={setPrinciple}
               placeholder="Ex: Losartana potássica"
-              placeholderTextColor="#606E78"
+              placeholderTextColor={colors.muted}
               accessibilityLabel="Princípio ativo (opcional)"
               className={`${INPUT_CLASS} border-hairline`}
             />
@@ -203,7 +204,7 @@ export function MedicationModal({
               value={dose}
               onChangeText={setDose}
               placeholder="Ex: 1 comprimido"
-              placeholderTextColor="#606E78"
+              placeholderTextColor={colors.muted}
               accessibilityLabel="Dose"
               accessibilityHint={attempted ? doseError : undefined}
               className={`${INPUT_CLASS} ${attempted && doseError ? 'border-terracotta' : 'border-hairline'}`}
@@ -224,13 +225,13 @@ export function MedicationModal({
               accessibilityHint={attempted ? timesError : undefined}
               onPress={() => setTimePickerOpen(true)}
               className="min-h-[56px] flex-row items-center gap-3 rounded-2xl bg-primary px-4 active:opacity-90"
-              style={attempted && timesError ? { borderWidth: 2.5, borderColor: '#DD7C54' } : undefined}
+              style={attempted && timesError ? { borderWidth: 2.5, borderColor: colors.terracotta } : undefined}
             >
-              <MaterialIcons name="schedule" size={24} color="#FFFFFF" />
+              <MaterialIcons name="schedule" size={24} color={colors.onPrimary} />
               <Text className="flex-1 font-hanken-bold text-[17px] text-onPrimary">
                 {times.length > 0 ? 'Adicionar outro horário' : 'Toque para escolher o horário'}
               </Text>
-              <MaterialIcons name="chevron-right" size={24} color="#FFFFFF" />
+              <MaterialIcons name="chevron-right" size={24} color={colors.onPrimary} />
             </Pressable>
             <FieldError message={attempted ? timesError : undefined} />
             {timePickerOpen ? (
@@ -255,7 +256,7 @@ export function MedicationModal({
                       onPress={() => changeAmount(time, -0.5)}
                       className="w-11 h-11 rounded-full items-center justify-center bg-primary/10 active:opacity-70"
                     >
-                      <MaterialIcons name="remove" size={22} color="#11375C" />
+                      <MaterialIcons name="remove" size={22} color={colors.heading} />
                     </Pressable>
                     <Text className="min-w-[48px] text-center font-hanken-extrabold text-heading text-lg">
                       {formatAmount(amountOf(time))}
@@ -266,7 +267,7 @@ export function MedicationModal({
                       onPress={() => changeAmount(time, 0.5)}
                       className="w-11 h-11 rounded-full items-center justify-center bg-primary/10 active:opacity-70"
                     >
-                      <MaterialIcons name="add" size={22} color="#11375C" />
+                      <MaterialIcons name="add" size={22} color={colors.heading} />
                     </Pressable>
                     <Text className="flex-1 font-hanken text-muted text-[14px]" numberOfLines={1}>
                       {stockUnit}
@@ -277,7 +278,7 @@ export function MedicationModal({
                       onPress={() => removeTime(time)}
                       className="w-11 h-11 rounded-full items-center justify-center active:opacity-60"
                     >
-                      <MaterialIcons name="close" size={22} color="#606E78" />
+                      <MaterialIcons name="close" size={22} color={colors.muted} />
                     </Pressable>
                   </View>
                 ))}
@@ -334,7 +335,7 @@ export function MedicationModal({
               value={stock}
               onChangeText={(text) => setStock(text.replace(/[^0-9]/g, ''))}
               placeholder="Ex: 30"
-              placeholderTextColor="#606E78"
+              placeholderTextColor={colors.muted}
               keyboardType="number-pad"
               accessibilityLabel="Quantidade em estoque"
               accessibilityHint={attempted ? stockError : undefined}
@@ -360,9 +361,9 @@ export function MedicationModal({
             className="min-h-[52px] rounded-2xl flex-row items-center justify-center gap-2 bg-primary mt-4 active:opacity-90"
           >
             {submitting ? (
-              <ActivityIndicator size="small" color="#FFFFFF" />
+              <ActivityIndicator size="small" color={colors.onPrimary} />
             ) : (
-              <MaterialIcons name={editing ? 'check' : 'add'} size={19} color="#FFFFFF" />
+              <MaterialIcons name={editing ? 'check' : 'add'} size={19} color={colors.onPrimary} />
             )}
             <Text className="font-hanken-bold text-base text-onPrimary">
               {editing ? 'Salvar alterações' : 'Adicionar medicamento'}
@@ -376,9 +377,9 @@ export function MedicationModal({
               disabled={submitting}
               onPress={handleDelete}
               className="items-center py-3 mt-3 rounded-2xl active:opacity-70"
-              style={{ backgroundColor: 'rgba(192,57,43,0.08)' }}
+              style={{ backgroundColor: colors.dangerTint(0.08) }}
             >
-              <Text className="font-hanken-bold text-sm" style={{ color: '#C0392B' }}>
+              <Text className="font-hanken-bold text-sm" style={{ color: colors.danger }}>
                 {confirmDelete ? 'Toque de novo para confirmar a exclusão' : 'Excluir medicamento'}
               </Text>
             </Pressable>

@@ -28,6 +28,7 @@ import type {
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 import { useState } from 'react'
 import { Pressable, ScrollView, Text, View } from 'react-native'
+import { useColors } from '@/theme/theme-context'
 
 type CareTab = 'rotina' | 'saude' | 'familia'
 
@@ -137,6 +138,7 @@ export function CareScreen({
   topInset?: number
   bottomInset?: number
 }) {
+  const colors = useColors()
   const visibleTabs = TABS.filter(
     (t) => (t.key !== 'rotina' || access.canSeeRoutine) && (t.key !== 'saude' || access.canSeeHealth)
   )
@@ -160,7 +162,7 @@ export function CareScreen({
         {/* Abas: Rotina / Saúde / Família */}
         <View
           className="flex-row rounded-2xl p-1.5"
-          style={{ backgroundColor: 'rgba(17,55,92,0.07)' }}
+          style={{ backgroundColor: colors.tint(0.07) }}
         >
           {visibleTabs.map(({ key, label, icon }) => {
             const isActive = tab === key
@@ -171,16 +173,16 @@ export function CareScreen({
                 accessibilityLabel={label}
                 onPress={() => setTab(key)}
                 className="flex-1 items-center py-2.5 rounded-xl active:opacity-80"
-                style={{ backgroundColor: isActive ? '#11375C' : 'transparent' }}
+                style={{ backgroundColor: isActive ? colors.heading : 'transparent' }}
               >
                 <MaterialIcons
                   name={icon as never}
                   size={16}
-                  color={isActive ? '#FFFFFF' : '#606E78'}
+                  color={isActive ? colors.onPrimary : colors.muted}
                 />
                 <Text
                   className="font-hanken-bold text-xs mt-0.5"
-                  style={{ color: isActive ? '#FFFFFF' : '#606E78' }}
+                  style={{ color: isActive ? colors.onPrimary : colors.muted }}
                 >
                   {label}
                 </Text>
@@ -222,7 +224,7 @@ export function CareScreen({
                   onPress={() => setNewTaskOpen(true)}
                   className="min-h-[56px] rounded-2xl flex-row items-center justify-center gap-2 bg-primary mb-4 active:opacity-90"
                 >
-                  <MaterialIcons name="add" size={20} color="#FFFFFF" />
+                  <MaterialIcons name="add" size={20} color={colors.onPrimary} />
                   <Text className="font-hanken-bold text-base text-onPrimary">Nova tarefa</Text>
                 </Pressable>
               ) : null}

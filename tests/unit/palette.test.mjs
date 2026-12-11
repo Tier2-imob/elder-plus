@@ -80,3 +80,23 @@ test('tema claro: os pares principais continuam passando de 4,5:1 (menos terraco
   assert.ok(contrastRatio(light.onPrimary, light.primary) >= 4.5)
   assert.ok(contrastRatio(light.muted, light.page) >= 4.5)
 })
+
+import { ensureContrast, hexAlpha, readableOn } from '../../src/theme/palette.ts'
+
+test('hexAlpha writes an rgba from a hex color', () => {
+  assert.equal(hexAlpha('#16283A', 0.78), 'rgba(22,40,58,0.78)')
+})
+
+test('readableOn picks the text color with more contrast', () => {
+  assert.equal(readableOn('#11375C'), '#FFFFFF')
+  assert.equal(readableOn('#FFD60A'), '#06182C')
+})
+
+test('ensureContrast lightens a dark color until it can be read, and leaves a good one alone', () => {
+  const bg = PALETTES.contrast.surface
+  assert.equal(ensureContrast('#FFFFFF', bg, 4.5), '#FFFFFF')
+  const lightened = ensureContrast('#11375C', bg, 4.5)
+  assert.notEqual(lightened, '#11375C')
+  assert.ok(contrastRatio(lightened, bg) >= 4.5)
+  assert.equal(ensureContrast('nao-e-cor', bg, 4.5), 'nao-e-cor')
+})

@@ -7,6 +7,7 @@ import { useEffect } from 'react'
 import { AccountProvider, useAccount } from '@/state/account-context'
 import { EmergencyContactsProvider } from '@/state/emergency-contacts-context'
 import { TaskCategoriesProvider } from '@/state/task-categories-context'
+import { ThemeProvider, useColors, useTheme } from '@/theme/theme-context'
 import '../../global.css'
 
 SplashScreen.preventAutoHideAsync()
@@ -39,8 +40,9 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
     if (account && inAuthRoute) router.replace('/explore')
   }, [account, loading, fontsReady, segments, router])
 
+  const colors = useColors()
   return (
-    <Stack screenOptions={{ headerShown: false }}>
+    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.page } }}>
       <Stack.Screen name="index" />
       <Stack.Screen name="login" />
       <Stack.Screen name="signup" />
@@ -55,6 +57,12 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
   )
 }
 
+/** Ícones da barra de status: escuros sobre o tema claro, claros sobre o escuro de alto contraste. */
+function ThemedStatusBar() {
+  const { contrast } = useTheme()
+  return <StatusBar style={contrast ? 'light' : 'dark'} />
+}
+
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({
     'HankenGrotesk-Regular':   require('@/assets/fonts/HankenGrotesk-Regular.ttf'),
@@ -64,9 +72,8 @@ export default function RootLayout() {
   })
 
   return (
-    <>
-      {/* Every screen is light: the clock, battery and signal icons must be dark to be seen on it. */}
-      <StatusBar style="dark" />
+    <ThemeProvider>
+      <ThemedStatusBar />
       <AccountProvider>
         <TaskCategoriesProvider>
           <EmergencyContactsProvider>
@@ -74,6 +81,6 @@ export default function RootLayout() {
           </EmergencyContactsProvider>
         </TaskCategoriesProvider>
       </AccountProvider>
-    </>
+    </ThemeProvider>
   )
 }

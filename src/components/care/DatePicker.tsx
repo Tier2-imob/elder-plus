@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
 
 import { MONTH_NAMES, WEEKDAY_INITIALS, monthGrid, parseDateKey } from '@/services/week'
+import { useColors } from '@/theme/theme-context'
 
 /**
  * A month calendar for picking a day of the current year. `today` ("YYYY-MM-DD") fixes the year (the
@@ -17,13 +18,14 @@ export function DatePicker({
   selected: string
   onSelect: (dayKey: string) => void
 }) {
+  const colors = useColors()
   const todayDate = parseDateKey(today) ?? new Date()
   const year = todayDate.getFullYear()
   const [month, setMonth] = useState(() => (parseDateKey(selected) ?? todayDate).getMonth())
   const cells = monthGrid(year, month)
 
   return (
-    <View className="rounded-2xl border border-hairline px-2 py-1.5" style={{ backgroundColor: 'rgba(17,55,92,0.03)' }}>
+    <View className="rounded-2xl border border-hairline px-2 py-1.5" style={{ backgroundColor: colors.tint(0.03) }}>
       <View className="flex-row items-center justify-between mb-0.5">
         <Pressable
           accessibilityRole="button"
@@ -34,7 +36,7 @@ export function DatePicker({
           className="w-8 h-8 items-center justify-center rounded-full active:opacity-60"
           style={{ opacity: month === 0 ? 0.3 : 1 }}
         >
-          <MaterialIcons name="chevron-left" size={24} color="#11375C" />
+          <MaterialIcons name="chevron-left" size={24} color={colors.heading} />
         </Pressable>
         <Text accessibilityRole="header" className="font-hanken-bold text-heading text-base">
           {MONTH_NAMES[month]} {year}
@@ -48,7 +50,7 @@ export function DatePicker({
           className="w-8 h-8 items-center justify-center rounded-full active:opacity-60"
           style={{ opacity: month === 11 ? 0.3 : 1 }}
         >
-          <MaterialIcons name="chevron-right" size={24} color="#11375C" />
+          <MaterialIcons name="chevron-right" size={24} color={colors.heading} />
         </Pressable>
       </View>
 
@@ -77,14 +79,14 @@ export function DatePicker({
                 onPress={() => onSelect(key)}
                 className="w-[30px] h-[30px] rounded-full items-center justify-center active:opacity-70"
                 style={{
-                  backgroundColor: isSelected ? '#11375C' : 'transparent',
+                  backgroundColor: isSelected ? colors.heading : 'transparent',
                   borderWidth: isToday && !isSelected ? 1.4 : 0,
-                  borderColor: '#DD7C54',
+                  borderColor: colors.terracotta,
                 }}
               >
                 <Text
                   className="font-hanken-bold text-[15px]"
-                  style={{ color: isSelected ? '#FFFFFF' : past ? '#C5CED6' : '#11375C' }}
+                  style={{ color: isSelected ? colors.onPrimary : past ? colors.faint : colors.heading }}
                 >
                   {day}
                 </Text>

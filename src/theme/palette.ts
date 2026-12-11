@@ -50,6 +50,8 @@ export type Palette = {
   faint: string
   /** Texto de aviso sobre uma barra `primary` quando algo exige atenção. */
   onPrimaryWarn: string
+  /** Texto e ícones sobre `terracotta` (no claro, escuro; antes era o `ink`). */
+  onTerracotta: string
   /** Cor base (R,G,B) dos tons translúcidos: `primary` no claro, branco no escuro. */
   tintBase: string
   /** Quanto os tons translúcidos ficam mais fortes (no escuro precisam de mais, para aparecer). */
@@ -78,6 +80,7 @@ export const PALETTES: Record<ThemeName, Palette> = {
     notice: '#9F4E2E',
     faint: '#C5CED6',
     onPrimaryWarn: '#FFB59A',
+    onTerracotta: '#16283A',
     tintBase: '17,55,92',
     tintBoost: 1,
   },
@@ -102,6 +105,7 @@ export const PALETTES: Record<ThemeName, Palette> = {
     notice: '#FFB59A',
     faint: '#8BA0B5',
     onPrimaryWarn: '#5E1F06',
+    onTerracotta: '#06182C',
     tintBase: '255,255,255',
     tintBoost: 2,
   },
@@ -143,4 +147,30 @@ export function contrastRatio(a: string, b: string): number {
   }
   const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x)
   return (hi + 0.05) / (lo + 0.05)
+}
+
+/** "#RRGGBB" + opacidade → "rgba(r,g,b,a)". */
+export function hexAlpha(hex: string, alpha: number): string {
+  return `rgba(${rgbTriplet(hex).split(' ').join(',')},${alpha})`
+}
+
+/** De duas cores de texto, a que tem mais contraste sobre `bg` (para preenchimentos de cor qualquer). */
+export function readableOn(bg: string, light = '#FFFFFF', dark = '#06182C'): string {
+  return contrastRatio(light, bg) >= contrastRatio(dark, bg) ? light : dark
+}
+
+/**
+ * `hex` clareada, misturada com branco, até ter pelo menos `min` de contraste sobre `bg`. Para cores que
+ * vêm dos dados (categorias) e podem sumir sobre um fundo escuro. Se já passa, volta igual.
+ */
+export function ensureContrast(hex: string, bg: string, min: number): string {
+  if (!/^#[0-9a-f]{6}$/i.test(hex)) return hex
+  let out = hex
+  for (let step = 1; step <= 20 && contrastRatio(out, bg) < min; step++) {
+    const t = step / 20
+    const [r, g, b] = rgbTriplet(hex).split(' ').map(Number)
+    const mix = (c: number) => Math.round(c + (255 - c) * t)
+    out = '#' + [mix(r), mix(g), mix(b)].map((c) => c.toString(16).padStart(2, '0')).join('').toUpperCase()
+  }
+  return out
 }

@@ -8,6 +8,7 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated'
+import { useColors, useTheme } from '@/theme/theme-context'
 
 export type NavKey = 'explore' | 'care'
 
@@ -45,6 +46,11 @@ export function FloatingNav({
   onPress: (key: NavKey) => void
   bottomInset?: number
 }) {
+  const colors = useColors()
+  const { contrast } = useTheme()
+  // Sobre a barra amarela do tema escuro, o destaque da aba ativa é escuro com conteúdo amarelo.
+  const highlight = contrast ? colors.onPrimary : colors.terracotta
+  const activeContent = contrast ? colors.primary : colors.onPrimary
   const reduceMotion = useReducedMotion()
   const [rects, setRects] = useState<Partial<Record<NavKey, Rect>>>({})
   const target = rects[active]
@@ -90,7 +96,7 @@ export function FloatingNav({
       <View
         className="flex-row items-center gap-1.5 bg-primary rounded-full px-2.5 py-2.5"
         style={{
-          shadowColor: '#11375C',
+          shadowColor: colors.heading,
           shadowOpacity: 0.22,
           shadowRadius: 16,
           shadowOffset: { width: 0, height: 6 },
@@ -108,7 +114,7 @@ export function FloatingNav({
                 top: target.y,
                 height: target.height,
                 borderRadius: target.height / 2,
-                backgroundColor: '#DD7C54',
+                backgroundColor: highlight,
               },
               highlightStyle,
             ]}
@@ -127,14 +133,14 @@ export function FloatingNav({
               onLayout={(event) => handleLayout(item.key, event)}
               className="flex-row items-center gap-2 px-6 py-3.5 rounded-full active:opacity-80"
               // Until the first measurement there is no highlight yet: paint the selected item itself.
-              style={{ backgroundColor: !target && isActive ? '#DD7C54' : 'transparent' }}
+              style={{ backgroundColor: !target && isActive ? highlight : 'transparent' }}
             >
               <MaterialIcons
                 name={item.icon}
                 size={22}
-                color={isActive ? '#FFFFFF' : 'rgba(255,255,255,0.5)'}
+                color={isActive ? activeContent : colors.alpha(colors.onPrimary, 0.5)}
               />
-              {isActive && <Text className="font-hanken-bold text-onPrimary text-base">{item.label}</Text>}
+              {isActive && <Text className="font-hanken-bold text-base" style={{ color: activeContent }}>{item.label}</Text>}
             </Pressable>
           )
         })}

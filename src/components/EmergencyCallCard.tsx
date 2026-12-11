@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
 
 import { callDirectly } from '../../modules/direct-call'
+import { useColors } from '@/theme/theme-context'
 
 /** Quanto tempo o botão precisa ficar pressionado para ligar (evita ligar sem querer no bolso). */
 const HOLD_MS = 1500
@@ -12,6 +13,7 @@ const HOLD_MS = 1500
  * contato de emergência cadastrado. (Versão de teste: ainda não chama o contato seguinte.)
  */
 export function EmergencyCallCard({ name, phone }: { name: string; phone: string }) {
+  const colors = useColors()
   const [message, setMessage] = useState<string | undefined>(undefined)
 
   async function call() {
@@ -34,14 +36,14 @@ export function EmergencyCallCard({ name, phone }: { name: string; phone: string
         delayLongPress={HOLD_MS}
         onLongPress={call}
         className="min-h-[76px] flex-row items-center gap-3 rounded-2xl px-5 py-3"
-        style={({ pressed }) => ({ backgroundColor: pressed ? '#922B21' : '#C0392B' })}
+        style={({ pressed }) => ({ backgroundColor: pressed ? colors.dangerDark : colors.danger })}
       >
-        <MaterialIcons name="emergency" size={30} color="#FFFFFF" />
+        <MaterialIcons name="emergency" size={30} color={colors.onPrimary} />
         <View className="flex-1">
           <Text className="font-hanken-extrabold text-onPrimary text-lg">Emergência</Text>
           <Text className="font-hanken text-onPrimary text-[14px]">Segure para ligar para {name}</Text>
         </View>
-        <MaterialIcons name="call" size={26} color="#FFFFFF" />
+        <MaterialIcons name="call" size={26} color={colors.onPrimary} />
       </Pressable>
       {message ? (
         <Text accessibilityRole="alert" className="font-hanken-medium text-terracottaDark text-[14px] mt-2">

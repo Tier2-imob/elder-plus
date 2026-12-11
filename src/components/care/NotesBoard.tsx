@@ -14,18 +14,13 @@ import { CancelButton, ModalSheet } from '@/components/care/TaskPickers'
 import type { NoteDoc } from '@/services/firebase/notes'
 import { NOTE_MAX, cleanNote, formatNoteDate, type NoteKind } from '@/services/notes'
 import { useCircleNotes, type NoteRecipient } from '@/state/circle-notes-context'
-import { Modal } from '@/theme/theme-context'
+import { Modal, useColors, type Colors } from '@/theme/theme-context'
 
-// Circle notes are navy; a note for one member is terracotta. The lighter terracotta needs dark text.
-const NAVY = '#11375C'
-const TERRACOTTA = '#DD7C54'
-const INK = '#16283A'
-const DANGER = '#C0392B'
-
-const colorsOf = (note: NoteDoc) =>
+// Recados do círculo ficam na cor principal (navy); o de um integrante só, em terracota (com texto escuro).
+const colorsOf = (note: NoteDoc, c: Colors) =>
   note.toUid
-    ? { bg: TERRACOTTA, text: INK, soft: 'rgba(22,40,58,0.78)' }
-    : { bg: NAVY, text: '#FFFFFF', soft: 'rgba(255,255,255,0.8)' }
+    ? { bg: c.terracotta, text: c.onTerracotta, soft: c.alpha(c.onTerracotta, 0.78) }
+    : { bg: c.primary, text: c.onPrimary, soft: c.alpha(c.onPrimary, 0.8) }
 
 /** The count badge on a tab, a button or the mural icon. Renders nothing for 0. */
 export function CountBadge({ count, label }: { count: number; label: string }) {
@@ -48,6 +43,7 @@ export function CountBadge({ count, label }: { count: number; label: string }) {
  * tapping outside closes it. Live, so a note written on another phone shows up here.
  */
 export function NotesBoard({ title = 'Mural de recados' }: { title?: string }) {
+  const colors = useColors()
   const board = useCircleNotes()
   const { circleNotes, received, sent, loading, error, meUid, canPost, unread, fresh, markSeen, leave } = board
   const [tab, setTab] = useState<NoteKind>('circle')
@@ -92,7 +88,7 @@ export function NotesBoard({ title = 'Mural de recados' }: { title?: string }) {
           onPress={() => setComposing(true)}
           className="min-h-[48px] self-start px-5 mb-4 flex-row items-center justify-center gap-2 rounded-2xl bg-primary active:opacity-90"
         >
-          <MaterialIcons name="edit" size={18} color="#FFFFFF" />
+          <MaterialIcons name="edit" size={18} color={colors.onPrimary} />
           <Text className="font-hanken-bold text-base text-onPrimary">Novo recado</Text>
         </Pressable>
       ) : null}
@@ -105,7 +101,7 @@ export function NotesBoard({ title = 'Mural de recados' }: { title?: string }) {
         </Text>
       ) : empty ? (
         <View className="items-center rounded-2xl border border-hairline bg-surface px-6 py-8">
-          <MaterialIcons name="forum" size={28} color={NAVY} />
+          <MaterialIcons name="forum" size={28} color={colors.primary} />
           <Text className="font-hanken text-muted text-[15px] text-center mt-2">
             {tab === 'circle' ? 'Nenhum recado para o círculo ainda.' : 'Nenhum recado direcionado ainda.'}
             {canPost ? ' Escreva o primeiro.' : ''}
@@ -184,10 +180,11 @@ function Blocks({
   now: Date
   onOpen: (note: NoteDoc) => void
 }) {
+  const colors = useColors()
   return (
     <View className="flex-row flex-wrap justify-between mb-2">
       {notes.map((note) => {
-        const c = colorsOf(note)
+        const c = colorsOf(note, colors)
         const isNew = fresh.has(note.id)
         return (
           <Pressable
@@ -226,10 +223,11 @@ function Blocks({
 
 /** The whole note on a bigger card; tapping anywhere outside it closes it. */
 function OpenedNote({ note, now, onClose }: { note: NoteDoc; now: Date; onClose: () => void }) {
+  const colors = useColors()
   const { meUid, canPost, canDeleteAnyCircle, remove } = useCircleNotes()
   const [confirming, setConfirming] = useState(false)
   const [message, setMessage] = useState<string | undefined>(undefined)
-  const c = colorsOf(note)
+  const c = colorsOf(note, colors)
   const canDelete =
     canPost && (note.toUid ? note.authorUid === meUid || note.toUid === meUid : note.authorUid === meUid || canDeleteAnyCircle)
 
@@ -285,8 +283,8 @@ function OpenedNote({ note, now, onClose }: { note: NoteDoc; now: Date; onClose:
               onPress={onDelete}
               className="min-h-[48px] mt-4 flex-row items-center justify-center gap-2 rounded-2xl bg-surface active:opacity-80"
             >
-              <MaterialIcons name="delete-outline" size={20} color={DANGER} />
-              <Text className="font-hanken-bold text-base" style={{ color: DANGER }}>
+              <MaterialIcons name="delete-outline" size={20} color={colors.danger} />
+              <Text className="font-hanken-bold text-base" style={{ color: colors.danger }}>
                 {confirming ? 'Toque de novo para confirmar' : 'Excluir'}
               </Text>
             </Pressable>
@@ -299,6 +297,7 @@ function OpenedNote({ note, now, onClose }: { note: NoteDoc; now: Date; onClose:
 
 /** Writing a note: for the whole circle (navy) or for one member only (terracotta). */
 function ComposeModal({ onClose, onPosted }: { onClose: () => void; onPosted: (kind: NoteKind) => void }) {
+  const colors = useColors()
   const { recipients, post } = useCircleNotes()
   const [text, setText] = useState('')
   const [to, setTo] = useState<NoteRecipient | null>(null)
@@ -329,13 +328,13 @@ function ComposeModal({ onClose, onPosted }: { onClose: () => void; onPosted: (k
 
           <Text className="font-hanken-bold text-muted text-[13px] uppercase tracking-wide mb-2">Para quem</Text>
           <View className="flex-row flex-wrap gap-2 mb-4">
-            <Chip label="Todo o círculo" selected={!direct} color={NAVY} onPress={() => setTo(null)} />
+            <Chip label="Todo o círculo" selected={!direct} color={colors.primary} onPress={() => setTo(null)} />
             {recipients.map((r) => (
               <Chip
                 key={r.uid}
                 label={r.name}
                 selected={to?.uid === r.uid}
-                color="#B14D23"
+                color={colors.terracottaDark}
                 onPress={() => setTo(r)}
               />
             ))}
@@ -345,7 +344,7 @@ function ComposeModal({ onClose, onPosted }: { onClose: () => void; onPosted: (k
             value={text}
             onChangeText={setText}
             placeholder={direct ? `Escreva um recado só para ${to?.name}…` : 'Escreva um recado para o círculo…'}
-            placeholderTextColor="#606E78"
+            placeholderTextColor={colors.muted}
             multiline
             maxLength={NOTE_MAX}
             textAlignVertical="top"
@@ -369,9 +368,9 @@ function ComposeModal({ onClose, onPosted }: { onClose: () => void; onPosted: (k
             disabled={!clean || busy}
             onPress={publish}
             className="min-h-[48px] flex-row items-center justify-center gap-2 rounded-2xl active:opacity-90"
-            style={{ backgroundColor: direct ? '#B14D23' : NAVY, opacity: clean && !busy ? 1 : 0.45 }}
+            style={{ backgroundColor: direct ? colors.terracottaDark : colors.primary, opacity: clean && !busy ? 1 : 0.45 }}
           >
-            {busy ? <ActivityIndicator size="small" color="#FFFFFF" /> : <MaterialIcons name="send" size={18} color="#FFFFFF" />}
+            {busy ? <ActivityIndicator size="small" color={colors.onPrimary} /> : <MaterialIcons name="send" size={18} color={colors.onPrimary} />}
             <Text className="font-hanken-bold text-base text-onPrimary">{direct ? `Enviar para ${to?.name}` : 'Publicar'}</Text>
           </Pressable>
           <CancelButton onPress={onClose} />
@@ -382,6 +381,7 @@ function ComposeModal({ onClose, onPosted }: { onClose: () => void; onPosted: (k
 }
 
 function Chip({ label, selected, color, onPress }: { label: string; selected: boolean; color: string; onPress: () => void }) {
+  const colors = useColors()
   return (
     <Pressable
       accessibilityRole="radio"
@@ -389,9 +389,9 @@ function Chip({ label, selected, color, onPress }: { label: string; selected: bo
       accessibilityLabel={label}
       onPress={onPress}
       className="min-h-[44px] px-4 items-center justify-center rounded-full border-[1.6px] active:opacity-80"
-      style={{ backgroundColor: selected ? color : '#FFFFFF', borderColor: selected ? color : '#E4DCD3' }}
+      style={{ backgroundColor: selected ? color : colors.onPrimary, borderColor: selected ? color : colors.hairline }}
     >
-      <Text className="font-hanken-bold text-[15px]" style={{ color: selected ? '#FFFFFF' : NAVY }}>
+      <Text className="font-hanken-bold text-[15px]" style={{ color: selected ? colors.onPrimary : colors.primary }}>
         {label}
       </Text>
     </Pressable>

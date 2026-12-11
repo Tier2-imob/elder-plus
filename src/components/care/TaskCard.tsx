@@ -13,7 +13,7 @@ import {
   type TaskCategory,
   type TaskStatus,
 } from './types'
-import { Modal } from '@/theme/theme-context'
+import { Modal, useColors } from '@/theme/theme-context'
 
 type Rect = { x: number; y: number; width: number; height: number }
 
@@ -33,6 +33,7 @@ function DeleteOverlay({
   onDelete: () => void
   onDismiss: () => void
 }) {
+  const colors = useColors()
   return (
     // Translucent bars: the Modal then spans the whole window, matching measureInWindow coordinates.
     <Modal
@@ -57,7 +58,7 @@ function DeleteOverlay({
             left: rect.x,
             width: rect.width,
             height: rect.height,
-            backgroundColor: 'rgba(192,57,43,0.55)',
+            backgroundColor: colors.dangerTint(0.55),
           }}
         >
           <Pressable
@@ -66,8 +67,8 @@ function DeleteOverlay({
             onPress={onDelete}
             className="min-h-[56px] flex-row items-center gap-2 px-6 rounded-full bg-surface active:opacity-80"
           >
-            <MaterialIcons name="delete-outline" size={22} color="#C0392B" />
-            <Text className="font-hanken-bold text-base" style={{ color: '#C0392B' }}>
+            <MaterialIcons name="delete-outline" size={22} color={colors.danger} />
+            <Text className="font-hanken-bold text-base" style={{ color: colors.danger }}>
               Excluir tarefa
             </Text>
           </Pressable>
@@ -103,6 +104,7 @@ export function TaskCard({
   /** No border and no shadow (Explore). */
   flat?: boolean
 }) {
+  const colors = useColors()
   const [rescheduleOpen, setRescheduleOpen] = useState(false)
   const [assignOpen, setAssignOpen] = useState(false)
   const [detailsOpen, setDetailsOpen] = useState(false)
@@ -137,31 +139,31 @@ export function TaskCard({
       style={{
         ...(flat
           ? {}
-          : { borderColor: done ? '#C8E6C9' : '#E4DCD3' }),
-        backgroundColor: done ? '#F5FBF5' : '#FFFFFF',
+          : { borderColor: done ? colors.successFill : colors.hairline }),
+        backgroundColor: done ? colors.successSoft : colors.onPrimary,
       }}
     >
       {/* Linha superior: ícone da categoria + tags + detalhes */}
       <View className="flex-row items-center gap-2 mb-4">
         <View
           className="w-14 h-14 rounded-2xl items-center justify-center"
-          style={{ backgroundColor: done ? '#C8E6C9' : `${category.color}1A` }}
+          style={{ backgroundColor: done ? colors.successFill : `${category.color}1A` }}
         >
           <MaterialIcons
             name={done ? 'check' : category.icon}
             size={26}
-            color={done ? '#307A34' : category.color}
+            color={done ? colors.success : colors.legible(category.color)}
           />
         </View>
 
         <View className="flex-1 flex-row flex-wrap items-center justify-end gap-2">
           <View className="px-2.5 py-1 rounded-full" style={{ backgroundColor: `${category.color}1A` }}>
-            <Text className="font-hanken-bold text-[11px]" style={{ color: category.color }}>
+            <Text className="font-hanken-bold text-[11px]" style={{ color: colors.legible(category.color) }}>
               {category.label}
             </Text>
           </View>
           <View className="px-2.5 py-1 rounded-full" style={{ backgroundColor: statusMeta.bg }}>
-            <Text className="font-hanken-bold text-[11px]" style={{ color: statusMeta.color }}>
+            <Text className="font-hanken-bold text-[11px]" style={{ color: colors.legible(statusMeta.color) }}>
               {statusMeta.label}
             </Text>
           </View>
@@ -179,9 +181,9 @@ export function TaskCard({
           onPress={() => setDetailsOpen(true)}
           hitSlop={8}
           className="w-8 h-8 rounded-full items-center justify-center active:opacity-70"
-          style={{ backgroundColor: 'rgba(17,55,92,0.06)' }}
+          style={{ backgroundColor: colors.tint(0.06) }}
         >
-          <MaterialIcons name="info-outline" size={18} color="#11375C" />
+          <MaterialIcons name="info-outline" size={18} color={colors.heading} />
         </Pressable>
       </View>
 
@@ -189,7 +191,7 @@ export function TaskCard({
       <Text
         className="font-hanken-extrabold text-[19px] leading-6 mb-3"
         style={{
-          color: done ? '#606E78' : '#11375C',
+          color: done ? colors.muted : colors.heading,
           textDecorationLine: done ? 'line-through' : 'none',
         }}
       >
@@ -199,24 +201,24 @@ export function TaskCard({
       {/* Horário e dia */}
       <View className="flex-row items-center gap-4 mb-3">
         <View className="flex-row items-center gap-1.5">
-          <MaterialIcons name="schedule" size={16} color={done ? '#606E78' : '#606E78'} />
+          <MaterialIcons name="schedule" size={16} color={done ? colors.muted : colors.muted} />
           <Text
             className="font-hanken-bold text-base"
-            style={{ color: done ? '#606E78' : '#11375C' }}
+            style={{ color: done ? colors.muted : colors.heading }}
           >
             {task.time}
           </Text>
         </View>
         <View className="flex-row items-center gap-1.5">
-          <MaterialIcons name="calendar-today" size={16} color={done ? '#606E78' : '#606E78'} />
-          <Text className="font-hanken text-sm" style={{ color: done ? '#606E78' : '#606E78' }}>
+          <MaterialIcons name="calendar-today" size={16} color={done ? colors.muted : colors.muted} />
+          <Text className="font-hanken text-sm" style={{ color: done ? colors.muted : colors.muted }}>
             {task.day}
           </Text>
         </View>
         {task.repeats ? (
           <View className="flex-row items-center gap-1.5">
-            <MaterialIcons name="repeat" size={16} color="#606E78" />
-            <Text className="font-hanken text-sm" style={{ color: '#606E78' }}>
+            <MaterialIcons name="repeat" size={16} color={colors.muted} />
+            <Text className="font-hanken text-sm" style={{ color: colors.muted }}>
               Repete
             </Text>
           </View>
@@ -226,8 +228,8 @@ export function TaskCard({
       {/* Responsável */}
       {task.assignee ? (
         <View className="flex-row items-center gap-1.5 mb-3">
-          <MaterialIcons name="person" size={15} color={done ? '#606E78' : category.color} />
-          <Text className="font-hanken-medium text-[13px]" style={{ color: done ? '#606E78' : '#16283A' }}>
+          <MaterialIcons name="person" size={15} color={done ? colors.muted : colors.legible(category.color)} />
+          <Text className="font-hanken-medium text-[13px]" style={{ color: done ? colors.muted : colors.ink }}>
             {task.assignee}
           </Text>
         </View>

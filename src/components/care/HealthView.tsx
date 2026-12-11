@@ -15,11 +15,12 @@ import {
   type Medication,
   type MedicationDoseState,
 } from './types'
+import { toneStyle, useColors, type Tone } from '@/theme/theme-context'
 
-const DOSE_META: Record<MedicationDoseState, { label: string; color: string; bg: string }> = {
-  'tomou':      { label: 'Tomou',      color: '#307A34', bg: 'rgba(56,142,60,0.12)' },
-  'nao-tomou':  { label: 'Não tomou',  color: '#C0392B', bg: 'rgba(192,57,43,0.12)' },
-  'atrasou':    { label: 'Atrasou',    color: '#906222', bg: 'rgba(176,120,42,0.12)' },
+const DOSE_META: Record<MedicationDoseState, { label: string; tone: Tone }> = {
+  'tomou':      { label: 'Tomou',      tone: 'success' },
+  'nao-tomou':  { label: 'Não tomou',  tone: 'danger' },
+  'atrasou':    { label: 'Atrasou',    tone: 'warn' },
 }
 
 /** How many past doses the card shows. */
@@ -30,10 +31,11 @@ function SectionTitle({ children }: { children: string }) {
 }
 
 function SummaryRow({ label, value, warn = false }: { label: string; value: number; warn?: boolean }) {
+  const colors = useColors()
   return (
     <View className="flex-row items-center justify-between">
       <Text className="font-hanken text-onPrimary/70 text-sm flex-1 mr-3">{label}</Text>
-      <Text className="font-hanken-bold text-sm" style={{ color: warn ? '#FFB59A' : '#FDF9F6' }}>
+      <Text className="font-hanken-bold text-sm" style={{ color: warn ? colors.onPrimaryWarn : colors.page }}>
         {value}
       </Text>
     </View>
@@ -41,10 +43,12 @@ function SummaryRow({ label, value, warn = false }: { label: string; value: numb
 }
 
 function DoseChip({ state, prefix }: { state: MedicationDoseState; prefix?: string }) {
+  const colors = useColors()
   const meta = DOSE_META[state]
+  const tone = toneStyle(colors, meta.tone)
   return (
-    <View className="px-2.5 py-1 rounded-full" style={{ backgroundColor: meta.bg }}>
-      <Text className="font-hanken-bold text-[11px]" style={{ color: meta.color }}>
+    <View className="px-2.5 py-1 rounded-full" style={{ backgroundColor: tone.bg }}>
+      <Text className="font-hanken-bold text-[11px]" style={{ color: tone.color }}>
         {prefix ? `${prefix} · ` : ''}{meta.label}
       </Text>
     </View>
@@ -58,9 +62,9 @@ function shortDate(date: string) {
 }
 
 function stockBadge(stock: number) {
-  if (stock === 0) return { label: 'Sem estoque', color: '#C0392B', bg: 'rgba(192,57,43,0.12)' }
-  if (stock <= LOW_STOCK_THRESHOLD) return { label: 'Estoque baixo', color: '#C0392B', bg: 'rgba(192,57,43,0.12)' }
-  return { label: 'Em estoque', color: '#307A34', bg: 'rgba(56,142,60,0.12)' }
+  if (stock === 0) return { label: 'Sem estoque', tone: 'danger' as Tone }
+  if (stock <= LOW_STOCK_THRESHOLD) return { label: 'Estoque baixo', tone: 'danger' as Tone }
+  return { label: 'Em estoque', tone: 'success' as Tone }
 }
 
 function MedicationCard({
@@ -83,7 +87,9 @@ function MedicationCard({
   /** Viewer without `editar-saude`: see doses and stock, no actions. */
   readOnly: boolean
 }) {
+  const colors = useColors()
   const badge = stockBadge(medication.stock)
+  const badgeTone = toneStyle(colors, badge.tone)
   const lowStock = medication.stock <= LOW_STOCK_THRESHOLD
   // Days the stock lasts, from the units taken per day on average (the posology).
   const daysLeft = medication.dailyUnits > 0 ? Math.floor(medication.stock / medication.dailyUnits) : null
@@ -94,8 +100,8 @@ function MedicationCard({
         <Text className="font-hanken-extrabold text-heading text-[17px] leading-6 flex-1 mr-3">
           {medication.name}
         </Text>
-        <View className="px-2.5 py-1 rounded-full mr-2" style={{ backgroundColor: badge.bg }}>
-          <Text className="font-hanken-bold text-[11px]" style={{ color: badge.color }}>{badge.label}</Text>
+        <View className="px-2.5 py-1 rounded-full mr-2" style={{ backgroundColor: badgeTone.bg }}>
+          <Text className="font-hanken-bold text-[11px]" style={{ color: badgeTone.color }}>{badge.label}</Text>
         </View>
         {readOnly ? null : (
           <Pressable
@@ -105,7 +111,7 @@ function MedicationCard({
             hitSlop={8}
             className="active:opacity-60"
           >
-            <MaterialIcons name="edit" size={20} color="#11375C" />
+            <MaterialIcons name="edit" size={20} color={colors.heading} />
           </Pressable>
         )}
       </View>
@@ -116,8 +122,8 @@ function MedicationCard({
 
       {/* Posologia: em quais dias e quantos horários */}
       <View className="flex-row items-center gap-1.5 mb-2">
-        <MaterialIcons name="event-repeat" size={15} color="#606E78" />
-        <Text className="font-hanken-medium text-[13px]" style={{ color: '#16283A' }}>
+        <MaterialIcons name="event-repeat" size={15} color={colors.muted} />
+        <Text className="font-hanken-medium text-[13px]" style={{ color: colors.ink }}>
           {describeSchedule(medication.schedule)} · {medication.times.length}{' '}
           {medication.times.length === 1 ? 'horário' : 'horários'}
         </Text>
@@ -126,16 +132,16 @@ function MedicationCard({
       {/* Dose + via + estoque */}
       <View className="flex-row flex-wrap items-center gap-x-4 gap-y-1 mb-2">
         <View className="flex-row items-center gap-1.5">
-          <MaterialIcons name="medication" size={15} color="#606E78" />
-          <Text className="font-hanken-medium text-[13px]" style={{ color: '#16283A' }}>
+          <MaterialIcons name="medication" size={15} color={colors.muted} />
+          <Text className="font-hanken-medium text-[13px]" style={{ color: colors.ink }}>
             {medication.dose} · {medication.via}
           </Text>
         </View>
         <View className="flex-row items-center gap-1.5">
-          <MaterialIcons name="inventory-2" size={15} color={lowStock ? '#C0392B' : '#606E78'} />
+          <MaterialIcons name="inventory-2" size={15} color={lowStock ? colors.danger : colors.muted} />
           <Text
             className="font-hanken-medium text-[13px]"
-            style={{ color: lowStock ? '#C0392B' : '#16283A' }}
+            style={{ color: lowStock ? colors.danger : colors.ink }}
           >
             {medication.stock} {medication.stockUnit}
             {daysLeft !== null ? ` · ~${daysLeft} ${daysLeft === 1 ? 'dia' : 'dias'}` : ''}
@@ -144,7 +150,7 @@ function MedicationCard({
       </View>
 
       {lowStock ? (
-        <Text className="font-hanken-medium text-[12.5px] mb-2" style={{ color: '#C0392B' }}>
+        <Text className="font-hanken-medium text-[12.5px] mb-2" style={{ color: colors.danger }}>
           {medication.stock === 0 ? 'Acabou — reponha o medicamento.' : 'Reponha em breve para não faltar.'}
         </Text>
       ) : null}
@@ -165,12 +171,12 @@ function MedicationCard({
             <View
               key={time}
               className="flex-row items-center gap-2 px-3 py-2 rounded-2xl"
-              style={{ backgroundColor: 'rgba(17,55,92,0.04)' }}
+              style={{ backgroundColor: colors.tint(0.04) }}
             >
-              <MaterialIcons name="schedule" size={16} color={overdue ? '#B14D23' : '#606E78'} />
+              <MaterialIcons name="schedule" size={16} color={overdue ? colors.terracottaDark : colors.muted} />
               <Text
                 className="font-hanken-bold text-sm flex-1"
-                style={{ color: overdue ? '#B14D23' : '#16283A' }}
+                style={{ color: overdue ? colors.terracottaDark : colors.ink }}
               >
                 {time} · {formatAmount(amount)} {medication.stockUnit}{overdue ? ' · pendente' : ''}
               </Text>
@@ -198,9 +204,9 @@ function MedicationCard({
                     accessibilityLabel={`Pular dose das ${time}`}
                     onPress={() => onRecordDose(time, false)}
                     className="min-h-[40px] px-3 rounded-xl items-center justify-center active:opacity-70"
-                    style={{ backgroundColor: 'rgba(17,55,92,0.06)', borderWidth: 1.4, borderColor: '#E4DCD3' }}
+                    style={{ backgroundColor: colors.tint(0.06), borderWidth: 1.4, borderColor: colors.hairline }}
                   >
-                    <Text className="font-hanken-bold text-xs" style={{ color: '#11375C' }}>Pular</Text>
+                    <Text className="font-hanken-bold text-xs" style={{ color: colors.heading }}>Pular</Text>
                   </Pressable>
                   <Pressable
                     accessibilityRole="button"
@@ -208,7 +214,7 @@ function MedicationCard({
                     onPress={() => onRecordDose(time, true)}
                     className="min-h-[40px] px-3.5 rounded-xl flex-row items-center justify-center gap-1 bg-primary active:opacity-90"
                   >
-                    <MaterialIcons name="check" size={15} color="#FFFFFF" />
+                    <MaterialIcons name="check" size={15} color={colors.onPrimary} />
                     <Text className="font-hanken-bold text-xs text-onPrimary">Tomei</Text>
                   </Pressable>
                 </>
@@ -275,6 +281,7 @@ export function HealthView({
   /** Viewer without `editar-saude`. */
   readOnly?: boolean
 }) {
+  const colors = useColors()
   const now = new Date()
   const nowTime = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`
 
@@ -283,7 +290,7 @@ export function HealthView({
       {/* Relatório semanal */}
       <View className="rounded-3xl bg-primary p-5 mb-6">
         <View className="flex-row items-center gap-2 mb-4">
-          <MaterialIcons name="insights" size={18} color="#FDF9F6" />
+          <MaterialIcons name="insights" size={18} color={colors.page} />
           <Text className="font-hanken-bold text-onPrimary text-base">Resumo da semana</Text>
         </View>
         <View className="gap-2.5">
@@ -295,7 +302,7 @@ export function HealthView({
           </View>
         </View>
 
-        <View className="h-px my-3.5" style={{ backgroundColor: 'rgba(255,255,255,0.15)' }} />
+        <View className="h-px my-3.5" style={{ backgroundColor: colors.alpha(colors.onPrimary, 0.15) }} />
 
         <Text className="font-hanken-bold text-onPrimary text-sm mb-2.5">Tarefas da semana</Text>
         <View className="gap-2.5">
@@ -331,7 +338,7 @@ export function HealthView({
           onPress={onAddMedication}
           className="min-h-[56px] rounded-2xl flex-row items-center justify-center gap-2 bg-primary mb-4 active:opacity-90"
         >
-          <MaterialIcons name="add" size={20} color="#FFFFFF" />
+          <MaterialIcons name="add" size={20} color={colors.onPrimary} />
           <Text className="font-hanken-bold text-base text-onPrimary">Adicionar medicamento</Text>
         </Pressable>
       )}
@@ -345,7 +352,7 @@ export function HealthView({
       ) : medications.length === 0 ? (
         <View className="flex-row items-center gap-3.5 p-3.5 rounded-2xl border border-hairline bg-surface">
           <View className="w-[46px] h-[46px] rounded-2xl items-center justify-center bg-primary/10">
-            <MaterialIcons name="medication" size={22} color="#11375C" />
+            <MaterialIcons name="medication" size={22} color={colors.heading} />
           </View>
           <Text className="font-hanken text-muted text-[13px] flex-1">
             {readOnly

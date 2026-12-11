@@ -13,7 +13,7 @@ import {
 import { FieldError, FieldLabel, ModalSheet } from '@/components/care/TaskPickers'
 import { isDuplicatePhone } from '@/services/emergency-contacts'
 import { formatPhone, maskInput, maskPhone, parsePhone } from '@/services/person-data'
-import { Modal } from '@/theme/theme-context'
+import { Modal, useColors } from '@/theme/theme-context'
 
 type Contact = { id: string; name: string; phone: string; relation: string }
 
@@ -38,6 +38,7 @@ export function EmergencyContactModal({
   onSubmit: (fields: { name: string; phone: string; relation: string }) => Promise<void>
   onDelete?: () => Promise<void>
 }) {
+  const colors = useColors()
   const editing = contact !== undefined
   const [name, setName] = useState(contact?.name ?? '')
   const [phone, setPhone] = useState(contact ? formatPhone(contact.phone) : '')
@@ -96,7 +97,7 @@ export function EmergencyContactModal({
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} className="flex-1">
         <ModalSheet onClose={onClose}>
           <View className="flex-row items-center gap-2">
-            <MaterialIcons name="emergency" size={22} color="#C0392B" />
+            <MaterialIcons name="emergency" size={22} color={colors.danger} />
             <Text accessibilityRole="header" className="font-hanken-extrabold text-heading text-lg">
               {editing ? 'Editar contato de emergência' : 'Novo contato de emergência'}
             </Text>
@@ -107,7 +108,7 @@ export function EmergencyContactModal({
             value={name}
             onChangeText={setName}
             placeholder="Ex: Ana Souza"
-            placeholderTextColor="#606E78"
+            placeholderTextColor={colors.muted}
             autoFocus
             accessibilityLabel="Nome do contato"
             accessibilityHint={attempted ? nameError : undefined}
@@ -120,7 +121,7 @@ export function EmergencyContactModal({
             value={phone}
             onChangeText={(text) => setPhone((prev) => maskInput(prev, text, maskPhone))}
             placeholder="(11) 91234-5678"
-            placeholderTextColor="#606E78"
+            placeholderTextColor={colors.muted}
             keyboardType="phone-pad"
             textContentType="telephoneNumber"
             accessibilityLabel="Telefone do contato, com DDD"
@@ -134,7 +135,7 @@ export function EmergencyContactModal({
             value={relation}
             onChangeText={setRelation}
             placeholder="Ex: Filha, vizinho, médico"
-            placeholderTextColor="#606E78"
+            placeholderTextColor={colors.muted}
             maxLength={30}
             returnKeyType="done"
             onSubmitEditing={submit}
@@ -156,9 +157,9 @@ export function EmergencyContactModal({
             className="min-h-[52px] rounded-2xl flex-row items-center justify-center gap-2 bg-primary mt-5 active:opacity-90"
           >
             {busy ? (
-              <ActivityIndicator size="small" color="#FFFFFF" />
+              <ActivityIndicator size="small" color={colors.onPrimary} />
             ) : (
-              <MaterialIcons name={editing ? 'check' : 'add'} size={19} color="#FFFFFF" />
+              <MaterialIcons name={editing ? 'check' : 'add'} size={19} color={colors.onPrimary} />
             )}
             <Text className="font-hanken-bold text-base text-onPrimary">{editing ? 'Salvar' : 'Cadastrar'}</Text>
           </Pressable>
@@ -171,10 +172,10 @@ export function EmergencyContactModal({
             disabled={busy}
             onPress={editing ? remove : onClose}
             className="min-h-[48px] flex-row items-center justify-center gap-2 mt-3 rounded-2xl active:opacity-70"
-            style={{ backgroundColor: 'rgba(192,57,43,0.08)' }}
+            style={{ backgroundColor: colors.dangerTint(0.08) }}
           >
-            <MaterialIcons name="delete-outline" size={19} color="#C0392B" />
-            <Text className="font-hanken-bold text-sm" style={{ color: '#C0392B' }}>
+            <MaterialIcons name="delete-outline" size={19} color={colors.danger} />
+            <Text className="font-hanken-bold text-sm" style={{ color: colors.danger }}>
               {editing ? (confirmDelete ? 'Toque de novo para confirmar a exclusão' : 'Excluir') : 'Descartar'}
             </Text>
           </Pressable>

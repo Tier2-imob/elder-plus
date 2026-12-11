@@ -21,7 +21,7 @@ import {
   type FamilyMember,
   type PermissionKey,
 } from './types'
-import { Modal } from '@/theme/theme-context'
+import { Modal, useColors } from '@/theme/theme-context'
 
 /** Roles a manager can give (the titular role only comes from linking the assisted person). */
 const EDITABLE_ROLES: CircleRole[] = ['admin', 'familiar', 'profissional', 'observador']
@@ -63,6 +63,7 @@ export function MemberEditModal({
   onRemove: () => Promise<void>
   onClose: () => void
 }) {
+  const colors = useColors()
   const [role, setRole] = useState<CircleRole>(member.circleRole ?? 'familiar')
   const [label, setLabel] = useState(member.label ?? '')
   const [permissions, setPermissions] = useState<PermissionKey[]>(member.permissions)
@@ -107,7 +108,7 @@ export function MemberEditModal({
               value={label}
               onChangeText={setLabel}
               placeholder="Ex: Filho, Geriatra, Cuidadora"
-              placeholderTextColor="#606E78"
+              placeholderTextColor={colors.muted}
               accessibilityLabel="Relação com a pessoa assistida (opcional)"
               className="min-h-[56px] rounded-2xl border-[1.6px] border-hairline bg-surface px-4 font-hanken-medium text-base text-ink"
             />
@@ -134,7 +135,7 @@ export function MemberEditModal({
                       checked ? 'bg-primary border-primary' : 'bg-surface border-hairline'
                     }`}
                   >
-                    {checked ? <MaterialIcons name="check" size={20} color="#FFFFFF" /> : null}
+                    {checked ? <MaterialIcons name="check" size={20} color={colors.onPrimary} /> : null}
                   </View>
                   <View className="flex-1">
                     <Text className="font-hanken text-ink text-base">{PERMISSION_LABELS[p]}</Text>
@@ -155,12 +156,12 @@ export function MemberEditModal({
               disabled={!!busy}
               onPress={() => (confirmRemove ? run('remove', onRemove) : setConfirmRemove(true))}
               className="min-h-[56px] items-center justify-center rounded-2xl mt-5 px-4 active:opacity-70"
-              style={{ backgroundColor: 'rgba(192,57,43,0.08)' }}
+              style={{ backgroundColor: colors.dangerTint(0.08) }}
             >
               {busy === 'remove' ? (
-                <ActivityIndicator size="small" color="#C0392B" />
+                <ActivityIndicator size="small" color={colors.danger} />
               ) : (
-                <Text className="font-hanken-bold text-base text-center" style={{ color: '#C0392B' }}>
+                <Text className="font-hanken-bold text-base text-center" style={{ color: colors.danger }}>
                   {confirmRemove ? 'Toque de novo para remover do círculo' : 'Remover do círculo'}
                 </Text>
               )}
@@ -186,9 +187,9 @@ export function MemberEditModal({
             className="min-h-[56px] rounded-2xl flex-row items-center justify-center gap-2 bg-primary mt-4 active:opacity-90"
           >
             {busy === 'save' ? (
-              <ActivityIndicator size="small" color="#FFFFFF" />
+              <ActivityIndicator size="small" color={colors.onPrimary} />
             ) : (
-              <MaterialIcons name="check" size={21} color="#FFFFFF" />
+              <MaterialIcons name="check" size={21} color={colors.onPrimary} />
             )}
             <Text className="font-hanken-bold text-base text-onPrimary">Salvar alterações</Text>
           </Pressable>

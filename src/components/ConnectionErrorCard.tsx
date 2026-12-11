@@ -1,5 +1,6 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 import { Pressable, Text, View } from 'react-native'
+import { useColors } from '@/theme/theme-context'
 
 /**
  * Connection failure: a clear message and "Tentar de novo". Used wherever the app could not load
@@ -12,13 +13,14 @@ export function ConnectionErrorCard({
   message?: string
   onRetry: () => void
 }) {
+  const colors = useColors()
   return (
     <View
       className="rounded-3xl p-5"
-      style={{ backgroundColor: 'rgba(221,124,84,0.10)', borderWidth: 1.4, borderColor: '#DD7C54' }}
+      style={{ backgroundColor: colors.alpha(colors.terracotta, 0.1), borderWidth: 1.4, borderColor: colors.terracotta }}
     >
       <View className="flex-row items-center gap-3 mb-2">
-        <MaterialIcons name="wifi-off" size={26} color="#9F4E2E" />
+        <MaterialIcons name="wifi-off" size={26} color={colors.notice} />
         <Text accessibilityRole="header" className="flex-1 font-hanken-extrabold text-notice text-lg">
           Sem conexão
         </Text>
@@ -36,7 +38,7 @@ export function ConnectionErrorCard({
         onPress={onRetry}
         className="min-h-[56px] flex-row items-center justify-center gap-2 rounded-2xl mt-4 bg-primary active:opacity-90"
       >
-        <MaterialIcons name="refresh" size={22} color="#FFFFFF" />
+        <MaterialIcons name="refresh" size={22} color={colors.onPrimary} />
         <Text className="font-hanken-bold text-base text-onPrimary">Tentar de novo</Text>
       </Pressable>
     </View>

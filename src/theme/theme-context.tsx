@@ -3,7 +3,7 @@ import { vars } from 'nativewind'
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Modal as RNModal, View, type ModalProps } from 'react-native'
 
-import { PALETTES, cssVars, tint, type Palette, type ThemeName } from './palette'
+import { PALETTES, cssVars, ensureContrast, hexAlpha, tint, type Palette, type ThemeName } from './palette'
 
 const STORAGE_KEY = 'elder.theme'
 
@@ -15,6 +15,26 @@ export type Colors = Palette & {
   successTint: (alpha: number) => string
   warnTint: (alpha: number) => string
   mutedTint: (alpha: number) => string
+  /** Uma cor qualquer com opacidade: `alpha('#16283A', 0.78)`. */
+  alpha: (hex: string, alpha: number) => string
+  /**
+   * Uma cor que vem dos dados (categorias) pronta para ser lida sobre os cartões do tema: igual no claro;
+   * no escuro de alto contraste, clareada até ter contraste.
+   */
+  legible: (hex: string) => string
+}
+
+/** Os tons de status (verde, vermelho, âmbar, cinza): cor do texto e fundo translúcido. */
+export type Tone = 'success' | 'successStrong' | 'danger' | 'warn' | 'muted'
+
+export function toneStyle(c: Colors, tone: Tone): { color: string; bg: string } {
+  switch (tone) {
+    case 'success': return { color: c.success, bg: c.successTint(0.12) }
+    case 'successStrong': return { color: c.successDark, bg: c.successTint(0.16) }
+    case 'danger': return { color: c.danger, bg: c.dangerTint(0.12) }
+    case 'warn': return { color: c.warn, bg: c.warnTint(0.12) }
+    case 'muted': return { color: c.muted, bg: c.mutedTint(0.14) }
+  }
 }
 
 type ThemeValue = {
@@ -38,6 +58,8 @@ function buildColors(theme: ThemeName): Colors {
     successTint: (a) => tint(theme === 'light' ? '56,142,60' : '143,227,160', a, p.tintBoost),
     warnTint: (a) => tint(theme === 'light' ? '176,120,42' : '255,210,122', a, p.tintBoost),
     mutedTint: (a) => tint(theme === 'light' ? '96,110,120' : '201,213,224', a, p.tintBoost),
+    alpha: hexAlpha,
+    legible: (hex) => (theme === 'light' ? hex : ensureContrast(hex, p.surface, 4.5)),
   }
 }
 

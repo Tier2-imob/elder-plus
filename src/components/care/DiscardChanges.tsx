@@ -1,7 +1,7 @@
 import { Pressable, Text, View } from 'react-native'
 
 import { ModalSheet } from './TaskPickers'
-import { Modal } from '@/theme/theme-context'
+import { Modal, useColors } from '@/theme/theme-context'
 
 /**
  * "Descartar alterações?": shown when the user tries to leave a form with unsaved changes. The
@@ -14,6 +14,7 @@ export function DiscardChangesPanel({
   onKeepEditing: () => void
   onDiscard: () => void
 }) {
+  const colors = useColors()
   return (
     <View>
       <Text accessibilityRole="header" className="font-hanken-extrabold text-heading text-xl mb-2">
@@ -35,9 +36,9 @@ export function DiscardChangesPanel({
         accessibilityLabel="Descartar as alterações e sair"
         onPress={onDiscard}
         className="min-h-[56px] items-center justify-center rounded-2xl mt-3 active:opacity-70"
-        style={{ backgroundColor: 'rgba(192,57,43,0.08)' }}
+        style={{ backgroundColor: colors.dangerTint(0.08) }}
       >
-        <Text className="font-hanken-bold text-base" style={{ color: '#C0392B' }}>
+        <Text className="font-hanken-bold text-base" style={{ color: colors.danger }}>
           Descartar e sair
         </Text>
       </Pressable>

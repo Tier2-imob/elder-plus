@@ -12,11 +12,10 @@ import {
 import { joinTime, parseWheelEntry, splitTime } from '@/services/time-input'
 
 import { ModalSheet } from './TaskPickers'
-import { Modal } from '@/theme/theme-context'
+import { Modal, useColors } from '@/theme/theme-context'
 
 const ITEM_H = 52
 const ROWS = 5 // rows in view: the chosen one in the middle, two above and two below
-const NAVY = '#11375C'
 
 /**
  * Picking a time like the phone's own clock: two wheels (hours and minutes) with the chosen number in
@@ -93,6 +92,7 @@ const Row = memo(function Row({
   level: number
   onPress: () => void
 }) {
+  const colors = useColors()
   return (
     <Pressable
       accessible={false}
@@ -102,7 +102,7 @@ const Row = memo(function Row({
       <Text
         className="font-hanken-bold"
         style={{
-          color: NAVY,
+          color: colors.heading,
           fontSize: level === 0 ? 34 : 24,
           opacity: level === 0 ? 1 : level === 1 ? 0.42 : 0.2,
         }}
@@ -125,6 +125,7 @@ function Wheel({
   value: number
   onChange: (value: number) => void
 }) {
+  const colors = useColors()
   const listRef = useRef<FlatList<number>>(null)
   const data = useMemo(() => Array.from({ length: count }, (_, i) => i), [count])
   // Every spot the wheel can rest on: the number i is in the middle when the scroll is at i * ITEM_H.
@@ -209,7 +210,7 @@ function Wheel({
           right: 8,
           height: ITEM_H,
           borderRadius: 16,
-          backgroundColor: 'rgba(17,55,92,0.08)',
+          backgroundColor: colors.tint(0.08),
         }}
       />
       <FlatList
@@ -271,6 +272,7 @@ function TypingBox({
   onChange: (text: string) => void
   onDone: () => void
 }) {
+  const colors = useColors()
   const [caretOn, setCaretOn] = useState(true)
   useEffect(() => {
     const timer = setInterval(() => setCaretOn((on) => !on), 530)
@@ -286,9 +288,9 @@ function TypingBox({
         right: 8,
         height: ITEM_H,
         borderRadius: 16,
-        backgroundColor: '#FFFFFF',
+        backgroundColor: colors.surface,
         borderWidth: 2,
-        borderColor: NAVY,
+        borderColor: colors.heading,
         alignItems: 'center',
         justifyContent: 'center',
         flexDirection: 'row',
@@ -296,12 +298,12 @@ function TypingBox({
     >
       <Text
         className="font-hanken-bold"
-        style={{ fontSize: 34, color: typed ? NAVY : 'rgba(17,55,92,0.35)' }}
+        style={{ fontSize: 34, color: typed ? colors.heading : colors.tint(0.35) }}
       >
         {typed || placeholder}
       </Text>
       <View
-        style={{ width: 2, height: 34, marginLeft: 2, backgroundColor: NAVY, opacity: caretOn ? 1 : 0 }}
+        style={{ width: 2, height: 34, marginLeft: 2, backgroundColor: colors.heading, opacity: caretOn ? 1 : 0 }}
       />
       <TextInput
         autoFocus

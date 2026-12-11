@@ -5,9 +5,8 @@ import { useCareTasks } from '@/state/care-tasks-context'
 
 import { GhostButton } from './TaskPickers'
 import type { Task } from './types'
+import { useColors } from '@/theme/theme-context'
 
-const GREEN = '#307A34'
-const GREEN_DARK = '#1F6B2A'
 
 function GreenButton({
   label,
@@ -23,6 +22,7 @@ function GreenButton({
   filled?: boolean
   onPress: () => void
 }) {
+  const colors = useColors()
   return (
     <Pressable
       accessibilityRole="button"
@@ -30,13 +30,13 @@ function GreenButton({
       onPress={onPress}
       className="flex-row items-center gap-2 px-4 py-2.5 rounded-full active:opacity-70"
       style={{
-        backgroundColor: filled ? '#C8E6C9' : 'rgba(56,142,60,0.10)',
+        backgroundColor: filled ? colors.successFill : colors.successTint(0.10),
         borderWidth: filled ? 0 : 1.4,
-        borderColor: '#C8E6C9',
+        borderColor: colors.successFill,
       }}
     >
-      <MaterialIcons name={icon} size={16} color={filled ? GREEN_DARK : GREEN} />
-      <Text className="font-hanken-bold text-sm" style={{ color: filled ? GREEN_DARK : GREEN }}>
+      <MaterialIcons name={icon} size={16} color={filled ? colors.successDark : colors.success} />
+      <Text className="font-hanken-bold text-sm" style={{ color: filled ? colors.successDark : colors.success }}>
         {label}
       </Text>
     </Pressable>
@@ -62,6 +62,7 @@ export function TaskCompletionActions({
   /** Concludes the task (or undoes it, when it is already concluded). */
   onToggleDone: () => void
 }) {
+  const colors = useColors()
   const { canComplete, me, report, clearReport } = useCareTasks()
   const awaiting = !done ? task.awaiting : undefined
   const isAssignee = !!me && task.assigneeId === me.uid
@@ -71,9 +72,9 @@ export function TaskCompletionActions({
     return canComplete ? (
       <GreenButton filled icon="check" label="Concluída" accessibilityLabel="Desmarcar como concluída" onPress={onToggleDone} />
     ) : (
-      <View className="flex-row items-center gap-2 px-4 py-2.5 rounded-full" style={{ backgroundColor: '#C8E6C9' }}>
-        <MaterialIcons name="check" size={16} color={GREEN_DARK} />
-        <Text className="font-hanken-bold text-sm" style={{ color: GREEN_DARK }}>
+      <View className="flex-row items-center gap-2 px-4 py-2.5 rounded-full" style={{ backgroundColor: colors.successFill }}>
+        <MaterialIcons name="check" size={16} color={colors.successDark} />
+        <Text className="font-hanken-bold text-sm" style={{ color: colors.successDark }}>
           Concluída
         </Text>
       </View>
@@ -115,13 +116,14 @@ export function TaskCompletionActions({
 
 /** The line under the task that says who reported it and that a manager still has to confirm it. */
 export function AwaitingNote({ task, done }: { task: Task; done: boolean }) {
+  const colors = useColors()
   const { me } = useCareTasks()
   if (done || !task.awaiting) return null
   const mine = !!me && task.awaiting.uid === me.uid
   return (
     <View className="flex-row items-center gap-1.5 mb-3">
-      <MaterialIcons name="hourglass-top" size={15} color="#906222" />
-      <Text className="flex-1 font-hanken-medium text-[13px]" style={{ color: '#906222' }}>
+      <MaterialIcons name="hourglass-top" size={15} color={colors.warn} />
+      <Text className="flex-1 font-hanken-medium text-[13px]" style={{ color: colors.warn }}>
         {mine ? 'Você avisou que fez. Aguardando confirmação.' : `${task.awaiting.name} avisou que fez. Aguardando confirmação.`}
       </Text>
     </View>

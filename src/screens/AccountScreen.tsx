@@ -1,9 +1,10 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
-import { Pressable, ScrollView, Text, View } from 'react-native'
+import { Pressable, ScrollView, Switch, Text, View } from 'react-native'
 
 import { Avatar } from '@/components/Avatar'
 import type { AccountRole } from '@/components/types'
 import { roleInUse } from '@/services/profiles'
+import { useColors, useTheme } from '@/theme/theme-context'
 
 const ROLE_LABELS: Record<AccountRole, string> = { elder: 'Idoso', family: 'Família' }
 
@@ -18,6 +19,7 @@ function SettingsRow({
   subtitle: string
   onPress: () => void
 }) {
+  const colors = useColors()
   return (
     <Pressable
       accessibilityRole="button"
@@ -26,7 +28,7 @@ function SettingsRow({
       className="min-h-[72px] flex-row items-center gap-4 rounded-3xl border border-hairline bg-surface px-5 mb-3 active:opacity-70"
     >
       <View className="w-12 h-12 rounded-2xl items-center justify-center bg-primary/10">
-        <MaterialIcons name={icon} size={24} color="#11375C" />
+        <MaterialIcons name={icon} size={24} color={colors.heading} />
       </View>
       <View className="flex-1">
         <Text className="font-hanken-extrabold text-heading text-[17px]">{title}</Text>
@@ -34,7 +36,40 @@ function SettingsRow({
           {subtitle}
         </Text>
       </View>
-      <MaterialIcons name="chevron-right" size={24} color="#606E78" />
+      <MaterialIcons name="chevron-right" size={24} color={colors.muted} />
+    </Pressable>
+  )
+}
+
+/** O interruptor do tema escuro de alto contraste (fica lembrado no aparelho). */
+function ContrastRow() {
+  const colors = useColors()
+  const { contrast, setContrast } = useTheme()
+  return (
+    <Pressable
+      accessibilityRole="switch"
+      accessibilityLabel="Modo escuro de alto contraste"
+      accessibilityState={{ checked: contrast }}
+      onPress={() => setContrast(!contrast)}
+      className="min-h-[72px] flex-row items-center gap-4 rounded-3xl border border-hairline bg-surface px-5 mb-3 active:opacity-70"
+    >
+      <View className="w-12 h-12 rounded-2xl items-center justify-center bg-primary/10">
+        <MaterialIcons name="contrast" size={24} color={colors.heading} />
+      </View>
+      <View className="flex-1">
+        <Text className="font-hanken-extrabold text-heading text-[17px]">Modo escuro de alto contraste</Text>
+        <Text className="font-hanken text-muted text-[14px]">
+          {contrast ? 'Ligado' : 'Desligado'} · fundo escuro e cores mais fortes
+        </Text>
+      </View>
+      <Switch
+        value={contrast}
+        onValueChange={setContrast}
+        trackColor={{ false: colors.faint, true: colors.primary }}
+        thumbColor={contrast ? colors.onPrimary : colors.surface}
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+      />
     </Pressable>
   )
 }
@@ -71,6 +106,7 @@ export function AccountScreen({
   onSignOut: () => void
   onBack: () => void
 }) {
+  const colors = useColors()
   const inUse = roleInUse(roles, inactiveRoles, activeRole)
   const off = roles.filter((r) => inactiveRoles.includes(r))
   const profilesSubtitle = inUse
@@ -88,7 +124,7 @@ export function AccountScreen({
           onPress={onBack}
           className="w-14 h-14 rounded-full items-center justify-center bg-surface border border-hairline active:opacity-70"
         >
-          <MaterialIcons name="arrow-back" size={22} color="#11375C" />
+          <MaterialIcons name="arrow-back" size={22} color={colors.heading} />
         </Pressable>
 
         {/* Foto de perfil (placeholder) acima do título, centralizada */}
@@ -116,15 +152,16 @@ export function AccountScreen({
           subtitle={categoriesSubtitle}
           onPress={onOpenCategories}
         />
+        <ContrastRow />
 
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Sair da conta"
           onPress={onSignOut}
           className="min-h-[56px] flex-row items-center justify-center gap-2 rounded-2xl mt-6 active:opacity-70"
-          style={{ backgroundColor: 'rgba(17,55,92,0.06)' }}
+          style={{ backgroundColor: colors.tint(0.06) }}
         >
-          <MaterialIcons name="logout" size={21} color="#11375C" />
+          <MaterialIcons name="logout" size={21} color={colors.heading} />
           <Text className="font-hanken-bold text-base text-heading">Sair da conta</Text>
         </Pressable>
       </ScrollView>

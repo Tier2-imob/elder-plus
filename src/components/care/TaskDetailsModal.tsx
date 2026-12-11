@@ -20,7 +20,7 @@ import {
   type TaskCategory,
   type TaskStatus,
 } from './types'
-import { Modal } from '@/theme/theme-context'
+import { Modal, useColors } from '@/theme/theme-context'
 
 const pad = (n: number) => String(n).padStart(2, '0')
 
@@ -35,9 +35,10 @@ function DetailRow({ icon, label, value, muted = false }: {
   value: string
   muted?: boolean
 }) {
+  const colors = useColors()
   return (
     <View className="flex-row items-start gap-3 py-3 border-b border-hairline">
-      <MaterialIcons name={icon as never} size={18} color="#606E78" style={{ marginTop: 1 }} />
+      <MaterialIcons name={icon as never} size={18} color={colors.muted} style={{ marginTop: 1 }} />
       <View className="flex-1">
         <Text className="font-hanken-medium text-muted text-xs mb-0.5">{label}</Text>
         <Text className={`text-[14.5px] leading-5 ${muted ? 'font-hanken text-muted' : 'font-hanken-medium text-ink'}`}>
@@ -78,6 +79,7 @@ export function TaskDetailsModal({
   /** Viewer without `editar-rotina`: details only, no actions. */
   readOnly?: boolean
 }) {
+  const colors = useColors()
   const [view, setView] = useState<'details' | 'reschedule' | 'assign' | 'category'>('details')
   const [confirmSeriesDelete, setConfirmSeriesDelete] = useState(false)
   const { removeSeriesFrom } = useCareTasks()
@@ -148,22 +150,22 @@ export function TaskDetailsModal({
                 <View className="flex-row items-center gap-3 mb-3">
                   <View
                     className="w-12 h-12 rounded-2xl items-center justify-center"
-                    style={{ backgroundColor: done ? '#C8E6C9' : `${category.color}1A` }}
+                    style={{ backgroundColor: done ? colors.successFill : `${category.color}1A` }}
                   >
                     <MaterialIcons
                       name={done ? 'check' : category.icon}
                       size={24}
-                      color={done ? '#307A34' : category.color}
+                      color={done ? colors.success : colors.legible(category.color)}
                     />
                   </View>
                   <View className="flex-1 flex-row flex-wrap gap-2">
                     <View className="px-2.5 py-1 rounded-full" style={{ backgroundColor: `${category.color}1A` }}>
-                      <Text className="font-hanken-bold text-[11px]" style={{ color: category.color }}>
+                      <Text className="font-hanken-bold text-[11px]" style={{ color: colors.legible(category.color) }}>
                         {category.label}
                       </Text>
                     </View>
                     <View className="px-2.5 py-1 rounded-full" style={{ backgroundColor: statusMeta.bg }}>
-                      <Text className="font-hanken-bold text-[11px]" style={{ color: statusMeta.color }}>
+                      <Text className="font-hanken-bold text-[11px]" style={{ color: colors.legible(statusMeta.color) }}>
                         {statusMeta.label}
                       </Text>
                     </View>
@@ -227,9 +229,9 @@ export function TaskDetailsModal({
                     close()
                   }}
                   className="min-h-[48px] items-center justify-center mt-3 rounded-2xl active:opacity-70"
-                  style={{ backgroundColor: 'rgba(192,57,43,0.08)' }}
+                  style={{ backgroundColor: colors.dangerTint(0.08) }}
                 >
-                  <Text className="font-hanken-bold text-sm" style={{ color: '#C0392B' }}>
+                  <Text className="font-hanken-bold text-sm" style={{ color: colors.danger }}>
                     {confirmSeriesDelete ? 'Toque de novo para confirmar' : 'Excluir esta e as próximas'}
                   </Text>
                 </Pressable>

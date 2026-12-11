@@ -3,10 +3,11 @@ import { useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
 
 import { sortedTimes } from '@/services/time-input'
+import { readableOn } from '@/theme/palette'
 
 import { TimePickerModal } from './TimePickerModal'
 import { TASK_TIMES, type FamilyMember } from './types'
-import { Modal } from '@/theme/theme-context'
+import { Modal, useColors } from '@/theme/theme-context'
 
 // Peças compartilhadas entre o TaskCard, a janela de detalhes da tarefa e os formulários
 // (nova tarefa, medicamento).
@@ -24,12 +25,15 @@ export function FieldError({ message }: { message?: string }) {
   return message ? <Text className="font-hanken-medium text-terracottaDark text-xs mt-2">{message}</Text> : null
 }
 
-export function Chip({ label, active, onPress, color = '#11375C' }: {
+export function Chip({ label, active, onPress, color }: {
   label: string
   active: boolean
   onPress: () => void
   color?: string
 }) {
+  const colors = useColors()
+  // A cor pode vir dos dados (categorias): no tema escuro ela é clareada, e o texto escolhe o que lê melhor.
+  const fill = color ? colors.legible(color) : colors.primary
   return (
     <Pressable
       accessibilityRole="button"
@@ -38,27 +42,28 @@ export function Chip({ label, active, onPress, color = '#11375C' }: {
       onPress={onPress}
       className="px-3 py-2 rounded-full active:opacity-70"
       style={{
-        backgroundColor: active ? color : 'rgba(17,55,92,0.06)',
+        backgroundColor: active ? fill : colors.tint(0.06),
         borderWidth: 1.4,
-        borderColor: active ? color : '#E4DCD3',
+        borderColor: active ? fill : colors.hairline,
       }}
     >
-      <Text className="font-hanken-bold text-xs" style={{ color: active ? '#FFFFFF' : '#11375C' }}>{label}</Text>
+      <Text className="font-hanken-bold text-xs" style={{ color: active ? readableOn(fill) : colors.heading }}>{label}</Text>
     </Pressable>
   )
 }
 
 export function GhostButton({ label, icon, onPress }: { label: string; icon: string; onPress: () => void }) {
+  const colors = useColors()
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={onPress}
       className="flex-row items-center gap-1.5 px-3 py-2 rounded-full active:opacity-70"
-      style={{ backgroundColor: 'rgba(17,55,92,0.06)', borderWidth: 1.4, borderColor: '#E4DCD3' }}
+      style={{ backgroundColor: colors.tint(0.06), borderWidth: 1.4, borderColor: colors.hairline }}
     >
-      <MaterialIcons name={icon as never} size={14} color="#11375C" />
-      <Text className="font-hanken-bold text-xs" style={{ color: '#11375C' }}>{label}</Text>
+      <MaterialIcons name={icon as never} size={14} color={colors.heading} />
+      <Text className="font-hanken-bold text-xs" style={{ color: colors.heading }}>{label}</Text>
     </Pressable>
   )
 }
@@ -152,6 +157,7 @@ export function TimeOptions({
   labelPrefix: string
   onPick: (time: string) => void
 }) {
+  const colors = useColors()
   const [picking, setPicking] = useState(false)
   const chosen = Array.isArray(selected) ? selected : selected ? [selected] : []
   // The usual times, plus any time chosen with the picker or typed earlier, in clock order.
@@ -168,9 +174,9 @@ export function TimeOptions({
             accessibilityState={{ selected: active }}
             onPress={() => onPick(time)}
             className="px-3.5 py-2.5 rounded-xl active:opacity-70"
-            style={{ backgroundColor: active ? '#11375C' : 'rgba(17,55,92,0.07)' }}
+            style={{ backgroundColor: active ? colors.heading : colors.tint(0.07) }}
           >
-            <Text className="font-hanken-bold text-sm" style={{ color: active ? '#FFFFFF' : '#11375C' }}>
+            <Text className="font-hanken-bold text-sm" style={{ color: active ? colors.onPrimary : colors.heading }}>
               {time}
             </Text>
           </Pressable>
@@ -181,10 +187,10 @@ export function TimeOptions({
         accessibilityLabel="Escolher outro horário"
         onPress={() => setPicking(true)}
         className="flex-row items-center gap-1 px-3.5 py-2.5 rounded-xl active:opacity-70"
-        style={{ borderWidth: 1.4, borderStyle: 'dashed', borderColor: '#11375C' }}
+        style={{ borderWidth: 1.4, borderStyle: 'dashed', borderColor: colors.primary }}
       >
-        <MaterialIcons name="schedule" size={16} color="#11375C" />
-        <Text className="font-hanken-bold text-sm" style={{ color: '#11375C' }}>
+        <MaterialIcons name="schedule" size={16} color={colors.heading} />
+        <Text className="font-hanken-bold text-sm" style={{ color: colors.heading }}>
           Outro horário
         </Text>
       </Pressable>
@@ -210,6 +216,7 @@ export function MemberOptions({
   /** Receives the member's id. */
   onPick: (memberId: string) => void
 }) {
+  const colors = useColors()
   if (members.length === 0) {
     return (
       <Text className="font-hanken text-muted text-[15px] leading-[22px]">
@@ -226,13 +233,13 @@ export function MemberOptions({
           accessibilityLabel={`Atribuir para ${member.name}`}
           onPress={() => onPick(member.id)}
           className="flex-row items-center gap-3 px-4 py-3 rounded-2xl active:opacity-70"
-          style={{ backgroundColor: 'rgba(17,55,92,0.05)' }}
+          style={{ backgroundColor: colors.tint(0.05) }}
         >
-          <View className="w-9 h-9 rounded-full items-center justify-center" style={{ backgroundColor: '#11375C' }}>
-            <Text className="font-hanken-bold text-xs" style={{ color: '#FFFFFF' }}>{member.initials}</Text>
+          <View className="w-9 h-9 rounded-full items-center justify-center" style={{ backgroundColor: colors.primary }}>
+            <Text className="font-hanken-bold text-xs" style={{ color: colors.onPrimary }}>{member.initials}</Text>
           </View>
-          <Text className="font-hanken-bold text-sm flex-1" style={{ color: '#11375C' }}>{member.name}</Text>
-          <MaterialIcons name="chevron-right" size={18} color="#606E78" />
+          <Text className="font-hanken-bold text-sm flex-1" style={{ color: colors.heading }}>{member.name}</Text>
+          <MaterialIcons name="chevron-right" size={18} color={colors.muted} />
         </Pressable>
       ))}
     </View>

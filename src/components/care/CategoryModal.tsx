@@ -14,7 +14,7 @@ import { CATEGORY_NAME_MAX, validateCategoryName } from '@/services/task-categor
 
 import { FieldError, FieldLabel, ModalSheet } from './TaskPickers'
 import { CUSTOM_CATEGORY_COLORS, TASK_CATEGORIES } from './types'
-import { Modal } from '@/theme/theme-context'
+import { Modal, useColors } from '@/theme/theme-context'
 
 type Category = { id: string; label: string; color: string }
 
@@ -40,6 +40,7 @@ export function CategoryModal({
   onSubmit: (fields: { label: string; color: string }) => Promise<void>
   onDelete?: () => Promise<void>
 }) {
+  const colors = useColors()
   const editing = category !== undefined
   const [label, setLabel] = useState(category?.label ?? '')
   const [color, setColor] = useState(category?.color ?? CUSTOM_CATEGORY_COLORS[0])
@@ -97,7 +98,7 @@ export function CategoryModal({
             value={label}
             onChangeText={setLabel}
             placeholder="Ex: Fisioterapia"
-            placeholderTextColor="#606E78"
+            placeholderTextColor={colors.muted}
             maxLength={CATEGORY_NAME_MAX}
             autoFocus
             returnKeyType="done"
@@ -121,7 +122,7 @@ export function CategoryModal({
                 className="w-9 h-9 rounded-full items-center justify-center active:opacity-70"
                 style={{ backgroundColor: c }}
               >
-                {color === c ? <MaterialIcons name="check" size={20} color="#FFFFFF" /> : null}
+                {color === c ? <MaterialIcons name="check" size={20} color={colors.onPrimary} /> : null}
               </Pressable>
             ))}
           </View>
@@ -140,9 +141,9 @@ export function CategoryModal({
             className="min-h-[52px] rounded-2xl flex-row items-center justify-center gap-2 bg-primary mt-5 active:opacity-90"
           >
             {busy ? (
-              <ActivityIndicator size="small" color="#FFFFFF" />
+              <ActivityIndicator size="small" color={colors.onPrimary} />
             ) : (
-              <MaterialIcons name={editing ? 'check' : 'add'} size={19} color="#FFFFFF" />
+              <MaterialIcons name={editing ? 'check' : 'add'} size={19} color={colors.onPrimary} />
             )}
             <Text className="font-hanken-bold text-base text-onPrimary">{editing ? 'Salvar' : 'Criar'}</Text>
           </Pressable>
@@ -157,10 +158,10 @@ export function CategoryModal({
             disabled={busy}
             onPress={editing ? remove : onClose}
             className="min-h-[48px] flex-row items-center justify-center gap-2 mt-3 rounded-2xl active:opacity-70"
-            style={{ backgroundColor: 'rgba(192,57,43,0.08)' }}
+            style={{ backgroundColor: colors.dangerTint(0.08) }}
           >
-            <MaterialIcons name="delete-outline" size={19} color="#C0392B" />
-            <Text className="font-hanken-bold text-sm" style={{ color: '#C0392B' }}>
+            <MaterialIcons name="delete-outline" size={19} color={colors.danger} />
+            <Text className="font-hanken-bold text-sm" style={{ color: colors.danger }}>
               {editing ? (confirmDelete ? 'Toque de novo para confirmar a exclusão' : 'Excluir') : 'Descartar'}
             </Text>
           </Pressable>

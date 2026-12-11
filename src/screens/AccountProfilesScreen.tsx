@@ -5,6 +5,7 @@ import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-nati
 import { AccountSubHeader } from '@/components/AccountSubHeader'
 import type { AccountRole } from '@/components/types'
 import { canDeactivate, roleInUse } from '@/services/profiles'
+import { toneStyle, useColors, type Tone } from '@/theme/theme-context'
 
 const PROFILES: {
   role: AccountRole
@@ -26,11 +27,11 @@ const PROFILES: {
   },
 ]
 
-type Badge = { label: string; color: string; bg: string }
+type Badge = { label: string; tone: Tone }
 const BADGES: Record<'inUse' | 'active' | 'off', Badge> = {
-  inUse: { label: 'Em uso', color: '#1F6B2A', bg: 'rgba(56,142,60,0.16)' },
-  active: { label: 'Ativo', color: '#307A34', bg: 'rgba(56,142,60,0.12)' },
-  off: { label: 'Desativado', color: '#606E78', bg: 'rgba(96,110,120,0.14)' },
+  inUse: { label: 'Em uso', tone: 'successStrong' },
+  active: { label: 'Ativo', tone: 'success' },
+  off: { label: 'Desativado', tone: 'muted' },
 }
 
 /**
@@ -58,6 +59,7 @@ export function AccountProfilesScreen({
   onSetActive: (role: AccountRole, active: boolean) => Promise<void>
   onBack: () => void
 }) {
+  const colors = useColors()
   const [busy, setBusy] = useState<string | null>(null)
   // The profile whose "Desativar" was tapped once and waits for the second tap.
   const [confirming, setConfirming] = useState<AccountRole | null>(null)
@@ -98,16 +100,16 @@ export function AccountProfilesScreen({
             <View
               key={p.role}
               className="rounded-3xl border bg-surface p-5 mb-3"
-              style={{ borderColor: p.role === inUse ? '#11375C' : '#E4DCD3', borderWidth: p.role === inUse ? 1.6 : 1 }}
+              style={{ borderColor: p.role === inUse ? colors.heading : colors.hairline, borderWidth: p.role === inUse ? 1.6 : 1 }}
             >
               <View className="flex-row items-center gap-3 mb-2">
                 <View className="w-12 h-12 rounded-2xl items-center justify-center bg-primary/10">
-                  <MaterialIcons name={p.icon} size={24} color="#11375C" />
+                  <MaterialIcons name={p.icon} size={24} color={colors.heading} />
                 </View>
                 <Text className="flex-1 font-hanken-extrabold text-heading text-[17px]">{p.title}</Text>
                 {badge ? (
-                  <View className="px-3 py-1 rounded-full" style={{ backgroundColor: badge.bg }}>
-                    <Text className="font-hanken-bold text-sm" style={{ color: badge.color }}>
+                  <View className="px-3 py-1 rounded-full" style={{ backgroundColor: toneStyle(colors, badge.tone).bg }}>
+                    <Text className="font-hanken-bold text-sm" style={{ color: toneStyle(colors, badge.tone).color }}>
                       {badge.label}
                     </Text>
                   </View>
@@ -125,9 +127,9 @@ export function AccountProfilesScreen({
                   className="min-h-[56px] flex-row items-center justify-center gap-2 rounded-2xl mt-4 bg-primary active:opacity-90"
                 >
                   {busy === `add:${p.role}` ? (
-                    <ActivityIndicator size="small" color="#FFFFFF" />
+                    <ActivityIndicator size="small" color={colors.onPrimary} />
                   ) : (
-                    <MaterialIcons name="add" size={21} color="#FFFFFF" />
+                    <MaterialIcons name="add" size={21} color={colors.onPrimary} />
                   )}
                   <Text className="font-hanken-bold text-base text-onPrimary">Adicionar perfil</Text>
                 </Pressable>
@@ -141,7 +143,7 @@ export function AccountProfilesScreen({
                       onPress={() => run(`use:${p.role}`, () => onSelect(p.role), `Agora você usa o perfil ${p.title}.`)}
                       className="min-h-[48px] px-5 flex-row items-center justify-center gap-2 rounded-2xl bg-primary active:opacity-90"
                     >
-                      <MaterialIcons name="check-circle-outline" size={19} color="#FFFFFF" />
+                      <MaterialIcons name="check-circle-outline" size={19} color={colors.onPrimary} />
                       <Text className="font-hanken-bold text-sm text-onPrimary">Usar este perfil</Text>
                     </Pressable>
                   ) : null}
@@ -154,7 +156,7 @@ export function AccountProfilesScreen({
                       onPress={() => run(`on:${p.role}`, () => onSetActive(p.role, true), `Perfil ${p.title} ativado.`)}
                       className="min-h-[48px] px-5 flex-row items-center justify-center gap-2 rounded-2xl bg-primary active:opacity-90"
                     >
-                      <MaterialIcons name="power-settings-new" size={19} color="#FFFFFF" />
+                      <MaterialIcons name="power-settings-new" size={19} color={colors.onPrimary} />
                       <Text className="font-hanken-bold text-sm text-onPrimary">Ativar</Text>
                     </Pressable>
                   ) : canTurnOff ? (
@@ -168,10 +170,10 @@ export function AccountProfilesScreen({
                           : setConfirming(p.role)
                       }
                       className="min-h-[48px] px-5 flex-row items-center justify-center gap-2 rounded-2xl active:opacity-70"
-                      style={{ backgroundColor: 'rgba(192,57,43,0.08)' }}
+                      style={{ backgroundColor: colors.dangerTint(0.08) }}
                     >
-                      <MaterialIcons name="power-settings-new" size={19} color="#C0392B" />
-                      <Text className="font-hanken-bold text-sm" style={{ color: '#C0392B' }}>
+                      <MaterialIcons name="power-settings-new" size={19} color={colors.danger} />
+                      <Text className="font-hanken-bold text-sm" style={{ color: colors.danger }}>
                         {confirming === p.role ? 'Toque de novo para confirmar' : 'Desativar'}
                       </Text>
                     </Pressable>
@@ -191,7 +193,7 @@ export function AccountProfilesScreen({
             accessibilityRole={message.error ? 'alert' : undefined}
             accessibilityLiveRegion="polite"
             className="font-hanken-medium text-[15px] leading-[22px] text-center mt-2"
-            style={{ color: message.error ? '#B14D23' : '#307A34' }}
+            style={{ color: message.error ? colors.terracottaDark : colors.success }}
           >
             {message.text}
           </Text>
