@@ -76,9 +76,3 @@ export function useNotes(): NotesValue {
   if (!value) throw new Error('useNotes must be used inside CircleNotesProvider')
   return value
 }
-
-/** A aba Mural só existe para quem tem algum círculo. */
-export function useHasMural(): boolean {
-  const { circles } = useCircle()
-  return circles.length > 0
-}
