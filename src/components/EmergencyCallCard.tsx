@@ -20,7 +20,9 @@ export function EmergencyCallCard({ name, phone }: { name: string; phone: string
   async function call() {
     setMessage(undefined)
     try {
-      const result = await callDirectly(phone)
+      // O telefone é guardado só com DDD + número (10 ou 11 dígitos). Em formato internacional (+55) a
+      // operadora aceita a chamada de qualquer lugar, sem depender do DDD local ou da operadora padrão.
+      const result = await callDirectly(/^\d{10,11}$/.test(phone) ? `+55${phone}` : phone)
       if (result === 'denied') setMessage('Sem a permissão de ligar o botão não funciona. Permita nas configurações do aplicativo.')
       else if (result === 'unavailable') setMessage('A ligação direta não está disponível neste aparelho ou nesta versão do aplicativo.')
     } catch (e) {
