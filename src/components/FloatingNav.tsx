@@ -8,7 +8,7 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated'
-import { CountBadge } from '@/components/care/NotesBoard'
+import { CountBadge } from '@/components/CountBadge'
 import { useColors, useTheme } from '@/theme/theme-context'
 
 export type NavKey = 'explore' | 'care' | 'mural'

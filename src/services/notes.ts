@@ -51,3 +51,64 @@ export function seenMoment(notes: { createdAt: Date | null }[], now: Date): Date
   const newest = notes.reduce((max, n) => (n.createdAt && n.createdAt.getTime() > max ? n.createdAt.getTime() : max), 0)
   return new Date(Math.max(now.getTime(), newest))
 }
+
+// ─── Conversa (aparência estilo chat) ────────────────────────────────────────
+
+/** "14:05". */
+export function clockTime(date: Date): string {
+  return `${pad(date.getHours())}:${pad(date.getMinutes())}`
+}
+
+const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()
+
+/** Os dois momentos caem no mesmo dia (no horário local)? */
+export function sameDay(a: Date, b: Date): boolean {
+  return startOfDay(a) === startOfDay(b)
+}
+
+/** Título da divisória de um dia na conversa: "Hoje", "Ontem" ou "02/12/2026". */
+export function dayLabel(date: Date, now: Date): string {
+  const daysAgo = Math.round((startOfDay(now) - startOfDay(date)) / 86_400_000)
+  if (daysAgo === 0) return 'Hoje'
+  if (daysAgo === 1) return 'Ontem'
+  return `${pad(date.getDate())}/${pad(date.getMonth() + 1)}/${date.getFullYear()}`
+}
+
+/** O horário curto de uma linha da lista de conversas: "14:05", "Ontem" ou "02/12/2026". */
+export function listTime(date: Date, now: Date): string {
+  return sameDay(date, now) ? clockTime(date) : dayLabel(date, now)
+}
+
+/** O recado mais recente entre várias listas (um recado ainda sem hora do servidor conta como o mais novo). */
+export function latestOf<T extends { createdAt: Date | null }>(...lists: T[][]): T | null {
+  let best: T | null = null
+  const time = (n: T) => n.createdAt?.getTime() ?? Infinity
+  for (const list of lists) for (const note of list) if (!best || time(note) > time(best)) best = note
+  return best
+}
+
+type Row<T> = { kind: 'note'; note: T } | { kind: 'day'; label: string; key: string } | { kind: 'new'; key: string }
+
+/**
+ * As linhas de uma conversa a partir dos recados do MAIS NOVO para o mais antigo (a lista é desenhada
+ * invertida: a primeira linha fica embaixo). Depois do recado mais antigo de cada dia vem a divisória do
+ * dia (que, invertida, aparece acima dele), e depois do mais antigo dos recados novos vem "Novos recados".
+ */
+export function chatRows<T extends { id: string; createdAt: Date | null }>(
+  newestFirst: T[],
+  freshIds: ReadonlySet<string>,
+  now: Date
+): Row<T>[] {
+  const rows: Row<T>[] = []
+  newestFirst.forEach((note, i) => {
+    rows.push({ kind: 'note', note })
+    const older = newestFirst[i + 1]
+    if (freshIds.has(note.id) && !(older && freshIds.has(older.id))) rows.push({ kind: 'new', key: `new-${note.id}` })
+    const when = note.createdAt ?? now
+    const olderWhen = older ? (older.createdAt ?? now) : null
+    if (!olderWhen || !sameDay(when, olderWhen)) {
+      rows.push({ kind: 'day', label: dayLabel(when, now), key: `day-${note.id}` })
+    }
+  })
+  return rows
+}

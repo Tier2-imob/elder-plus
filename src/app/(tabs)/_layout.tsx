@@ -1,5 +1,5 @@
 import { Tabs, useRouter, useSegments } from 'expo-router'
-import { useEffect, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { View } from 'react-native'
 import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler'
 import { runOnJS } from 'react-native-reanimated'
@@ -9,7 +9,8 @@ import { FloatingNav, type NavKey } from '@/components/FloatingNav'
 import { useAccount } from '@/state/account-context'
 import { CareTasksProvider } from '@/state/care-tasks-context'
 import { CircleProvider } from '@/state/circle-context'
-import { CircleNotesProvider, useCircleNotes, useHasMural } from '@/state/circle-notes-context'
+import { CircleNotesProvider, useHasMural, useNotes } from '@/state/circle-notes-context'
+import { TabChromeContext } from '@/state/tab-chrome'
 
 function navKeyOf(routeName: string): NavKey {
   return routeName === 'care' ? 'care' : routeName === 'mural' ? 'mural' : 'explore'
@@ -21,7 +22,7 @@ function navKeyOf(routeName: string): NavKey {
  * (rolagem da página). Listas horizontais internas (círculos, cartões de saúde) rolam por conta
  * própria e têm prioridade.
  */
-function SwipeBetweenTabs({ order, children }: { order: NavKey[]; children: ReactNode }) {
+function SwipeBetweenTabs({ order, enabled, children }: { order: NavKey[]; enabled: boolean; children: ReactNode }) {
   const router = useRouter()
   const segments = useSegments()
   const current = navKeyOf(segments[segments.length - 1] ?? '')
@@ -29,6 +30,7 @@ function SwipeBetweenTabs({ order, children }: { order: NavKey[]; children: Reac
   const go = (key: NavKey) => router.navigate(`/${key}` as never)
 
   const pan = Gesture.Pan()
+    .enabled(enabled)
     .activeOffsetX([-30, 30])
     .failOffsetY([-20, 20])
     .onEnd((e) => {
@@ -64,7 +66,9 @@ function TabsContent() {
   const router = useRouter()
   const segments = useSegments()
   const hasMural = useHasMural()
-  const { unread } = useCircleNotes()
+  const { unreadTotal } = useNotes()
+  // Uma tela (o Mural com uma conversa aberta) pode pedir para esconder a barra e o arrasto.
+  const [chromeHidden, setChromeHidden] = useState(false)
   const order: NavKey[] = hasMural ? ['explore', 'care', 'mural'] : ['explore', 'care']
   const onMural = segments[segments.length - 1] === 'mural'
 
@@ -74,24 +78,28 @@ function TabsContent() {
   }, [onMural, hasMural, router])
 
   return (
-    <SwipeBetweenTabs order={order}>
+    <TabChromeContext.Provider value={setChromeHidden}>
+    <SwipeBetweenTabs order={order} enabled={!chromeHidden}>
       <Tabs
         screenOptions={{ headerShown: false }}
-        tabBar={({ state, navigation }) => (
+        tabBar={({ state, navigation }) =>
+          chromeHidden ? null : (
           <FloatingNav
             active={navKeyOf(state.routes[state.index].name)}
             onPress={(key) => navigation.navigate(key)}
             bottomInset={insets.bottom}
             items={order}
-            badges={{ mural: unread.total }}
+            badges={{ mural: unreadTotal }}
           />
-        )}
+          )
+        }
       >
         <Tabs.Screen name="explore" />
         <Tabs.Screen name="care" />
         <Tabs.Screen name="mural" options={{ href: hasMural ? undefined : null }} />
       </Tabs>
     </SwipeBetweenTabs>
+    </TabChromeContext.Provider>
   )
 }
 

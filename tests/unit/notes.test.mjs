@@ -59,3 +59,43 @@ test('seenMoment is now, or the newest note when the device clock is behind', ()
   assert.equal(seenMoment([note('a', 'bia', ahead)], now).getTime(), ahead.getTime())
   assert.equal(seenMoment([], now).getTime(), now.getTime())
 })
+
+import { chatRows, clockTime, dayLabel, latestOf, listTime, sameDay } from '../../src/services/notes.ts'
+
+const at = (y, m, d, h = 12, min = 0) => new Date(y, m - 1, d, h, min)
+
+test('clockTime e dayLabel', () => {
+  const now = at(2026, 12, 11)
+  assert.equal(clockTime(at(2026, 12, 11, 9, 5)), '09:05')
+  assert.equal(dayLabel(at(2026, 12, 11, 1), now), 'Hoje')
+  assert.equal(dayLabel(at(2026, 12, 10, 23), now), 'Ontem')
+  assert.equal(dayLabel(at(2026, 12, 2), now), '02/12/2026')
+})
+
+test('listTime: hoje mostra a hora, antes mostra o dia', () => {
+  const now = at(2026, 12, 11)
+  assert.equal(listTime(at(2026, 12, 11, 14, 30), now), '14:30')
+  assert.equal(listTime(at(2026, 12, 10), now), 'Ontem')
+  assert.equal(sameDay(at(2026, 12, 11, 0, 1), at(2026, 12, 11, 23, 59)), true)
+})
+
+test('latestOf escolhe o mais recente e trata o recado sem hora como o mais novo', () => {
+  const a = { id: 'a', createdAt: at(2026, 12, 1) }
+  const b = { id: 'b', createdAt: at(2026, 12, 2) }
+  const pending = { id: 'p', createdAt: null }
+  assert.equal(latestOf([a], [b]).id, 'b')
+  assert.equal(latestOf([a, pending], [b]).id, 'p')
+  assert.equal(latestOf([], []), null)
+})
+
+test('chatRows põe a divisória do dia depois do recado mais antigo do dia e "Novos" antes dos novos', () => {
+  const now = at(2026, 12, 11, 20)
+  const n3 = { id: '3', createdAt: at(2026, 12, 11, 18) }
+  const n2 = { id: '2', createdAt: at(2026, 12, 11, 9) }
+  const n1 = { id: '1', createdAt: at(2026, 12, 10, 22) }
+  const rows = chatRows([n3, n2, n1], new Set(['3', '2']), now)
+  assert.deepEqual(
+    rows.map((r) => (r.kind === 'note' ? r.note.id : r.kind === 'day' ? `day:${r.label}` : 'new')),
+    ['3', '2', 'new', 'day:Hoje', '1', 'day:Ontem']
+  )
+})
