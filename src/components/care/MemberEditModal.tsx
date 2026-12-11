@@ -3,7 +3,6 @@ import { useState } from 'react'
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
-  Modal,
   Platform,
   Pressable,
   ScrollView,
@@ -22,6 +21,7 @@ import {
   type FamilyMember,
   type PermissionKey,
 } from './types'
+import { Modal } from '@/theme/theme-context'
 
 /** Roles a manager can give (the titular role only comes from linking the assisted person). */
 const EDITABLE_ROLES: CircleRole[] = ['admin', 'familiar', 'profissional', 'observador']
@@ -89,18 +89,18 @@ export function MemberEditModal({
     <Modal transparent visible animationType="fade" onRequestClose={onClose}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} className="flex-1">
         <ModalSheet onClose={onClose} maxHeight="90%">
-          <Text accessibilityRole="header" className="font-hanken-extrabold text-navy text-xl mb-1">
+          <Text accessibilityRole="header" className="font-hanken-extrabold text-heading text-xl mb-1">
             {member.name}
           </Text>
           <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-            <Text className="font-hanken-medium text-navy text-[15px] mt-4 mb-2">Papel no círculo</Text>
+            <Text className="font-hanken-medium text-heading text-[15px] mt-4 mb-2">Papel no círculo</Text>
             <View className="flex-row flex-wrap gap-2">
               {EDITABLE_ROLES.map((r) => (
                 <Chip key={r} label={CIRCLE_ROLE_LABELS[r]} active={role === r} onPress={() => setRole(r)} />
               ))}
             </View>
 
-            <Text className="font-hanken-medium text-navy text-[15px] mt-5 mb-2">
+            <Text className="font-hanken-medium text-heading text-[15px] mt-5 mb-2">
               Relação <Text className="font-hanken text-muted">(opcional)</Text>
             </Text>
             <TextInput
@@ -109,10 +109,10 @@ export function MemberEditModal({
               placeholder="Ex: Filho, Geriatra, Cuidadora"
               placeholderTextColor="#606E78"
               accessibilityLabel="Relação com a pessoa assistida (opcional)"
-              className="min-h-[56px] rounded-2xl border-[1.6px] border-hairline bg-white px-4 font-hanken-medium text-base text-ink"
+              className="min-h-[56px] rounded-2xl border-[1.6px] border-hairline bg-surface px-4 font-hanken-medium text-base text-ink"
             />
 
-            <Text className="font-hanken-medium text-navy text-[15px] mt-5 mb-1">O que a pessoa pode fazer</Text>
+            <Text className="font-hanken-medium text-heading text-[15px] mt-5 mb-1">O que a pessoa pode fazer</Text>
             {ALL_PERMISSIONS.filter((p) => p !== 'emergencia' && grantable.includes(p)).map((p) => {
               const checked = permissions.includes(p)
               // Adding the emergency contact needs a phone; removing it is always possible.
@@ -131,7 +131,7 @@ export function MemberEditModal({
                 >
                   <View
                     className={`w-7 h-7 rounded-lg items-center justify-center border-2 ${
-                      checked ? 'bg-navy border-navy' : 'bg-white border-hairline'
+                      checked ? 'bg-primary border-primary' : 'bg-surface border-hairline'
                     }`}
                   >
                     {checked ? <MaterialIcons name="check" size={20} color="#FFFFFF" /> : null}
@@ -183,14 +183,14 @@ export function MemberEditModal({
             accessibilityState={{ busy: busy === 'save', disabled: !!busy }}
             disabled={!!busy}
             onPress={() => run('save', () => onSave({ role, label: label.trim() || null, permissions: permissions.filter((p) => p !== 'emergencia') }))}
-            className="min-h-[56px] rounded-2xl flex-row items-center justify-center gap-2 bg-navy mt-4 active:opacity-90"
+            className="min-h-[56px] rounded-2xl flex-row items-center justify-center gap-2 bg-primary mt-4 active:opacity-90"
           >
             {busy === 'save' ? (
               <ActivityIndicator size="small" color="#FFFFFF" />
             ) : (
               <MaterialIcons name="check" size={21} color="#FFFFFF" />
             )}
-            <Text className="font-hanken-bold text-base text-white">Salvar alterações</Text>
+            <Text className="font-hanken-bold text-base text-onPrimary">Salvar alterações</Text>
           </Pressable>
           <CancelButton onPress={onClose} />
         </ModalSheet>

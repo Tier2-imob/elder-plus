@@ -1,6 +1,11 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 import { useState } from 'react'
-import { Modal, Pressable, ScrollView, Text, View } from 'react-native'
+import {
+  Pressable,
+  ScrollView,
+  Text,
+  View,
+} from 'react-native'
 
 import { useCareTasks } from '@/state/care-tasks-context'
 
@@ -15,6 +20,7 @@ import {
   type TaskCategory,
   type TaskStatus,
 } from './types'
+import { Modal } from '@/theme/theme-context'
 
 const pad = (n: number) => String(n).padStart(2, '0')
 
@@ -93,7 +99,7 @@ export function TaskDetailsModal({
       <ModalSheet onClose={close} maxHeight="85%">
           {view === 'category' && onChangeCategory ? (
             <>
-              <Text className="font-hanken-extrabold text-navy text-lg mb-4">Categoria</Text>
+              <Text className="font-hanken-extrabold text-heading text-lg mb-4">Categoria</Text>
               <View className="flex-row flex-wrap gap-2">
                 {(Object.keys(TASK_CATEGORIES) as TaskCategory[]).map((key) => (
                   <Chip
@@ -112,7 +118,7 @@ export function TaskDetailsModal({
             </>
           ) : view === 'reschedule' ? (
             <>
-              <Text className="font-hanken-extrabold text-navy text-lg mb-4">Adiar para</Text>
+              <Text className="font-hanken-extrabold text-heading text-lg mb-4">Adiar para</Text>
               <TimeOptions
                 selected={task.time}
                 labelPrefix="Adiar para"
@@ -125,7 +131,7 @@ export function TaskDetailsModal({
             </>
           ) : view === 'assign' ? (
             <>
-              <Text className="font-hanken-extrabold text-navy text-lg mb-4">Atribuir responsável</Text>
+              <Text className="font-hanken-extrabold text-heading text-lg mb-4">Atribuir responsável</Text>
               <MemberOptions
                 members={members}
                 onPick={(name) => {
@@ -164,7 +170,7 @@ export function TaskDetailsModal({
                   </View>
                 </View>
 
-                <Text className="font-hanken-extrabold text-navy text-[20px] leading-6 mb-2">{task.title}</Text>
+                <Text className="font-hanken-extrabold text-heading text-[20px] leading-6 mb-2">{task.title}</Text>
 
                 <DetailRow icon="schedule" label="Quando" value={`${task.day} · ${task.time}`} />
                 {task.repeats ? <DetailRow icon="repeat" label="Repete" value={task.repeats} /> : null}

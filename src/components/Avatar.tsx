@@ -10,7 +10,7 @@ export function Avatar({ size = 40 }: { size?: number }) {
     <View
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      className="items-center justify-center bg-navy/10"
+      className="items-center justify-center bg-primary/10"
       style={{ width: size, height: size, borderRadius: size / 2 }}
     >
       <MaterialIcons name="person" size={Math.round(size * 0.58)} color="#11375C" />

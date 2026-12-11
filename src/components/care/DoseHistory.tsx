@@ -54,7 +54,7 @@ function Table({ rows }: { rows: DoseRow[] }) {
             style={{ borderBottomWidth: 1, borderBottomColor: 'rgba(228,220,211,0.6)' }}
           >
             <Cell width={96}>
-              <Text className="font-hanken-bold text-navy text-[14px]">{shortDate(row.dayKey)}</Text>
+              <Text className="font-hanken-bold text-heading text-[14px]">{shortDate(row.dayKey)}</Text>
               <Text className="font-hanken text-[13px]" style={{ color: MUTED }}>{row.time}</Text>
             </Cell>
             <Cell width={64} align="center">
@@ -140,7 +140,7 @@ export function DoseHistory({
         className="min-h-[44px] flex-row items-center gap-2 active:opacity-60"
       >
         <MaterialIcons name="history" size={20} color="#11375C" />
-        <Text className="flex-1 font-hanken-bold text-navy text-[14px]">
+        <Text className="flex-1 font-hanken-bold text-heading text-[14px]">
           {open ? 'Esconder o histórico' : 'Ver histórico das últimas 10 doses'}
         </Text>
         <MaterialIcons name={open ? 'expand-less' : 'expand-more'} size={22} color={MUTED} />

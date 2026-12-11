@@ -28,7 +28,7 @@ export function AccountCategoriesScreen({
   const [form, setForm] = useState<Category | 'new' | null>(null)
 
   return (
-    <View className="flex-1 bg-offwhite">
+    <View className="flex-1 bg-page">
       <ScrollView contentContainerStyle={{ paddingTop: topInset + 16, paddingHorizontal: 24, paddingBottom: 32 }}>
         <AccountSubHeader
           title="Minhas categorias"
@@ -42,11 +42,11 @@ export function AccountCategoriesScreen({
           categories.map((category) => (
             <View
               key={category.id}
-              className="flex-row items-center gap-3 rounded-2xl border border-hairline bg-white px-4 mb-2"
+              className="flex-row items-center gap-3 rounded-2xl border border-hairline bg-surface px-4 mb-2"
               style={{ minHeight: 60 }}
             >
               <View className="w-4 h-4 rounded-full" style={{ backgroundColor: category.color }} />
-              <Text className="flex-1 font-hanken-bold text-navy text-[16px]" numberOfLines={1}>
+              <Text className="flex-1 font-hanken-bold text-heading text-[16px]" numberOfLines={1}>
                 {category.label}
               </Text>
               <Pressable
@@ -70,7 +70,7 @@ export function AccountCategoriesScreen({
           style={{ borderColor: '#11375C', backgroundColor: 'rgba(17,55,92,0.04)' }}
         >
           <MaterialIcons name="add" size={20} color="#11375C" />
-          <Text className="font-hanken-bold text-base text-navy">Nova categoria</Text>
+          <Text className="font-hanken-bold text-base text-heading">Nova categoria</Text>
         </Pressable>
       </ScrollView>
 

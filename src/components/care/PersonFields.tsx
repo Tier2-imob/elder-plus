@@ -82,7 +82,7 @@ function Field({
 }) {
   return (
     <View className="mt-4">
-      <Text className="font-hanken-medium text-navy text-[15px] mb-2">
+      <Text className="font-hanken-medium text-heading text-[15px] mb-2">
         {label}
         {optional ? <Text className="font-hanken text-muted"> (opcional)</Text> : null}
       </Text>
@@ -99,7 +99,7 @@ function Field({
 const inputClass = (invalid: boolean) =>
   `min-h-[56px] rounded-2xl border-[1.6px] ${
     invalid ? 'border-terracotta' : 'border-hairline'
-  } bg-white px-4 font-hanken-medium text-[17px] text-ink`
+  } bg-surface px-4 font-hanken-medium text-[17px] text-ink`
 
 /**
  * The person's fields: name (when asked), birth date and phone — the last two optional, so saving

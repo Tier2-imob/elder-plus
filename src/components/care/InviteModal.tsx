@@ -3,7 +3,6 @@ import { useState } from 'react'
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
-  Modal,
   Platform,
   Pressable,
   ScrollView,
@@ -22,6 +21,7 @@ import {
   type CircleRole,
   type PermissionKey,
 } from './types'
+import { Modal } from '@/theme/theme-context'
 
 /** Roles a manager can invite (`titular` only while the assisted person has no linked account). */
 const INVITABLE_ROLES: CircleRole[] = ['familiar', 'profissional', 'observador', 'admin']
@@ -136,10 +136,10 @@ export function InviteModal({
         <ModalSheet onClose={onClose} maxHeight="90%">
           {created ? (
             <View className="items-center">
-              <View className="w-16 h-16 rounded-3xl items-center justify-center bg-navy/10 mb-4">
+              <View className="w-16 h-16 rounded-3xl items-center justify-center bg-primary/10 mb-4">
                 <MaterialIcons name="mark-email-read" size={30} color="#11375C" />
               </View>
-              <Text accessibilityRole="header" className="font-hanken-extrabold text-navy text-xl mb-2">
+              <Text accessibilityRole="header" className="font-hanken-extrabold text-heading text-xl mb-2">
                 Convite gerado
               </Text>
               <Text className="font-hanken text-muted text-[15px] leading-[22px] text-center mb-5">
@@ -152,7 +152,7 @@ export function InviteModal({
                 className="w-full items-center py-4 rounded-2xl mb-2"
                 style={{ backgroundColor: 'rgba(17,55,92,0.06)' }}
               >
-                <Text selectable className="font-hanken-extrabold text-navy text-[26px] tracking-widest">
+                <Text selectable className="font-hanken-extrabold text-heading text-[26px] tracking-widest">
                   {created.code}
                 </Text>
               </View>
@@ -163,10 +163,10 @@ export function InviteModal({
                 accessibilityRole="button"
                 accessibilityLabel="Compartilhar convite"
                 onPress={share}
-                className="w-full min-h-[56px] rounded-2xl flex-row items-center justify-center gap-2 bg-navy active:opacity-90"
+                className="w-full min-h-[56px] rounded-2xl flex-row items-center justify-center gap-2 bg-primary active:opacity-90"
               >
                 <MaterialIcons name="share" size={21} color="#FFFFFF" />
-                <Text className="font-hanken-bold text-base text-white">Compartilhar convite</Text>
+                <Text className="font-hanken-bold text-base text-onPrimary">Compartilhar convite</Text>
               </Pressable>
               <View className="w-full">
                 <CancelButton label="Concluído" onPress={onClose} />
@@ -174,11 +174,11 @@ export function InviteModal({
             </View>
           ) : (
             <>
-              <Text accessibilityRole="header" className="font-hanken-extrabold text-navy text-xl mb-1">
+              <Text accessibilityRole="header" className="font-hanken-extrabold text-heading text-xl mb-1">
                 Convidar para o círculo
               </Text>
               <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
-                <Text className="font-hanken-medium text-navy text-[15px] mt-4 mb-2">Quem é a pessoa</Text>
+                <Text className="font-hanken-medium text-heading text-[15px] mt-4 mb-2">Quem é a pessoa</Text>
                 <View className="flex-row flex-wrap gap-2">
                   {roles.map((r) => (
                     <Chip key={r} label={CIRCLE_ROLE_LABELS[r]} active={role === r} onPress={() => pickRole(r)} />
@@ -186,7 +186,7 @@ export function InviteModal({
                 </View>
                 <Text className="font-hanken text-muted text-sm leading-5 mt-2">{ROLE_HINTS[role]}</Text>
 
-                <Text className="font-hanken-medium text-navy text-[15px] mt-5 mb-2">
+                <Text className="font-hanken-medium text-heading text-[15px] mt-5 mb-2">
                   Relação <Text className="font-hanken text-muted">(opcional)</Text>
                 </Text>
                 <TextInput
@@ -196,7 +196,7 @@ export function InviteModal({
                   placeholderTextColor="#606E78"
                   autoCapitalize="sentences"
                   accessibilityLabel="Relação com a pessoa assistida (opcional)"
-                  className="min-h-[56px] rounded-2xl border-[1.6px] border-hairline bg-white px-4 font-hanken-medium text-base text-ink"
+                  className="min-h-[56px] rounded-2xl border-[1.6px] border-hairline bg-surface px-4 font-hanken-medium text-base text-ink"
                 />
 
                 {role === 'titular' ? (
@@ -205,7 +205,7 @@ export function InviteModal({
                   </Text>
                 ) : (
                   <>
-                    <Text className="font-hanken-medium text-navy text-[15px] mt-5 mb-1">O que ela pode fazer</Text>
+                    <Text className="font-hanken-medium text-heading text-[15px] mt-5 mb-1">O que ela pode fazer</Text>
                     {INVITE_PERMISSIONS.filter((p) => grantable.includes(p)).map((p) => {
                       const checked = permissions.includes(p)
                       return (
@@ -219,7 +219,7 @@ export function InviteModal({
                         >
                           <View
                             className={`w-7 h-7 rounded-lg items-center justify-center border-2 ${
-                              checked ? 'bg-navy border-navy' : 'bg-white border-hairline'
+                              checked ? 'bg-primary border-primary' : 'bg-surface border-hairline'
                             }`}
                           >
                             {checked ? <MaterialIcons name="check" size={20} color="#FFFFFF" /> : null}
@@ -253,14 +253,14 @@ export function InviteModal({
                 accessibilityState={{ busy: submitting, disabled: submitting }}
                 disabled={submitting}
                 onPress={handleCreate}
-                className="min-h-[56px] rounded-2xl flex-row items-center justify-center gap-2 bg-navy mt-4 active:opacity-90"
+                className="min-h-[56px] rounded-2xl flex-row items-center justify-center gap-2 bg-primary mt-4 active:opacity-90"
               >
                 {submitting ? (
                   <ActivityIndicator size="small" color="#FFFFFF" />
                 ) : (
                   <MaterialIcons name="person-add" size={21} color="#FFFFFF" />
                 )}
-                <Text className="font-hanken-bold text-base text-white">Gerar convite</Text>
+                <Text className="font-hanken-bold text-base text-onPrimary">Gerar convite</Text>
               </Pressable>
               <CancelButton minHeight={56} onPress={onClose} />
             </>

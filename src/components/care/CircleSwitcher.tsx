@@ -22,7 +22,7 @@ export function CircleSwitcher({
 
   return (
     <View className="mb-4">
-    <Text accessibilityRole="header" className="font-hanken-bold text-navy text-lg mb-2">
+    <Text accessibilityRole="header" className="font-hanken-bold text-heading text-lg mb-2">
       Meus círculos
     </Text>
     <ScrollView
@@ -69,7 +69,7 @@ export function CircleSwitcher({
           style={{ borderColor: '#11375C' }}
         >
           <MaterialIcons name="add" size={18} color="#11375C" />
-          <Text className="font-hanken-bold text-[15px] text-navy">Adicionar</Text>
+          <Text className="font-hanken-bold text-[15px] text-heading">Adicionar</Text>
         </Pressable>
       ) : null}
     </ScrollView>

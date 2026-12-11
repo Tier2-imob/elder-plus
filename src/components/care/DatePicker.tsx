@@ -36,7 +36,7 @@ export function DatePicker({
         >
           <MaterialIcons name="chevron-left" size={24} color="#11375C" />
         </Pressable>
-        <Text accessibilityRole="header" className="font-hanken-bold text-navy text-base">
+        <Text accessibilityRole="header" className="font-hanken-bold text-heading text-base">
           {MONTH_NAMES[month]} {year}
         </Text>
         <Pressable

@@ -1,7 +1,6 @@
 import { memo, useEffect, useMemo, useRef, useState } from 'react'
 import {
   FlatList,
-  Modal,
   Pressable,
   Text,
   TextInput,
@@ -13,6 +12,7 @@ import {
 import { joinTime, parseWheelEntry, splitTime } from '@/services/time-input'
 
 import { ModalSheet } from './TaskPickers'
+import { Modal } from '@/theme/theme-context'
 
 const ITEM_H = 52
 const ROWS = 5 // rows in view: the chosen one in the middle, two above and two below
@@ -48,11 +48,11 @@ export function TimePickerModal({
   return (
     <Modal transparent visible animationType="fade" onRequestClose={onClose}>
       <ModalSheet onClose={onClose} maxHeight="92%">
-        <Text className="font-hanken-extrabold text-navy text-lg">{title}</Text>
+        <Text className="font-hanken-extrabold text-heading text-lg">{title}</Text>
 
         <View className="flex-row items-center mt-2" style={{ height: ITEM_H * ROWS }}>
           <Wheel label="Hora" count={24} value={hour} onChange={setHour} />
-          <Text className="font-hanken-extrabold text-navy text-4xl px-1" style={{ marginTop: -4 }}>
+          <Text className="font-hanken-extrabold text-heading text-4xl px-1" style={{ marginTop: -4 }}>
             :
           </Text>
           <Wheel label="Minuto" count={60} value={minute} onChange={setMinute} />
@@ -65,15 +65,15 @@ export function TimePickerModal({
             onPress={onClose}
             className="flex-1 min-h-[48px] items-center justify-center rounded-2xl bg-terracotta active:opacity-80"
           >
-            <Text className="font-hanken-bold text-base text-white">Cancelar</Text>
+            <Text className="font-hanken-bold text-base text-onPrimary">Cancelar</Text>
           </Pressable>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={`Confirmar ${shown}`}
             onPress={() => onPick(shown)}
-            className="flex-1 min-h-[48px] items-center justify-center rounded-2xl bg-navy active:opacity-90"
+            className="flex-1 min-h-[48px] items-center justify-center rounded-2xl bg-primary active:opacity-90"
           >
-            <Text className="font-hanken-bold text-base text-white">Confirmar</Text>
+            <Text className="font-hanken-bold text-base text-onPrimary">Confirmar</Text>
           </Pressable>
         </View>
       </ModalSheet>

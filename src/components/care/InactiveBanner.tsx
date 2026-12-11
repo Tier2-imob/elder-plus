@@ -41,7 +41,7 @@ export function InactiveBanner({
     >
       <View className="flex-row items-center gap-3 mb-2">
         <MaterialIcons name="pause-circle-outline" size={26} color="#9F4E2E" />
-        <Text accessibilityRole="header" className="flex-1 font-hanken-extrabold text-[#9F4E2E] text-lg">
+        <Text accessibilityRole="header" className="flex-1 font-hanken-extrabold text-notice text-lg">
           Círculo inativo{sinceLabel ? ` desde ${sinceLabel}` : ''}
         </Text>
       </View>
@@ -65,14 +65,14 @@ export function InactiveBanner({
           accessibilityState={{ busy, disabled: busy }}
           disabled={busy}
           onPress={reactivate}
-          className="min-h-[56px] flex-row items-center justify-center gap-2 rounded-2xl mt-4 bg-navy active:opacity-90"
+          className="min-h-[56px] flex-row items-center justify-center gap-2 rounded-2xl mt-4 bg-primary active:opacity-90"
         >
           {busy ? (
             <ActivityIndicator size="small" color="#FFFFFF" />
           ) : (
             <MaterialIcons name="play-circle-outline" size={22} color="#FFFFFF" />
           )}
-          <Text className="font-hanken-bold text-base text-white">Reativar círculo</Text>
+          <Text className="font-hanken-bold text-base text-onPrimary">Reativar círculo</Text>
         </Pressable>
       ) : null}
     </View>

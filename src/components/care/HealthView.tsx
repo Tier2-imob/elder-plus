@@ -26,13 +26,13 @@ const DOSE_META: Record<MedicationDoseState, { label: string; color: string; bg:
 const HISTORY_LIMIT = 4
 
 function SectionTitle({ children }: { children: string }) {
-  return <Text accessibilityRole="header" className="font-hanken-bold text-navy text-2xl mb-4">{children}</Text>
+  return <Text accessibilityRole="header" className="font-hanken-bold text-heading text-2xl mb-4">{children}</Text>
 }
 
 function SummaryRow({ label, value, warn = false }: { label: string; value: number; warn?: boolean }) {
   return (
     <View className="flex-row items-center justify-between">
-      <Text className="font-hanken text-white/70 text-sm flex-1 mr-3">{label}</Text>
+      <Text className="font-hanken text-onPrimary/70 text-sm flex-1 mr-3">{label}</Text>
       <Text className="font-hanken-bold text-sm" style={{ color: warn ? '#FFB59A' : '#FDF9F6' }}>
         {value}
       </Text>
@@ -89,9 +89,9 @@ function MedicationCard({
   const daysLeft = medication.dailyUnits > 0 ? Math.floor(medication.stock / medication.dailyUnits) : null
 
   return (
-    <View className="rounded-3xl border border-hairline bg-white p-5 mb-4">
+    <View className="rounded-3xl border border-hairline bg-surface p-5 mb-4">
       <View className="flex-row items-center justify-between mb-2">
-        <Text className="font-hanken-extrabold text-navy text-[17px] leading-6 flex-1 mr-3">
+        <Text className="font-hanken-extrabold text-heading text-[17px] leading-6 flex-1 mr-3">
           {medication.name}
         </Text>
         <View className="px-2.5 py-1 rounded-full mr-2" style={{ backgroundColor: badge.bg }}>
@@ -150,7 +150,7 @@ function MedicationCard({
       ) : null}
 
       {/* Doses de hoje */}
-      <Text className="font-hanken-bold text-navy text-[13px] mt-2 mb-2">Hoje</Text>
+      <Text className="font-hanken-bold text-heading text-[13px] mt-2 mb-2">Hoje</Text>
       <View className="gap-2 mb-4">
         {medication.slots.length === 0 ? (
           <Text className="font-hanken text-muted text-[14px] leading-5">
@@ -206,10 +206,10 @@ function MedicationCard({
                     accessibilityRole="button"
                     accessibilityLabel={`Registrar dose das ${time} como tomada`}
                     onPress={() => onRecordDose(time, true)}
-                    className="min-h-[40px] px-3.5 rounded-xl flex-row items-center justify-center gap-1 bg-navy active:opacity-90"
+                    className="min-h-[40px] px-3.5 rounded-xl flex-row items-center justify-center gap-1 bg-primary active:opacity-90"
                   >
                     <MaterialIcons name="check" size={15} color="#FFFFFF" />
-                    <Text className="font-hanken-bold text-xs text-white">Tomei</Text>
+                    <Text className="font-hanken-bold text-xs text-onPrimary">Tomei</Text>
                   </Pressable>
                 </>
               )}
@@ -281,15 +281,15 @@ export function HealthView({
   return (
     <View>
       {/* Relatório semanal */}
-      <View className="rounded-3xl bg-navy p-5 mb-6">
+      <View className="rounded-3xl bg-primary p-5 mb-6">
         <View className="flex-row items-center gap-2 mb-4">
           <MaterialIcons name="insights" size={18} color="#FDF9F6" />
-          <Text className="font-hanken-bold text-offwhite text-base">Resumo da semana</Text>
+          <Text className="font-hanken-bold text-onPrimary text-base">Resumo da semana</Text>
         </View>
         <View className="gap-2.5">
           <View className="flex-row items-center justify-between">
-            <Text className="font-hanken text-white/70 text-sm">Medicações tomadas</Text>
-            <Text className="font-hanken-bold text-offwhite text-sm">
+            <Text className="font-hanken text-onPrimary/70 text-sm">Medicações tomadas</Text>
+            <Text className="font-hanken-bold text-onPrimary text-sm">
               {medsAdherence === null ? '—' : `${medsAdherence}%`}
             </Text>
           </View>
@@ -297,7 +297,7 @@ export function HealthView({
 
         <View className="h-px my-3.5" style={{ backgroundColor: 'rgba(255,255,255,0.15)' }} />
 
-        <Text className="font-hanken-bold text-offwhite text-sm mb-2.5">Tarefas da semana</Text>
+        <Text className="font-hanken-bold text-onPrimary text-sm mb-2.5">Tarefas da semana</Text>
         <View className="gap-2.5">
           <SummaryRow label="Programadas" value={weekSummary.scheduled} />
           <SummaryRow label="Concluídas" value={weekSummary.done} />
@@ -329,10 +329,10 @@ export function HealthView({
           accessibilityRole="button"
           accessibilityLabel="Adicionar medicamento"
           onPress={onAddMedication}
-          className="min-h-[56px] rounded-2xl flex-row items-center justify-center gap-2 bg-navy mb-4 active:opacity-90"
+          className="min-h-[56px] rounded-2xl flex-row items-center justify-center gap-2 bg-primary mb-4 active:opacity-90"
         >
           <MaterialIcons name="add" size={20} color="#FFFFFF" />
-          <Text className="font-hanken-bold text-base text-white">Adicionar medicamento</Text>
+          <Text className="font-hanken-bold text-base text-onPrimary">Adicionar medicamento</Text>
         </Pressable>
       )}
 
@@ -343,8 +343,8 @@ export function HealthView({
       {medicationsLoading && medications.length === 0 ? (
         <Text className="font-hanken text-muted text-sm px-1 py-4">Carregando medicamentos…</Text>
       ) : medications.length === 0 ? (
-        <View className="flex-row items-center gap-3.5 p-3.5 rounded-2xl border border-hairline bg-white">
-          <View className="w-[46px] h-[46px] rounded-2xl items-center justify-center bg-navy/10">
+        <View className="flex-row items-center gap-3.5 p-3.5 rounded-2xl border border-hairline bg-surface">
+          <View className="w-[46px] h-[46px] rounded-2xl items-center justify-center bg-primary/10">
             <MaterialIcons name="medication" size={22} color="#11375C" />
           </View>
           <Text className="font-hanken text-muted text-[13px] flex-1">
@@ -364,7 +364,7 @@ export function HealthView({
           ].filter((section) => section.list.length > 0)
           return sections.map((section) => (
             <View key={section.key}>
-              <Text accessibilityRole="header" className="font-hanken-bold text-navy text-lg mb-3 mt-1">
+              <Text accessibilityRole="header" className="font-hanken-bold text-heading text-lg mb-3 mt-1">
                 {section.title}
               </Text>
               {section.list.map((medication) => (

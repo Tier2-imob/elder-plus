@@ -3,7 +3,6 @@ import { useState } from 'react'
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
-  Modal,
   Platform,
   Pressable,
   Text,
@@ -14,6 +13,7 @@ import {
 import { FieldError, FieldLabel, ModalSheet } from '@/components/care/TaskPickers'
 import { isDuplicatePhone } from '@/services/emergency-contacts'
 import { formatPhone, maskInput, maskPhone, parsePhone } from '@/services/person-data'
+import { Modal } from '@/theme/theme-context'
 
 type Contact = { id: string; name: string; phone: string; relation: string }
 
@@ -97,7 +97,7 @@ export function EmergencyContactModal({
         <ModalSheet onClose={onClose}>
           <View className="flex-row items-center gap-2">
             <MaterialIcons name="emergency" size={22} color="#C0392B" />
-            <Text accessibilityRole="header" className="font-hanken-extrabold text-navy text-lg">
+            <Text accessibilityRole="header" className="font-hanken-extrabold text-heading text-lg">
               {editing ? 'Editar contato de emergência' : 'Novo contato de emergência'}
             </Text>
           </View>
@@ -111,7 +111,7 @@ export function EmergencyContactModal({
             autoFocus
             accessibilityLabel="Nome do contato"
             accessibilityHint={attempted ? nameError : undefined}
-            className={`min-h-[52px] rounded-2xl border-[1.6px] ${attempted && nameError ? 'border-terracotta' : 'border-hairline'} bg-white px-4 font-hanken-medium text-[15px] text-ink`}
+            className={`min-h-[52px] rounded-2xl border-[1.6px] ${attempted && nameError ? 'border-terracotta' : 'border-hairline'} bg-surface px-4 font-hanken-medium text-[15px] text-ink`}
           />
           <FieldError message={attempted ? nameError : undefined} />
 
@@ -125,7 +125,7 @@ export function EmergencyContactModal({
             textContentType="telephoneNumber"
             accessibilityLabel="Telefone do contato, com DDD"
             accessibilityHint={attempted ? phoneError : undefined}
-            className={`min-h-[52px] rounded-2xl border-[1.6px] ${attempted && phoneError ? 'border-terracotta' : 'border-hairline'} bg-white px-4 font-hanken-medium text-[15px] text-ink`}
+            className={`min-h-[52px] rounded-2xl border-[1.6px] ${attempted && phoneError ? 'border-terracotta' : 'border-hairline'} bg-surface px-4 font-hanken-medium text-[15px] text-ink`}
           />
           <FieldError message={attempted ? phoneError : undefined} />
 
@@ -139,7 +139,7 @@ export function EmergencyContactModal({
             returnKeyType="done"
             onSubmitEditing={submit}
             accessibilityLabel="Quem é a pessoa (opcional)"
-            className="min-h-[52px] rounded-2xl border-[1.6px] border-hairline bg-white px-4 font-hanken-medium text-[15px] text-ink"
+            className="min-h-[52px] rounded-2xl border-[1.6px] border-hairline bg-surface px-4 font-hanken-medium text-[15px] text-ink"
           />
 
           {error ? (
@@ -153,14 +153,14 @@ export function EmergencyContactModal({
             accessibilityLabel={editing ? 'Salvar contato' : 'Cadastrar contato'}
             disabled={busy}
             onPress={submit}
-            className="min-h-[52px] rounded-2xl flex-row items-center justify-center gap-2 bg-navy mt-5 active:opacity-90"
+            className="min-h-[52px] rounded-2xl flex-row items-center justify-center gap-2 bg-primary mt-5 active:opacity-90"
           >
             {busy ? (
               <ActivityIndicator size="small" color="#FFFFFF" />
             ) : (
               <MaterialIcons name={editing ? 'check' : 'add'} size={19} color="#FFFFFF" />
             )}
-            <Text className="font-hanken-bold text-base text-white">{editing ? 'Salvar' : 'Cadastrar'}</Text>
+            <Text className="font-hanken-bold text-base text-onPrimary">{editing ? 'Salvar' : 'Cadastrar'}</Text>
           </Pressable>
 
           <Pressable

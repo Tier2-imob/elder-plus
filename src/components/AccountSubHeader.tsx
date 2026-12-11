@@ -17,11 +17,11 @@ export function AccountSubHeader({
         accessibilityRole="button"
         accessibilityLabel="Voltar"
         onPress={onBack}
-        className="w-14 h-14 rounded-full items-center justify-center bg-white border border-hairline mb-7 active:opacity-70"
+        className="w-14 h-14 rounded-full items-center justify-center bg-surface border border-hairline mb-7 active:opacity-70"
       >
         <MaterialIcons name="arrow-back" size={22} color="#11375C" />
       </Pressable>
-      <Text accessibilityRole="header" className="font-hanken-extrabold text-navy text-[28px] leading-[34px] mb-2">
+      <Text accessibilityRole="header" className="font-hanken-extrabold text-heading text-[28px] leading-[34px] mb-2">
         {title}
       </Text>
       {description ? (

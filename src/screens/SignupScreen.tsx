@@ -110,32 +110,32 @@ export function SignupScreen({
   }
 
   return (
-    <View className="flex-1 bg-offwhite w-full h-full">
+    <View className="flex-1 bg-page w-full h-full">
       <View className="px-6" style={{ paddingTop: topInset + 16 }}>
         <View className="flex-row items-center justify-between mb-7">
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Voltar"
             onPress={onBack}
-            className="w-[42px] h-[42px] rounded-full items-center justify-center bg-white border border-hairline active:opacity-70"
+            className="w-[42px] h-[42px] rounded-full items-center justify-center bg-surface border border-hairline active:opacity-70"
           >
             <MaterialIcons name="arrow-back" size={20} color="#11375C" />
           </Pressable>
 
-          <View className={`flex-row items-center gap-1.5 rounded-full px-3 py-1.5 ${isNavy ? "bg-navy/10" : "bg-terracotta/10"}`}>
+          <View className={`flex-row items-center gap-1.5 rounded-full px-3 py-1.5 ${isNavy ? "bg-primary/10" : "bg-terracotta/10"}`}>
             <View className="w-[7px] h-[7px] rounded-full bg-terracotta" />
-            <Text className={`font-hanken-medium text-[12px] ${isNavy ? "text-navy" : "text-[#9F4E2E]"}`}>
+            <Text className={`font-hanken-medium text-[12px] ${isNavy ? "text-heading" : "text-notice"}`}>
               {context.label}
             </Text>
           </View>
         </View>
 
-        <Text className="font-hanken-extrabold text-navy text-2xl leading-8 mb-2.5">Como podemos te chamar?</Text>
+        <Text className="font-hanken-extrabold text-heading text-2xl leading-8 mb-2.5">Como podemos te chamar?</Text>
         <Text className="font-hanken text-muted text-sm leading-5 mb-7 max-w-[280px]">
           Usamos seu nome para personalizar sua experiência. O resto do perfil você completa quando quiser.
         </Text>
 
-        <Text className="font-hanken-medium text-navy text-xs mb-2">Seu nome</Text>
+        <Text className="font-hanken-medium text-heading text-xs mb-2">Seu nome</Text>
         <TextInput
           value={name}
           onChangeText={setName}
@@ -150,7 +150,7 @@ export function SignupScreen({
           onSubmitEditing={() => emailRef.current?.focus()}
           accessibilityLabel="Seu nome"
           accessibilityHint={nameError}
-          className={`min-h-[56px] rounded-2xl border-[1.6px] ${nameError ? "border-terracotta" : "border-hairline"} bg-white px-4 font-hanken-medium text-[15.5px] text-ink`}
+          className={`min-h-[56px] rounded-2xl border-[1.6px] ${nameError ? "border-terracotta" : "border-hairline"} bg-surface px-4 font-hanken-medium text-[15.5px] text-ink`}
         />
         {nameError ? (
           <Text className="font-hanken-medium text-terracottaDark text-xs mt-2">{nameError}</Text>
@@ -158,7 +158,7 @@ export function SignupScreen({
           <Text className="font-hanken text-muted text-xs mt-2">{context.nameHint}</Text>
         )}
 
-        <Text className="font-hanken-medium text-navy text-xs mb-2 mt-5">Seu e-mail</Text>
+        <Text className="font-hanken-medium text-heading text-xs mb-2 mt-5">Seu e-mail</Text>
         <TextInput
           ref={emailRef}
           value={email}
@@ -176,11 +176,11 @@ export function SignupScreen({
           onSubmitEditing={() => passwordRef.current?.focus()}
           accessibilityLabel="Seu e-mail"
           accessibilityHint={emailError}
-          className={`min-h-[56px] rounded-2xl border-[1.6px] ${emailError ? "border-terracotta" : "border-hairline"} bg-white px-4 font-hanken-medium text-[15.5px] text-ink`}
+          className={`min-h-[56px] rounded-2xl border-[1.6px] ${emailError ? "border-terracotta" : "border-hairline"} bg-surface px-4 font-hanken-medium text-[15.5px] text-ink`}
         />
         {emailError ? <Text className="font-hanken-medium text-terracottaDark text-xs mt-2">{emailError}</Text> : null}
 
-        <Text className="font-hanken-medium text-navy text-xs mb-2 mt-5">Sua senha</Text>
+        <Text className="font-hanken-medium text-heading text-xs mb-2 mt-5">Sua senha</Text>
         <PasswordInput
           ref={passwordRef}
           value={password}
@@ -194,14 +194,14 @@ export function SignupScreen({
           onSubmitEditing={handleContinue}
           accessibilityLabel="Sua senha"
           accessibilityHint={passwordError}
-          className={`min-h-[56px] rounded-2xl border-[1.6px] ${passwordError ? "border-terracotta" : "border-hairline"} bg-white px-4 font-hanken-medium text-[15.5px] text-ink`}
+          className={`min-h-[56px] rounded-2xl border-[1.6px] ${passwordError ? "border-terracotta" : "border-hairline"} bg-surface px-4 font-hanken-medium text-[15.5px] text-ink`}
         />
         {passwordError ? (
           <Text className="font-hanken-medium text-terracottaDark text-xs mt-2">{passwordError}</Text>
         ) : null}
 
         {/* Contato de emergência (opcional): vazio, a conta nasce como se a pessoa tivesse optado por não dar. */}
-        <Text className="font-hanken-medium text-navy text-xs mb-1 mt-6">
+        <Text className="font-hanken-medium text-heading text-xs mb-1 mt-6">
           Contato de emergência <Text className="font-hanken text-muted">(opcional)</Text>
         </Text>
         <Text className="font-hanken text-muted text-xs leading-[17px] mb-3">
@@ -215,7 +215,7 @@ export function SignupScreen({
           autoCapitalize="words"
           returnKeyType="next"
           accessibilityLabel="Nome do contato de emergência (opcional)"
-          className="min-h-[56px] rounded-2xl border-[1.6px] border-hairline bg-white px-4 font-hanken-medium text-[15.5px] text-ink"
+          className="min-h-[56px] rounded-2xl border-[1.6px] border-hairline bg-surface px-4 font-hanken-medium text-[15.5px] text-ink"
         />
         <TextInput
           value={emergencyPhone}
@@ -226,7 +226,7 @@ export function SignupScreen({
           returnKeyType="done"
           accessibilityLabel="Telefone do contato de emergência, com DDD (opcional)"
           accessibilityHint={attempted ? emergencyError : undefined}
-          className={`min-h-[56px] rounded-2xl border-[1.6px] ${attempted && emergencyError ? "border-terracotta" : "border-hairline"} bg-white px-4 font-hanken-medium text-[15.5px] text-ink mt-2`}
+          className={`min-h-[56px] rounded-2xl border-[1.6px] ${attempted && emergencyError ? "border-terracotta" : "border-hairline"} bg-surface px-4 font-hanken-medium text-[15.5px] text-ink mt-2`}
         />
         {attempted && emergencyError ? (
           <Text className="font-hanken-medium text-terracottaDark text-xs mt-2">{emergencyError}</Text>
@@ -244,10 +244,10 @@ export function SignupScreen({
           disabled={submitting}
           onPress={handleContinue}
           className={`min-h-[56px] rounded-2xl flex-row items-center justify-center gap-2.5 ${
-            canContinue ? "bg-navy active:opacity-90" : "bg-hairline"
+            canContinue ? "bg-primary active:opacity-90" : "bg-hairline"
           }`}
         >
-          <Text className={`font-hanken-bold text-base ${canContinue ? "text-white" : "text-terracottaDark"}`}>Continuar</Text>
+          <Text className={`font-hanken-bold text-base ${canContinue ? "text-onPrimary" : "text-terracottaDark"}`}>Continuar</Text>
           {submitting ? (
             <ActivityIndicator size="small" color={canContinue ? "#FFFFFF" : "#606E78"} />
           ) : (
@@ -267,10 +267,10 @@ export function SignupScreen({
           accessibilityHint={accepted ? undefined : "Aceite os Termos de Uso e a Política de Privacidade antes"}
           disabled={submitting}
           onPress={handleGoogle}
-          className="min-h-[56px] rounded-2xl flex-row items-center justify-center gap-2.5 border border-hairline bg-white active:opacity-70"
+          className="min-h-[56px] rounded-2xl flex-row items-center justify-center gap-2.5 border border-hairline bg-surface active:opacity-70"
         >
           <MaterialIcons name="account-circle" size={20} color="#11375C" />
-          <Text className="font-hanken-bold text-navy text-base">Continuar com Google</Text>
+          <Text className="font-hanken-bold text-heading text-base">Continuar com Google</Text>
         </Pressable>
 
         <Pressable
@@ -282,7 +282,7 @@ export function SignupScreen({
         >
           <View
             className={`w-[22px] h-[22px] rounded-[7px] items-center justify-center border-[1.6px] mt-px ${
-              accepted ? "bg-navy border-navy" : termsError ? "bg-white border-terracotta" : "bg-white border-hairline"
+              accepted ? "bg-primary border-primary" : termsError ? "bg-surface border-terracotta" : "bg-surface border-hairline"
             }`}
           >
             {accepted ? <MaterialIcons name="check" size={15} color="#FFFFFF" /> : null}

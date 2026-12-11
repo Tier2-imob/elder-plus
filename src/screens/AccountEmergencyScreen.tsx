@@ -32,7 +32,7 @@ export function AccountEmergencyScreen({
   const canAdd = canAddContact(contacts.length)
 
   return (
-    <View className="flex-1 bg-offwhite">
+    <View className="flex-1 bg-page">
       <ScrollView contentContainerStyle={{ paddingTop: topInset + 16, paddingHorizontal: 24, paddingBottom: 32 }}>
         <AccountSubHeader
           title="Contato de emergência"
@@ -46,14 +46,14 @@ export function AccountEmergencyScreen({
           contacts.map((contact) => (
             <View
               key={contact.id}
-              className="flex-row items-center gap-3 rounded-2xl border border-hairline bg-white px-4 py-3 mb-2"
+              className="flex-row items-center gap-3 rounded-2xl border border-hairline bg-surface px-4 py-3 mb-2"
               style={{ minHeight: 68 }}
             >
               <View className="w-10 h-10 rounded-full items-center justify-center" style={{ backgroundColor: 'rgba(192,57,43,0.1)' }}>
                 <MaterialIcons name="emergency" size={20} color="#C0392B" />
               </View>
               <View className="flex-1">
-                <Text className="font-hanken-bold text-navy text-[16px]" numberOfLines={1}>
+                <Text className="font-hanken-bold text-heading text-[16px]" numberOfLines={1}>
                   {contact.name}
                 </Text>
                 <Text className="font-hanken text-[14px]" style={{ color: '#606E78' }} numberOfLines={1}>
@@ -84,7 +84,7 @@ export function AccountEmergencyScreen({
           style={{ borderColor: '#11375C', backgroundColor: 'rgba(17,55,92,0.04)', opacity: canAdd ? 1 : 0.5 }}
         >
           <MaterialIcons name="add" size={20} color="#11375C" />
-          <Text className="font-hanken-bold text-base text-navy">Adicionar contato</Text>
+          <Text className="font-hanken-bold text-base text-heading">Adicionar contato</Text>
         </Pressable>
         {!canAdd ? (
           <Text className="font-hanken text-muted text-[13px] text-center mt-2">

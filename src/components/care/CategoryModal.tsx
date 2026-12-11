@@ -3,7 +3,6 @@ import { useState } from 'react'
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
-  Modal,
   Platform,
   Pressable,
   Text,
@@ -15,6 +14,7 @@ import { CATEGORY_NAME_MAX, validateCategoryName } from '@/services/task-categor
 
 import { FieldError, FieldLabel, ModalSheet } from './TaskPickers'
 import { CUSTOM_CATEGORY_COLORS, TASK_CATEGORIES } from './types'
+import { Modal } from '@/theme/theme-context'
 
 type Category = { id: string; label: string; color: string }
 
@@ -88,7 +88,7 @@ export function CategoryModal({
     <Modal transparent visible animationType="fade" onRequestClose={onClose}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} className="flex-1">
         <ModalSheet onClose={onClose}>
-          <Text accessibilityRole="header" className="font-hanken-extrabold text-navy text-lg mb-1">
+          <Text accessibilityRole="header" className="font-hanken-extrabold text-heading text-lg mb-1">
             {editing ? 'Editar categoria' : 'Nova categoria'}
           </Text>
 
@@ -104,7 +104,7 @@ export function CategoryModal({
             onSubmitEditing={submit}
             accessibilityLabel="Nome da categoria"
             accessibilityHint={attempted ? nameError : undefined}
-            className={`min-h-[52px] rounded-2xl border-[1.6px] ${attempted && nameError ? 'border-terracotta' : 'border-hairline'} bg-white px-4 font-hanken-medium text-[15px] text-ink`}
+            className={`min-h-[52px] rounded-2xl border-[1.6px] ${attempted && nameError ? 'border-terracotta' : 'border-hairline'} bg-surface px-4 font-hanken-medium text-[15px] text-ink`}
           />
           <FieldError message={attempted ? nameError : undefined} />
 
@@ -137,14 +137,14 @@ export function CategoryModal({
             accessibilityLabel={editing ? 'Salvar categoria' : 'Criar categoria'}
             disabled={busy}
             onPress={submit}
-            className="min-h-[52px] rounded-2xl flex-row items-center justify-center gap-2 bg-navy mt-5 active:opacity-90"
+            className="min-h-[52px] rounded-2xl flex-row items-center justify-center gap-2 bg-primary mt-5 active:opacity-90"
           >
             {busy ? (
               <ActivityIndicator size="small" color="#FFFFFF" />
             ) : (
               <MaterialIcons name={editing ? 'check' : 'add'} size={19} color="#FFFFFF" />
             )}
-            <Text className="font-hanken-bold text-base text-white">{editing ? 'Salvar' : 'Criar'}</Text>
+            <Text className="font-hanken-bold text-base text-onPrimary">{editing ? 'Salvar' : 'Criar'}</Text>
           </Pressable>
 
           {/* Always there, so the way out is obvious: it deletes the category being edited, and in a

@@ -19,7 +19,7 @@ export function ConnectionErrorCard({
     >
       <View className="flex-row items-center gap-3 mb-2">
         <MaterialIcons name="wifi-off" size={26} color="#9F4E2E" />
-        <Text accessibilityRole="header" className="flex-1 font-hanken-extrabold text-[#9F4E2E] text-lg">
+        <Text accessibilityRole="header" className="flex-1 font-hanken-extrabold text-notice text-lg">
           Sem conexão
         </Text>
       </View>
@@ -34,10 +34,10 @@ export function ConnectionErrorCard({
         accessibilityRole="button"
         accessibilityLabel="Tentar de novo"
         onPress={onRetry}
-        className="min-h-[56px] flex-row items-center justify-center gap-2 rounded-2xl mt-4 bg-navy active:opacity-90"
+        className="min-h-[56px] flex-row items-center justify-center gap-2 rounded-2xl mt-4 bg-primary active:opacity-90"
       >
         <MaterialIcons name="refresh" size={22} color="#FFFFFF" />
-        <Text className="font-hanken-bold text-base text-white">Tentar de novo</Text>
+        <Text className="font-hanken-bold text-base text-onPrimary">Tentar de novo</Text>
       </Pressable>
     </View>
   )

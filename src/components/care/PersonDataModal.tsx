@@ -3,7 +3,6 @@ import { useState } from 'react'
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
-  Modal,
   Platform,
   Pressable,
   ScrollView,
@@ -14,6 +13,7 @@ import {
 import { DiscardChangesPanel } from './DiscardChanges'
 import { PersonFields, toFormValues, usePersonForm, type PersonFormData } from './PersonFields'
 import { CancelButton, ModalSheet } from './TaskPickers'
+import { Modal } from '@/theme/theme-context'
 
 /**
  * "Dados da pessoa": edits the assisted person's name, birth date and phone. It opens with the
@@ -66,7 +66,7 @@ export function PersonDataModal({
             <DiscardChangesPanel onKeepEditing={() => setConfirmLeave(false)} onDiscard={onClose} />
           ) : (
             <>
-              <Text accessibilityRole="header" className="font-hanken-extrabold text-navy text-xl">
+              <Text accessibilityRole="header" className="font-hanken-extrabold text-heading text-xl">
                 Dados da pessoa
               </Text>
               <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
@@ -89,14 +89,14 @@ export function PersonDataModal({
                 accessibilityState={{ busy: submitting, disabled: submitting }}
                 disabled={submitting}
                 onPress={save}
-                className="min-h-[56px] rounded-2xl flex-row items-center justify-center gap-2 bg-navy mt-4 active:opacity-90"
+                className="min-h-[56px] rounded-2xl flex-row items-center justify-center gap-2 bg-primary mt-4 active:opacity-90"
               >
                 {submitting ? (
                   <ActivityIndicator size="small" color="#FFFFFF" />
                 ) : (
                   <MaterialIcons name="check" size={21} color="#FFFFFF" />
                 )}
-                <Text className="font-hanken-bold text-base text-white">Salvar</Text>
+                <Text className="font-hanken-bold text-base text-onPrimary">Salvar</Text>
               </Pressable>
               <View>
                 <CancelButton onPress={requestLeave} />

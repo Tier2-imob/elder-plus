@@ -1,10 +1,16 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 import { useState } from 'react'
-import { Modal, Pressable, ScrollView, Text, View } from 'react-native'
+import {
+  Pressable,
+  ScrollView,
+  Text,
+  View,
+} from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { CountBadge, NotesBoard } from '@/components/care/NotesBoard'
 import { useCircleNotes, useHasMural } from '@/state/circle-notes-context'
+import { Modal } from '@/theme/theme-context'
 
 /**
  * The mural's floating icon: top-right, level with the "Minha conta" button on the left, on every main
@@ -25,7 +31,7 @@ export function NotesFloatingButton() {
           accessibilityRole="button"
           accessibilityLabel={unread.total > 0 ? `Mural de recados, ${unread.total} novos` : 'Mural de recados'}
           onPress={() => setOpen(true)}
-          className="w-12 h-12 items-center justify-center rounded-full bg-navy active:opacity-85"
+          className="w-12 h-12 items-center justify-center rounded-full bg-primary active:opacity-85"
           style={{ elevation: 3, shadowColor: '#000', shadowOpacity: 0.12, shadowRadius: 6, shadowOffset: { width: 0, height: 2 } }}
         >
           <MaterialIcons name="forum" size={22} color="#FFFFFF" />
@@ -45,7 +51,7 @@ export function NotesFloatingButton() {
 function MuralModal({ onClose, topInset }: { onClose: () => void; topInset: number }) {
   return (
     <Modal animationType="slide" visible onRequestClose={onClose}>
-      <View className="flex-1 bg-offwhite" style={{ paddingTop: topInset + 12 }}>
+      <View className="flex-1 bg-page" style={{ paddingTop: topInset + 12 }}>
         <View className="flex-row justify-end px-5 pb-1">
           <Pressable
             accessibilityRole="button"
@@ -54,7 +60,7 @@ function MuralModal({ onClose, topInset }: { onClose: () => void; topInset: numb
             className="min-h-[48px] px-3 flex-row items-center gap-1.5 active:opacity-60"
           >
             <MaterialIcons name="close" size={22} color="#11375C" />
-            <Text className="font-hanken-bold text-navy text-base">Fechar</Text>
+            <Text className="font-hanken-bold text-heading text-base">Fechar</Text>
           </Pressable>
         </View>
         <ScrollView className="flex-1" contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: 48 }}>

@@ -38,12 +38,12 @@ function DocumentRow({
   const meta = [size, document.contentType].filter(Boolean).join(' • ')
 
   return (
-    <View className="flex-row items-center gap-3.5 p-3.5 rounded-2xl border border-hairline bg-white mb-3">
-      <View className="w-[46px] h-[46px] rounded-2xl items-center justify-center bg-navy/10">
+    <View className="flex-row items-center gap-3.5 p-3.5 rounded-2xl border border-hairline bg-surface mb-3">
+      <View className="w-[46px] h-[46px] rounded-2xl items-center justify-center bg-primary/10">
         <MaterialIcons name="insert-drive-file" size={22} color="#11375C" />
       </View>
       <View className="flex-1">
-        <Text className="font-hanken-bold text-navy text-[15px] mb-0.5" numberOfLines={1}>
+        <Text className="font-hanken-bold text-heading text-[15px] mb-0.5" numberOfLines={1}>
           {document.name}
         </Text>
         {meta.length > 0 && (
@@ -89,9 +89,9 @@ export function DocumentsScreen({
   bottomInset?: number
 }) {
   return (
-    <View className="flex-1 bg-offwhite">
+    <View className="flex-1 bg-page">
       {/* Topo com voltar + logo */}
-      <View className="px-6 pb-4 bg-offwhite" style={{ paddingTop: topInset + 16 }}>
+      <View className="px-6 pb-4 bg-page" style={{ paddingTop: topInset + 16 }}>
         <View className="flex-row items-center justify-between mb-5">
           <Pressable
             accessibilityRole="button"
@@ -106,7 +106,7 @@ export function DocumentsScreen({
           <View style={{ width: 24 }} />
         </View>
 
-        <Text className="font-hanken-extrabold text-navy text-2xl mb-1">Meus documentos</Text>
+        <Text className="font-hanken-extrabold text-heading text-2xl mb-1">Meus documentos</Text>
         <Text className="font-hanken text-muted text-sm leading-5">
           Guarde exames, receitas e outros arquivos com segurança.
         </Text>
@@ -127,22 +127,22 @@ export function DocumentsScreen({
             accessibilityLabel="Escolher arquivo"
             onPress={onPickFile}
             disabled={uploading}
-            className="flex-1 flex-row items-center justify-center gap-2 rounded-2xl bg-navy px-4 py-4 active:opacity-80"
+            className="flex-1 flex-row items-center justify-center gap-2 rounded-2xl bg-primary px-4 py-4 active:opacity-80"
             style={{ opacity: uploading ? 0.6 : 1 }}
           >
             <MaterialIcons name="upload-file" size={20} color="#FFFFFF" />
-            <Text className="font-hanken-bold text-white text-sm">Escolher arquivo</Text>
+            <Text className="font-hanken-bold text-onPrimary text-sm">Escolher arquivo</Text>
           </Pressable>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Escolher foto"
             onPress={onPickImage}
             disabled={uploading}
-            className="flex-1 flex-row items-center justify-center gap-2 rounded-2xl border border-hairline bg-white px-4 py-4 active:opacity-70"
+            className="flex-1 flex-row items-center justify-center gap-2 rounded-2xl border border-hairline bg-surface px-4 py-4 active:opacity-70"
             style={{ opacity: uploading ? 0.6 : 1 }}
           >
             <MaterialIcons name="image" size={20} color="#11375C" />
-            <Text className="font-hanken-bold text-navy text-sm">Escolher foto</Text>
+            <Text className="font-hanken-bold text-heading text-sm">Escolher foto</Text>
           </Pressable>
         </View>
 
@@ -170,7 +170,7 @@ export function DocumentsScreen({
         ) : documents.length === 0 ? (
           <View className="items-center py-12 px-6">
             <MaterialIcons name="folder-open" size={48} color="#CFD7DE" />
-            <Text className="font-hanken-bold text-[#CFD7DE] text-base mt-3 text-center">
+            <Text className="font-hanken-bold text-faint text-base mt-3 text-center">
               Nenhum documento ainda
             </Text>
             <Text className="font-hanken text-muted text-sm mt-1 text-center">

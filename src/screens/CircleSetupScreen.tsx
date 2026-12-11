@@ -64,7 +64,7 @@ function Feature({ icon, text }: { icon: keyof typeof MaterialIcons.glyphMap; te
   return (
     // items-start: with a large system font the text wraps to several lines and the icon stays on top.
     <View className="flex-row items-start gap-3.5 mb-4">
-      <View className="w-12 h-12 rounded-2xl items-center justify-center bg-navy/10">
+      <View className="w-12 h-12 rounded-2xl items-center justify-center bg-primary/10">
         <MaterialIcons name={icon} size={23} color="#11375C" />
       </View>
       <Text className="font-hanken text-ink text-base leading-6 flex-1 pt-3">{text}</Text>
@@ -93,7 +93,7 @@ function ConsentCheckbox({
     >
       <View
         className={`w-7 h-7 rounded-lg items-center justify-center border-2 ${
-          checked ? 'bg-navy border-navy' : invalid ? 'bg-white border-terracotta' : 'bg-white border-hairline'
+          checked ? 'bg-primary border-primary' : invalid ? 'bg-surface border-terracotta' : 'bg-surface border-hairline'
         }`}
       >
         {checked ? <MaterialIcons name="check" size={20} color="#FFFFFF" /> : null}
@@ -121,10 +121,10 @@ function PrimaryButton({
       accessibilityState={{ busy, disabled: busy }}
       disabled={busy}
       onPress={onPress}
-      className="min-h-[56px] rounded-2xl flex-row items-center justify-center gap-2.5 bg-navy mt-5 px-4 active:opacity-90"
+      className="min-h-[56px] rounded-2xl flex-row items-center justify-center gap-2.5 bg-primary mt-5 px-4 active:opacity-90"
     >
       {busy ? <ActivityIndicator size="small" color="#FFFFFF" /> : <MaterialIcons name={icon} size={23} color="#FFFFFF" />}
-      <Text className="font-hanken-bold text-lg text-white">{label}</Text>
+      <Text className="font-hanken-bold text-lg text-onPrimary">{label}</Text>
     </Pressable>
   )
 }
@@ -150,7 +150,7 @@ function SecondaryLink({ label, onPress }: { label: string; onPress: () => void 
       className="min-h-[56px] items-center justify-center mt-3 rounded-2xl active:opacity-70"
       style={{ backgroundColor: 'rgba(17,55,92,0.06)' }}
     >
-      <Text className="font-hanken-bold text-base text-navy">{label}</Text>
+      <Text className="font-hanken-bold text-base text-heading">{label}</Text>
     </Pressable>
   )
 }
@@ -207,13 +207,13 @@ function JoinForm({
   if (!preview) {
     return (
       <View>
-        <Text accessibilityRole="header" className="font-hanken-extrabold text-navy text-[28px] leading-[34px] mb-3">
+        <Text accessibilityRole="header" className="font-hanken-extrabold text-heading text-[28px] leading-[34px] mb-3">
           Entrar com convite
         </Text>
         <Text className="font-hanken text-muted text-[17px] leading-6 mb-6">
           Digite o código que a pessoa que cuida do círculo enviou para você.
         </Text>
-        <Text className="font-hanken-medium text-navy text-[15px] mb-2">Código do convite</Text>
+        <Text className="font-hanken-medium text-heading text-[15px] mb-2">Código do convite</Text>
         <TextInput
           value={code}
           onChangeText={setCode}
@@ -225,7 +225,7 @@ function JoinForm({
           returnKeyType="go"
           onSubmitEditing={lookup}
           accessibilityLabel="Código do convite"
-          className="min-h-[56px] rounded-2xl border-[1.6px] border-hairline bg-white px-4 font-hanken-bold text-[19px] tracking-widest text-ink"
+          className="min-h-[56px] rounded-2xl border-[1.6px] border-hairline bg-surface px-4 font-hanken-bold text-[19px] tracking-widest text-ink"
         />
         <ErrorText message={error} />
         <PrimaryButton label="Continuar" icon="arrow-forward" busy={busy} onPress={lookup} />
@@ -237,7 +237,7 @@ function JoinForm({
   const consent = preview.isTitular ? TITULAR_CONSENT(preview.circleName) : JOIN_CONSENT(preview.circleName)
   return (
     <View>
-      <Text accessibilityRole="header" className="font-hanken-extrabold text-navy text-[28px] leading-[34px] mb-3">
+      <Text accessibilityRole="header" className="font-hanken-extrabold text-heading text-[28px] leading-[34px] mb-3">
         Círculo de {preview.circleName}
       </Text>
       <Text className="font-hanken text-muted text-[17px] leading-6 mb-5">
@@ -247,8 +247,8 @@ function JoinForm({
           : `${preview.invitedByName} convidou você como ${preview.roleLabel}.`}
       </Text>
 
-      <View className="rounded-3xl border border-hairline bg-white p-5">
-        <Text className="font-hanken-bold text-navy text-base mb-2">Você vai poder</Text>
+      <View className="rounded-3xl border border-hairline bg-surface p-5">
+        <Text className="font-hanken-bold text-heading text-base mb-2">Você vai poder</Text>
         {[
           ...preview.canSee.map((label) => ({ icon: 'visibility' as const, text: `Ver ${label}` })),
           ...preview.canEdit.map((label) => ({ icon: 'edit' as const, text: `Editar ${label}` })),
@@ -355,7 +355,7 @@ function CreateForm({
 
   return (
     <View>
-      <Text accessibilityRole="header" className="font-hanken-extrabold text-navy text-[28px] leading-[34px] mb-3">
+      <Text accessibilityRole="header" className="font-hanken-extrabold text-heading text-[28px] leading-[34px] mb-3">
         {isElder ? 'Crie seu círculo de cuidado' : 'Crie o círculo de cuidado'}
       </Text>
       <Text className="font-hanken text-muted text-[17px] leading-6 mb-7">
@@ -366,7 +366,7 @@ function CreateForm({
 
       {canForSelf && canForOther ? (
         <View className="mb-6">
-          <Text className="font-hanken-medium text-navy text-[15px] mb-2">Este círculo é</Text>
+          <Text className="font-hanken-medium text-heading text-[15px] mb-2">Este círculo é</Text>
           <View className="flex-row flex-wrap gap-2">
             {[
               { value: true, label: 'Para mim' },
@@ -417,7 +417,7 @@ function CreateForm({
       >
         <View
           className={`w-7 h-7 rounded-lg items-center justify-center border-2 ${
-            accepted ? 'bg-navy border-navy' : attempted && consentError ? 'bg-white border-terracotta' : 'bg-white border-hairline'
+            accepted ? 'bg-primary border-primary' : attempted && consentError ? 'bg-surface border-terracotta' : 'bg-surface border-hairline'
           }`}
         >
           {accepted ? <MaterialIcons name="check" size={20} color="#FFFFFF" /> : null}
@@ -448,14 +448,14 @@ function CreateForm({
         accessibilityState={{ busy: submitting, disabled: submitting }}
         disabled={submitting}
         onPress={handleCreate}
-        className="min-h-[56px] rounded-2xl flex-row items-center justify-center gap-2.5 bg-navy mt-5 px-4 active:opacity-90"
+        className="min-h-[56px] rounded-2xl flex-row items-center justify-center gap-2.5 bg-primary mt-5 px-4 active:opacity-90"
       >
         {submitting ? (
           <ActivityIndicator size="small" color="#FFFFFF" />
         ) : (
           <MaterialIcons name="group-add" size={23} color="#FFFFFF" />
         )}
-        <Text className="font-hanken-bold text-lg text-white">Criar círculo</Text>
+        <Text className="font-hanken-bold text-lg text-onPrimary">Criar círculo</Text>
       </Pressable>
 
       <Text className="font-hanken text-muted text-[15px] leading-[22px] text-center mt-6 px-2">
@@ -479,10 +479,10 @@ function Message({
 }) {
   return (
     <View className="items-center pt-10">
-      <View className="w-20 h-20 rounded-3xl items-center justify-center bg-navy/10 mb-6">
+      <View className="w-20 h-20 rounded-3xl items-center justify-center bg-primary/10 mb-6">
         <MaterialIcons name={icon} size={36} color="#11375C" />
       </View>
-      <Text accessibilityRole="header" className="font-hanken-extrabold text-navy text-[26px] leading-8 text-center mb-3">
+      <Text accessibilityRole="header" className="font-hanken-extrabold text-heading text-[26px] leading-8 text-center mb-3">
         {title}
       </Text>
       <Text className="font-hanken text-muted text-[17px] leading-6 text-center px-2">{text}</Text>
@@ -586,7 +586,7 @@ export function CircleSetupScreen({
   }
 
   return (
-    <View className="flex-1 bg-offwhite">
+    <View className="flex-1 bg-page">
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} className="flex-1">
         <ScrollView
           className="flex-1"

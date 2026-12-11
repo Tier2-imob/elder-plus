@@ -106,8 +106,8 @@ function LifecycleSection({ lifecycle }: { lifecycle: FamilyLifecycle }) {
   }
 
   return (
-    <View className="mt-4 rounded-3xl border border-hairline bg-white p-5">
-      <Text accessibilityRole="header" className="font-hanken-bold text-navy text-lg mb-3">
+    <View className="mt-4 rounded-3xl border border-hairline bg-surface p-5">
+      <Text accessibilityRole="header" className="font-hanken-bold text-heading text-lg mb-3">
         Encerrar o cuidado
       </Text>
 
@@ -150,7 +150,7 @@ function LifecycleSection({ lifecycle }: { lifecycle: FamilyLifecycle }) {
               onPress={() => setConfirmInactivate(false)}
               className="min-h-[56px] items-center justify-center rounded-2xl mt-2 bg-terracotta active:opacity-80"
             >
-              <Text className="font-hanken-bold text-base text-white">Cancelar</Text>
+              <Text className="font-hanken-bold text-base text-onPrimary">Cancelar</Text>
             </Pressable>
           ) : null}
         </View>
@@ -168,7 +168,7 @@ function LifecycleSection({ lifecycle }: { lifecycle: FamilyLifecycle }) {
 
           {deleteOpen ? (
             <View>
-              <Text className="font-hanken-medium text-navy text-[15px] leading-[22px] mt-4 mb-2">
+              <Text className="font-hanken-medium text-heading text-[15px] leading-[22px] mt-4 mb-2">
                 Para confirmar, digite o nome: <Text className="font-hanken-bold">{lifecycle.subjectName}</Text>
               </Text>
               <TextInput
@@ -179,7 +179,7 @@ function LifecycleSection({ lifecycle }: { lifecycle: FamilyLifecycle }) {
                 autoCapitalize="none"
                 autoCorrect={false}
                 accessibilityLabel={`Digite ${lifecycle.subjectName} para confirmar a exclusão`}
-                className="min-h-[56px] rounded-2xl border-[1.6px] border-hairline bg-white px-4 font-hanken-medium text-[17px] text-ink"
+                className="min-h-[56px] rounded-2xl border-[1.6px] border-hairline bg-surface px-4 font-hanken-medium text-[17px] text-ink"
               />
               <Pressable
                 accessibilityRole="button"
@@ -196,7 +196,7 @@ function LifecycleSection({ lifecycle }: { lifecycle: FamilyLifecycle }) {
                 {busy === 'delete' ? (
                   <ActivityIndicator size="small" color="#FFFFFF" />
                 ) : (
-                  <Text className="font-hanken-bold text-base text-white">Excluir para sempre</Text>
+                  <Text className="font-hanken-bold text-base text-onPrimary">Excluir para sempre</Text>
                 )}
               </Pressable>
               {busy !== 'delete' ? (
@@ -209,7 +209,7 @@ function LifecycleSection({ lifecycle }: { lifecycle: FamilyLifecycle }) {
                   }}
                   className="min-h-[56px] items-center justify-center rounded-2xl mt-2 bg-terracotta active:opacity-80"
                 >
-                  <Text className="font-hanken-bold text-base text-white">Cancelar</Text>
+                  <Text className="font-hanken-bold text-base text-onPrimary">Cancelar</Text>
                 </Pressable>
               ) : null}
             </View>
@@ -263,8 +263,8 @@ function SelfSection({ self }: { self: FamilySelf }) {
   }
 
   return (
-    <View className="mt-4 rounded-3xl border border-hairline bg-white p-5">
-      <Text accessibilityRole="header" className="font-hanken-bold text-navy text-lg mb-3">
+    <View className="mt-4 rounded-3xl border border-hairline bg-surface p-5">
+      <Text accessibilityRole="header" className="font-hanken-bold text-heading text-lg mb-3">
         Você neste círculo
       </Text>
       {message ? (
@@ -305,7 +305,7 @@ function SelfSection({ self }: { self: FamilySelf }) {
 
 function SectionTitle({ children }: { children: string }) {
   return (
-    <Text accessibilityRole="header" className="font-hanken-bold text-navy text-2xl mb-3 mt-2">
+    <Text accessibilityRole="header" className="font-hanken-bold text-heading text-2xl mb-3 mt-2">
       {children}
     </Text>
   )
@@ -398,7 +398,7 @@ export function FamilyView({
           <MaterialIcons name="diversity-3" size={24} color="#11375C" />
           <View className="flex-1">
             <Text className="font-hanken text-muted text-sm">Círculo de cuidado de</Text>
-            <Text className="font-hanken-extrabold text-navy text-xl">{circleName}</Text>
+            <Text className="font-hanken-extrabold text-heading text-xl">{circleName}</Text>
           </View>
         </View>
 
@@ -428,7 +428,7 @@ export function FamilyView({
         {/* Ficha rápida: medicamentos em uso, tudo à vista. */}
         {personInfo?.medications ? (
           <View className="mt-4">
-            <Text className="font-hanken-bold text-navy text-base mb-2">Medicamentos em uso</Text>
+            <Text className="font-hanken-bold text-heading text-base mb-2">Medicamentos em uso</Text>
             {personInfo.medications.length ? (
               personInfo.medications.map((med) => (
                 <View key={med.id} className="flex-row items-center gap-3 mb-2">
@@ -457,10 +457,10 @@ export function FamilyView({
             accessibilityRole="button"
             accessibilityLabel={`Editar os dados de ${circleName}`}
             onPress={() => setPersonFormOpen(true)}
-            className="min-h-[56px] flex-row items-center justify-center gap-2 rounded-2xl mt-4 bg-navy active:opacity-90"
+            className="min-h-[56px] flex-row items-center justify-center gap-2 rounded-2xl mt-4 bg-primary active:opacity-90"
           >
             <MaterialIcons name="edit" size={20} color="#FFFFFF" />
-            <Text className="font-hanken-bold text-base text-white">Editar dados</Text>
+            <Text className="font-hanken-bold text-base text-onPrimary">Editar dados</Text>
           </Pressable>
         ) : null}
       </View>
@@ -505,8 +505,8 @@ export function FamilyView({
         <View className="mb-4">
           <SectionTitle>Aguardando aprovação</SectionTitle>
           {management.pendingMembers.map((member) => (
-            <View key={member.id} className="rounded-3xl border bg-white p-5 mb-3" style={{ borderColor: '#DD7C54' }}>
-              <Text className="font-hanken-extrabold text-navy text-[17px]">{member.name}</Text>
+            <View key={member.id} className="rounded-3xl border bg-surface p-5 mb-3" style={{ borderColor: '#DD7C54' }}>
+              <Text className="font-hanken-extrabold text-heading text-[17px]">{member.name}</Text>
               <Text className="font-hanken text-muted text-[15px] mb-4">{member.role}</Text>
               {member.circleRole === 'titular' ? (
                 <Text className="font-hanken text-ink text-[15px] leading-[22px] mb-4">
@@ -547,7 +547,7 @@ export function FamilyView({
         return (
           <View
             key={member.id}
-            className="rounded-3xl border bg-white p-5 mb-4"
+            className="rounded-3xl border bg-surface p-5 mb-4"
             style={{ borderColor: '#E4DCD3' }}
           >
             <View className="flex-row items-center gap-3.5 mb-3">
@@ -564,10 +564,10 @@ export function FamilyView({
               </View>
               <View className="flex-1">
                 <View className="flex-row flex-wrap items-center gap-2">
-                  <Text className="font-hanken-extrabold text-navy text-[17px]">{member.name}</Text>
+                  <Text className="font-hanken-extrabold text-heading text-[17px]">{member.name}</Text>
                   {member.isSelf ? (
-                    <View className="px-2 py-0.5 rounded-full bg-navy/10">
-                      <Text className="font-hanken-bold text-navy text-xs">Você</Text>
+                    <View className="px-2 py-0.5 rounded-full bg-primary/10">
+                      <Text className="font-hanken-bold text-heading text-xs">Você</Text>
                     </View>
                   ) : null}
                 </View>
@@ -617,10 +617,10 @@ export function FamilyView({
           {management.invites.map((invite) => (
             <View
               key={invite.code}
-              className="min-h-[56px] flex-row items-center gap-3 rounded-2xl border border-hairline bg-white px-4 py-3 mb-3"
+              className="min-h-[56px] flex-row items-center gap-3 rounded-2xl border border-hairline bg-surface px-4 py-3 mb-3"
             >
               <View className="flex-1">
-                <Text selectable className="font-hanken-bold text-navy text-base tracking-wider">
+                <Text selectable className="font-hanken-bold text-heading text-base tracking-wider">
                   {invite.code}
                 </Text>
                 <Text className="font-hanken text-muted text-sm">

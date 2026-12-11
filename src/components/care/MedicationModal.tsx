@@ -3,7 +3,6 @@ import { useState } from 'react'
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
-  Modal,
   Platform,
   Pressable,
   ScrollView,
@@ -28,11 +27,12 @@ import {
 import { useToday } from '@/hooks/useToday'
 
 import { MEDICATION_VIAS, type Medication, type MedicationInput } from './types'
+import { Modal } from '@/theme/theme-context'
 
 const STOCK_UNITS = ['comprimidos', 'cápsulas', 'ml', 'gotas', 'doses']
 
 const INPUT_CLASS =
-  'min-h-[52px] rounded-2xl border-[1.6px] bg-white px-4 font-hanken-medium text-[15px] text-ink'
+  'min-h-[52px] rounded-2xl border-[1.6px] bg-surface px-4 font-hanken-medium text-[15px] text-ink'
 
 /**
  * Create/edit medication form. Pass `medication` to edit (the form starts filled and offers
@@ -169,8 +169,8 @@ export function MedicationModal({
         className="flex-1 items-center justify-center px-6"
         style={{ backgroundColor: 'rgba(22,40,58,0.45)' }}
       >
-        <View className="w-full rounded-3xl bg-white p-5" style={{ maxHeight: '90%' }}>
-          <Text className="font-hanken-extrabold text-navy text-lg mb-1">
+        <View className="w-full rounded-3xl bg-surface p-5" style={{ maxHeight: '90%' }}>
+          <Text className="font-hanken-extrabold text-heading text-lg mb-1">
             {editing ? 'Editar medicamento' : 'Novo medicamento'}
           </Text>
 
@@ -223,11 +223,11 @@ export function MedicationModal({
               accessibilityLabel={times.length > 0 ? 'Adicionar outro horário' : 'Escolher um horário do medicamento'}
               accessibilityHint={attempted ? timesError : undefined}
               onPress={() => setTimePickerOpen(true)}
-              className="min-h-[56px] flex-row items-center gap-3 rounded-2xl bg-navy px-4 active:opacity-90"
+              className="min-h-[56px] flex-row items-center gap-3 rounded-2xl bg-primary px-4 active:opacity-90"
               style={attempted && timesError ? { borderWidth: 2.5, borderColor: '#DD7C54' } : undefined}
             >
               <MaterialIcons name="schedule" size={24} color="#FFFFFF" />
-              <Text className="flex-1 font-hanken-bold text-[17px] text-white">
+              <Text className="flex-1 font-hanken-bold text-[17px] text-onPrimary">
                 {times.length > 0 ? 'Adicionar outro horário' : 'Toque para escolher o horário'}
               </Text>
               <MaterialIcons name="chevron-right" size={24} color="#FFFFFF" />
@@ -248,23 +248,23 @@ export function MedicationModal({
                 <FieldLabel>Quantidade em cada horário</FieldLabel>
                 {times.map((time) => (
                   <View key={time} className="flex-row items-center gap-3 mb-2">
-                    <Text className="w-16 font-hanken-bold text-navy text-base">{time}</Text>
+                    <Text className="w-16 font-hanken-bold text-heading text-base">{time}</Text>
                     <Pressable
                       accessibilityRole="button"
                       accessibilityLabel={`Diminuir a quantidade das ${time}`}
                       onPress={() => changeAmount(time, -0.5)}
-                      className="w-11 h-11 rounded-full items-center justify-center bg-navy/10 active:opacity-70"
+                      className="w-11 h-11 rounded-full items-center justify-center bg-primary/10 active:opacity-70"
                     >
                       <MaterialIcons name="remove" size={22} color="#11375C" />
                     </Pressable>
-                    <Text className="min-w-[48px] text-center font-hanken-extrabold text-navy text-lg">
+                    <Text className="min-w-[48px] text-center font-hanken-extrabold text-heading text-lg">
                       {formatAmount(amountOf(time))}
                     </Text>
                     <Pressable
                       accessibilityRole="button"
                       accessibilityLabel={`Aumentar a quantidade das ${time}`}
                       onPress={() => changeAmount(time, 0.5)}
-                      className="w-11 h-11 rounded-full items-center justify-center bg-navy/10 active:opacity-70"
+                      className="w-11 h-11 rounded-full items-center justify-center bg-primary/10 active:opacity-70"
                     >
                       <MaterialIcons name="add" size={22} color="#11375C" />
                     </Pressable>
@@ -323,7 +323,7 @@ export function MedicationModal({
             </View>
 
             {times.length > 0 && !scheduleError ? (
-              <Text className="font-hanken-medium text-navy text-[14px] leading-5 mt-3">
+              <Text className="font-hanken-medium text-heading text-[14px] leading-5 mt-3">
                 {describeSchedule(schedule)} · {dosesPerWeek(previewMed)} doses por semana · cerca de{' '}
                 {formatAmount(Math.round(unitsPerDay(previewMed) * 10) / 10)} {stockUnit} por dia
               </Text>
@@ -357,14 +357,14 @@ export function MedicationModal({
             accessibilityLabel={editing ? 'Salvar alterações' : 'Adicionar medicamento'}
             disabled={submitting}
             onPress={handleSubmit}
-            className="min-h-[52px] rounded-2xl flex-row items-center justify-center gap-2 bg-navy mt-4 active:opacity-90"
+            className="min-h-[52px] rounded-2xl flex-row items-center justify-center gap-2 bg-primary mt-4 active:opacity-90"
           >
             {submitting ? (
               <ActivityIndicator size="small" color="#FFFFFF" />
             ) : (
               <MaterialIcons name={editing ? 'check' : 'add'} size={19} color="#FFFFFF" />
             )}
-            <Text className="font-hanken-bold text-base text-white">
+            <Text className="font-hanken-bold text-base text-onPrimary">
               {editing ? 'Salvar alterações' : 'Adicionar medicamento'}
             </Text>
           </Pressable>

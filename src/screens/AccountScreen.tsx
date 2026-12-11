@@ -23,13 +23,13 @@ function SettingsRow({
       accessibilityRole="button"
       accessibilityLabel={`${title}. ${subtitle}`}
       onPress={onPress}
-      className="min-h-[72px] flex-row items-center gap-4 rounded-3xl border border-hairline bg-white px-5 mb-3 active:opacity-70"
+      className="min-h-[72px] flex-row items-center gap-4 rounded-3xl border border-hairline bg-surface px-5 mb-3 active:opacity-70"
     >
-      <View className="w-12 h-12 rounded-2xl items-center justify-center bg-navy/10">
+      <View className="w-12 h-12 rounded-2xl items-center justify-center bg-primary/10">
         <MaterialIcons name={icon} size={24} color="#11375C" />
       </View>
       <View className="flex-1">
-        <Text className="font-hanken-extrabold text-navy text-[17px]">{title}</Text>
+        <Text className="font-hanken-extrabold text-heading text-[17px]">{title}</Text>
         <Text className="font-hanken text-muted text-[14px]" numberOfLines={1}>
           {subtitle}
         </Text>
@@ -80,13 +80,13 @@ export function AccountScreen({
     categoriesCount === 0 ? 'Nenhuma criada' : `${categoriesCount} ${categoriesCount === 1 ? 'categoria' : 'categorias'}`
 
   return (
-    <View className="flex-1 bg-offwhite">
+    <View className="flex-1 bg-page">
       <ScrollView contentContainerStyle={{ paddingTop: topInset + 16, paddingHorizontal: 24, paddingBottom: 32 }}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Voltar"
           onPress={onBack}
-          className="w-14 h-14 rounded-full items-center justify-center bg-white border border-hairline active:opacity-70"
+          className="w-14 h-14 rounded-full items-center justify-center bg-surface border border-hairline active:opacity-70"
         >
           <MaterialIcons name="arrow-back" size={22} color="#11375C" />
         </Pressable>
@@ -96,7 +96,7 @@ export function AccountScreen({
           <Avatar size={112} />
           <Text
             accessibilityRole="header"
-            className="font-hanken-extrabold text-navy text-[28px] leading-[34px] mt-5 text-center"
+            className="font-hanken-extrabold text-heading text-[28px] leading-[34px] mt-5 text-center"
           >
             Minha conta
           </Text>
@@ -125,7 +125,7 @@ export function AccountScreen({
           style={{ backgroundColor: 'rgba(17,55,92,0.06)' }}
         >
           <MaterialIcons name="logout" size={21} color="#11375C" />
-          <Text className="font-hanken-bold text-base text-navy">Sair da conta</Text>
+          <Text className="font-hanken-bold text-base text-heading">Sair da conta</Text>
         </Pressable>
       </ScrollView>
     </View>

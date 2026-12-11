@@ -38,8 +38,8 @@ export function EmergencyCallCard({ name, phone }: { name: string; phone: string
       >
         <MaterialIcons name="emergency" size={30} color="#FFFFFF" />
         <View className="flex-1">
-          <Text className="font-hanken-extrabold text-white text-lg">Emergência</Text>
-          <Text className="font-hanken text-white text-[14px]">Segure para ligar para {name}</Text>
+          <Text className="font-hanken-extrabold text-onPrimary text-lg">Emergência</Text>
+          <Text className="font-hanken text-onPrimary text-[14px]">Segure para ligar para {name}</Text>
         </View>
         <MaterialIcons name="call" size={26} color="#FFFFFF" />
       </Pressable>

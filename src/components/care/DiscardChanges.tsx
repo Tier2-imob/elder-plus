@@ -1,6 +1,7 @@
-import { Modal, Pressable, Text, View } from 'react-native'
+import { Pressable, Text, View } from 'react-native'
 
 import { ModalSheet } from './TaskPickers'
+import { Modal } from '@/theme/theme-context'
 
 /**
  * "Descartar alterações?": shown when the user tries to leave a form with unsaved changes. The
@@ -15,7 +16,7 @@ export function DiscardChangesPanel({
 }) {
   return (
     <View>
-      <Text accessibilityRole="header" className="font-hanken-extrabold text-navy text-xl mb-2">
+      <Text accessibilityRole="header" className="font-hanken-extrabold text-heading text-xl mb-2">
         Descartar alterações?
       </Text>
       <Text className="font-hanken text-ink text-[16px] leading-6 mb-5">
@@ -25,9 +26,9 @@ export function DiscardChangesPanel({
         accessibilityRole="button"
         accessibilityLabel="Continuar editando"
         onPress={onKeepEditing}
-        className="min-h-[56px] items-center justify-center rounded-2xl bg-navy active:opacity-90"
+        className="min-h-[56px] items-center justify-center rounded-2xl bg-primary active:opacity-90"
       >
-        <Text className="font-hanken-bold text-base text-white">Continuar editando</Text>
+        <Text className="font-hanken-bold text-base text-onPrimary">Continuar editando</Text>
       </Pressable>
       <Pressable
         accessibilityRole="button"

@@ -88,7 +88,7 @@ export function FloatingNav({
       pointerEvents="box-none"
     >
       <View
-        className="flex-row items-center gap-1.5 bg-navy rounded-full px-2.5 py-2.5"
+        className="flex-row items-center gap-1.5 bg-primary rounded-full px-2.5 py-2.5"
         style={{
           shadowColor: '#11375C',
           shadowOpacity: 0.22,
@@ -134,7 +134,7 @@ export function FloatingNav({
                 size={22}
                 color={isActive ? '#FFFFFF' : 'rgba(255,255,255,0.5)'}
               />
-              {isActive && <Text className="font-hanken-bold text-white text-base">{item.label}</Text>}
+              {isActive && <Text className="font-hanken-bold text-onPrimary text-base">{item.label}</Text>}
             </Pressable>
           )
         })}

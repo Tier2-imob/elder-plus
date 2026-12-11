@@ -150,9 +150,9 @@ export function CareScreen({
   const [cardForm, setCardForm] = useState<HealthCard | 'new' | null>(null)
 
   return (
-    <View className="flex-1 bg-offwhite">
+    <View className="flex-1 bg-page">
       {/* Topo */}
-      <View className="pb-4 bg-offwhite">
+      <View className="pb-4 bg-page">
         <ScreenHeader topInset={topInset} style={{ marginBottom: 10 }} />
         <View className="px-6">
         <CircleSwitcher {...circleSwitcher} />
@@ -220,10 +220,10 @@ export function CareScreen({
                   accessibilityRole="button"
                   accessibilityLabel="Nova tarefa"
                   onPress={() => setNewTaskOpen(true)}
-                  className="min-h-[56px] rounded-2xl flex-row items-center justify-center gap-2 bg-navy mb-4 active:opacity-90"
+                  className="min-h-[56px] rounded-2xl flex-row items-center justify-center gap-2 bg-primary mb-4 active:opacity-90"
                 >
                   <MaterialIcons name="add" size={20} color="#FFFFFF" />
-                  <Text className="font-hanken-bold text-base text-white">Nova tarefa</Text>
+                  <Text className="font-hanken-bold text-base text-onPrimary">Nova tarefa</Text>
                 </Pressable>
               ) : null}
               <RoutineView

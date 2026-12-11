@@ -43,14 +43,14 @@ export function AuthLoginScreen({
   }
 
   return (
-    <View className="flex-1 bg-offwhite w-full h-full">
+    <View className="flex-1 bg-page w-full h-full">
       <View className="px-6" style={{ paddingTop: topInset + 16 }}>
         <View className="flex-row items-center justify-between mb-7">
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Voltar"
             onPress={onBack}
-            className="w-[42px] h-[42px] rounded-full items-center justify-center bg-white border border-hairline active:opacity-70"
+            className="w-[42px] h-[42px] rounded-full items-center justify-center bg-surface border border-hairline active:opacity-70"
           >
             <MaterialIcons name="arrow-back" size={20} color="#11375C" />
           </Pressable>
@@ -68,12 +68,12 @@ export function AuthLoginScreen({
           </View>
         ) : null}
 
-        <Text className="font-hanken-extrabold text-navy text-2xl leading-8 mb-2.5">Bem-vindo de volta</Text>
+        <Text className="font-hanken-extrabold text-heading text-2xl leading-8 mb-2.5">Bem-vindo de volta</Text>
         <Text className="font-hanken text-muted text-sm leading-5 mb-7 max-w-[280px]">
           Entre com o e-mail e a senha da sua conta Elder.
         </Text>
 
-        <Text className="font-hanken-medium text-navy text-xs mb-2">Seu e-mail</Text>
+        <Text className="font-hanken-medium text-heading text-xs mb-2">Seu e-mail</Text>
         <TextInput
           value={email}
           onChangeText={setEmail}
@@ -87,10 +87,10 @@ export function AuthLoginScreen({
           autoFocus
           returnKeyType="next"
           onSubmitEditing={() => passwordRef.current?.focus()}
-          className="min-h-[56px] rounded-2xl border-[1.6px] border-hairline bg-white px-4 font-hanken-medium text-[15.5px] text-ink"
+          className="min-h-[56px] rounded-2xl border-[1.6px] border-hairline bg-surface px-4 font-hanken-medium text-[15.5px] text-ink"
         />
 
-        <Text className="font-hanken-medium text-navy text-xs mb-2 mt-5">Sua senha</Text>
+        <Text className="font-hanken-medium text-heading text-xs mb-2 mt-5">Sua senha</Text>
         <PasswordInput
           ref={passwordRef}
           value={password}
@@ -101,7 +101,7 @@ export function AuthLoginScreen({
           textContentType="password"
           returnKeyType="done"
           onSubmitEditing={handleSubmit}
-          className="min-h-[56px] rounded-2xl border-[1.6px] border-hairline bg-white px-4 font-hanken-medium text-[15.5px] text-ink"
+          className="min-h-[56px] rounded-2xl border-[1.6px] border-hairline bg-surface px-4 font-hanken-medium text-[15.5px] text-ink"
         />
         <Pressable
           accessibilityRole="link"
@@ -123,10 +123,10 @@ export function AuthLoginScreen({
           disabled={!canSubmit}
           onPress={handleSubmit}
           className={`min-h-[56px] rounded-2xl flex-row items-center justify-center gap-2.5 ${
-            canSubmit ? "bg-navy active:opacity-90" : "bg-hairline"
+            canSubmit ? "bg-primary active:opacity-90" : "bg-hairline"
           }`}
         >
-          <Text className={`font-hanken-bold text-base ${canSubmit ? "text-white" : "text-terracottaDark"}`}>Entrar</Text>
+          <Text className={`font-hanken-bold text-base ${canSubmit ? "text-onPrimary" : "text-terracottaDark"}`}>Entrar</Text>
           {submitting ? (
             <ActivityIndicator size="small" color={canSubmit ? "#FFFFFF" : "#606E78"} />
           ) : (
@@ -145,10 +145,10 @@ export function AuthLoginScreen({
           accessibilityLabel="Continuar com Google"
           disabled={submitting}
           onPress={onGoogle}
-          className="min-h-[56px] rounded-2xl flex-row items-center justify-center gap-2.5 border border-hairline bg-white active:opacity-70"
+          className="min-h-[56px] rounded-2xl flex-row items-center justify-center gap-2.5 border border-hairline bg-surface active:opacity-70"
         >
           <MaterialIcons name="account-circle" size={20} color="#11375C" />
-          <Text className="font-hanken-bold text-navy text-base">Continuar com Google</Text>
+          <Text className="font-hanken-bold text-heading text-base">Continuar com Google</Text>
         </Pressable>
       </View>
     </View>

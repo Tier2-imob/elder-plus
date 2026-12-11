@@ -3,7 +3,6 @@ import { useRef, useState } from 'react'
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
-  Modal,
   Pressable,
   ScrollView,
   Text,
@@ -38,6 +37,7 @@ import {
   type NewTaskInput,
   type TaskCategory,
 } from './types'
+import { Modal } from '@/theme/theme-context'
 
 type Selection = { kind: 'builtin'; key: TaskCategory } | { kind: 'custom'; custom: CustomCategory }
 
@@ -145,8 +145,8 @@ export function NewTaskModal({
         className="flex-1 items-center justify-center px-6"
         style={{ backgroundColor: 'rgba(22,40,58,0.45)' }}
       >
-        <View className="w-full rounded-3xl bg-white p-5" style={{ maxHeight: '90%' }}>
-          <Text className="font-hanken-extrabold text-navy text-lg mb-1">Nova tarefa</Text>
+        <View className="w-full rounded-3xl bg-surface p-5" style={{ maxHeight: '90%' }}>
+          <Text className="font-hanken-extrabold text-heading text-lg mb-1">Nova tarefa</Text>
 
           <ScrollView ref={scroll} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
             <FieldLabel>Título</FieldLabel>
@@ -159,7 +159,7 @@ export function NewTaskModal({
               returnKeyType="next"
               accessibilityLabel="Título"
               accessibilityHint={attempted ? titleError : undefined}
-              className={`min-h-[52px] rounded-2xl border-[1.6px] ${attempted && titleError ? 'border-terracotta' : 'border-hairline'} bg-white px-4 font-hanken-medium text-[15px] text-ink`}
+              className={`min-h-[52px] rounded-2xl border-[1.6px] ${attempted && titleError ? 'border-terracotta' : 'border-hairline'} bg-surface px-4 font-hanken-medium text-[15px] text-ink`}
             />
             <FieldError message={attempted ? titleError : undefined} />
 
@@ -172,7 +172,7 @@ export function NewTaskModal({
               multiline
               textAlignVertical="top"
               accessibilityLabel="Descrição (opcional)"
-              className="min-h-[88px] rounded-2xl border-[1.6px] border-hairline bg-white px-4 py-3 font-hanken text-[15px] text-ink"
+              className="min-h-[88px] rounded-2xl border-[1.6px] border-hairline bg-surface px-4 py-3 font-hanken text-[15px] text-ink"
             />
 
             <FieldLabel>Categoria</FieldLabel>
@@ -208,7 +208,7 @@ export function NewTaskModal({
             </View>
 
             <FieldLabel>Dia</FieldLabel>
-            <Text className="font-hanken-bold text-navy text-[15px] mb-2">{dayLabel(dayKey)}</Text>
+            <Text className="font-hanken-bold text-heading text-[15px] mb-2">{dayLabel(dayKey)}</Text>
             <DatePicker today={todayKey} selected={dayKey} onSelect={setPickedDay} />
 
             <FieldLabel>Horário</FieldLabel>
@@ -217,11 +217,11 @@ export function NewTaskModal({
               accessibilityLabel={time ? `Horário da tarefa: ${time}. Toque para mudar` : 'Escolher o horário da tarefa'}
               accessibilityHint={attempted ? timeError : undefined}
               onPress={() => setTimePickerOpen(true)}
-              className="min-h-[56px] flex-row items-center gap-3 rounded-2xl bg-navy px-4 active:opacity-90"
+              className="min-h-[56px] flex-row items-center gap-3 rounded-2xl bg-primary px-4 active:opacity-90"
               style={attempted && timeError ? { borderWidth: 2.5, borderColor: '#DD7C54' } : undefined}
             >
               <MaterialIcons name="schedule" size={24} color="#FFFFFF" />
-              <Text className="flex-1 font-hanken-bold text-[17px] text-white">
+              <Text className="flex-1 font-hanken-bold text-[17px] text-onPrimary">
                 {time ?? 'Toque para escolher o horário'}
               </Text>
               <MaterialIcons name="chevron-right" size={24} color="#FFFFFF" />
@@ -283,7 +283,7 @@ export function NewTaskModal({
                   ))}
                 </View>
                 {occurrences.length > 0 ? (
-                  <Text className="font-hanken-medium text-navy text-[14px] leading-5 mt-3">
+                  <Text className="font-hanken-medium text-heading text-[14px] leading-5 mt-3">
                     {occurrences.length === 1
                       ? `Vai criar 1 tarefa, em ${shortDate(occurrences[0])}.`
                       : `Vai criar ${occurrences.length} tarefas, de ${shortDate(occurrences[0])} a ${shortDate(occurrences[occurrences.length - 1])}.`}
@@ -315,14 +315,14 @@ export function NewTaskModal({
             accessibilityLabel="Criar tarefa"
             disabled={submitting}
             onPress={handleSubmit}
-            className="min-h-[52px] rounded-2xl flex-row items-center justify-center gap-2 bg-navy mt-4 active:opacity-90"
+            className="min-h-[52px] rounded-2xl flex-row items-center justify-center gap-2 bg-primary mt-4 active:opacity-90"
           >
             {submitting ? (
               <ActivityIndicator size="small" color="#FFFFFF" />
             ) : (
               <MaterialIcons name="add" size={19} color="#FFFFFF" />
             )}
-            <Text className="font-hanken-bold text-base text-white">Criar tarefa</Text>
+            <Text className="font-hanken-bold text-base text-onPrimary">Criar tarefa</Text>
           </Pressable>
           <CancelButton large onPress={onClose} />
         </View>

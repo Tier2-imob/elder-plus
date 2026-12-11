@@ -1,3 +1,20 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Padrão antes de o tema carregar: o tema claro (src/theme/palette.ts). */
+:root {
+  --c-page: 253 249 246;
+  --c-surface: 255 255 255;
+  --c-heading: 17 55 92;
+  --c-primary: 17 55 92;
+  --c-onPrimary: 255 255 255;
+  --c-ink: 22 40 58;
+  --c-muted: 96 110 120;
+  --c-hairline: 228 220 211;
+  --c-terracotta: 221 124 84;
+  --c-terracottaDark: 177 77 35;
+  --c-danger: 192 57 43;
+  --c-notice: 159 78 46;
+  --c-faint: 197 206 214;
+}

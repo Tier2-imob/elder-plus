@@ -15,13 +15,13 @@ function RoleCard({ icon, title, description, tone, onPress }: RoleRowProps){
             onPress={onPress}
             onPressIn={() => setPressed(true)}
             onPressOut={() => setPressed(false)}
-            className={`flex-row items-center gap-3.5 p-3.5 rounded-2xl border border-hairline bg-white mb-3 ${pressed ? 'opacity-70' : ''}`}
+            className={`flex-row items-center gap-3.5 p-3.5 rounded-2xl border border-hairline bg-surface mb-3 ${pressed ? 'opacity-70' : ''}`}
         >
-            <View className={`w-[46px] h-[46px] rounded-2xl items-center justify-center ${isNavy ? 'bg-navy/10' : 'bg-terracotta/10'}`}>
+            <View className={`w-[46px] h-[46px] rounded-2xl items-center justify-center ${isNavy ? 'bg-primary/10' : 'bg-terracotta/10'}`}>
                 <MaterialIcons name={icon} size={24} color={isNavy ? '#11375C' : '#DD7C54'} />
             </View>
             <View className='flex-1'>
-                <Text className='font-hanken-bold text-navy text-[15px] mb-0.5'>{title}</Text>
+                <Text className='font-hanken-bold text-heading text-[15px] mb-0.5'>{title}</Text>
                 <Text className='font-hanken text-muted text-[12.5px] leading-4'>{description}</Text>
             </View>
             <MaterialIcons name='chevron-right' size={22} color='#DD7C54' />
@@ -46,7 +46,7 @@ export function LoginScreen({
     topInset?: number
 }){
     return(
-        <View className='flex-1 bg-offwhite w-full h-full'>
+        <View className='flex-1 bg-page w-full h-full'>
             {backgroundIlustration ? (
                 <Image source={backgroundIlustration} className='absolute w-full h-full' resizeMode='cover'/>
                 ) : null}
@@ -62,14 +62,14 @@ export function LoginScreen({
                     <View
                         accessible
                         accessibilityRole='alert'
-                        className='flex-row items-start gap-3 rounded-2xl p-4 mb-5 bg-white border border-hairline'
+                        className='flex-row items-start gap-3 rounded-2xl p-4 mb-5 bg-surface border border-hairline'
                     >
                         <MaterialIcons name='lock-reset' size={22} color='#11375C' />
                         <Text className='flex-1 font-hanken text-ink text-[15px] leading-[22px]'>{notice}</Text>
                     </View>
                 ) : null}
 
-                <Text className='font-hanken-extrabold text-navy text-[23px] text-center leading-7 mb-2'>
+                <Text className='font-hanken-extrabold text-heading text-[23px] text-center leading-7 mb-2'>
                     Como você vai usar o Elder?
                 </Text>
                 <Text className='font-hanken text-muted text-sm text-center leading-5 mb-6 px-1'>

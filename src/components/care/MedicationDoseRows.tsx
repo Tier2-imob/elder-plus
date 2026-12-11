@@ -75,7 +75,7 @@ export function MedicationDoseRows({
           >
             <MaterialIcons name="medication" size={22} color="#B14D23" />
             <View className="flex-1">
-              <Text className="font-hanken-bold text-navy text-[15px]" numberOfLines={1}>
+              <Text className="font-hanken-bold text-heading text-[15px]" numberOfLines={1}>
                 {medication.name}
               </Text>
               <Text className="font-hanken text-[13px]" style={{ color: overdue ? '#B14D23' : '#606E78' }}>
@@ -94,10 +94,10 @@ export function MedicationDoseRows({
                 accessibilityRole="button"
                 accessibilityLabel={`Registrar a dose das ${time} de ${medication.name} como tomada`}
                 onPress={() => onRecordDose(medication.id, time, true)}
-                className="min-h-[44px] px-4 flex-row items-center justify-center gap-1 rounded-xl bg-navy active:opacity-90"
+                className="min-h-[44px] px-4 flex-row items-center justify-center gap-1 rounded-xl bg-primary active:opacity-90"
               >
                 <MaterialIcons name="check" size={16} color="#FFFFFF" />
-                <Text className="font-hanken-bold text-[13px] text-white">Tomei</Text>
+                <Text className="font-hanken-bold text-[13px] text-onPrimary">Tomei</Text>
               </Pressable>
             ) : null}
           </View>

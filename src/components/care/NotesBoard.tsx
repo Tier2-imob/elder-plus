@@ -1,12 +1,20 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 import { useIsFocused } from 'expo-router'
 import { useEffect, useState } from 'react'
-import { ActivityIndicator, Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native'
+import {
+  ActivityIndicator,
+  Pressable,
+  ScrollView,
+  Text,
+  TextInput,
+  View,
+} from 'react-native'
 
 import { CancelButton, ModalSheet } from '@/components/care/TaskPickers'
 import type { NoteDoc } from '@/services/firebase/notes'
 import { NOTE_MAX, cleanNote, formatNoteDate, type NoteKind } from '@/services/notes'
 import { useCircleNotes, type NoteRecipient } from '@/state/circle-notes-context'
+import { Modal } from '@/theme/theme-context'
 
 // Circle notes are navy; a note for one member is terracotta. The lighter terracotta needs dark text.
 const NAVY = '#11375C'
@@ -28,7 +36,7 @@ export function CountBadge({ count, label }: { count: number; label: string }) {
       accessibilityLabel={label}
       className="min-w-[20px] h-5 px-1.5 items-center justify-center rounded-full bg-terracottaDark"
     >
-      <Text className="font-hanken-bold text-white text-[12px]">{count > 9 ? '9+' : count}</Text>
+      <Text className="font-hanken-bold text-onPrimary text-[12px]">{count > 9 ? '9+' : count}</Text>
     </View>
   )
 }
@@ -63,7 +71,7 @@ export function NotesBoard({ title = 'Mural de recados' }: { title?: string }) {
   return (
     <View className="mb-6">
       <View className="flex-row items-center gap-3 mb-1">
-        <Text accessibilityRole="header" className="flex-1 font-hanken-bold text-navy text-2xl">
+        <Text accessibilityRole="header" className="flex-1 font-hanken-bold text-heading text-2xl">
           {title}
         </Text>
         <CountBadge count={unread.total} label={`${unread.total} recados novos`} />
@@ -82,10 +90,10 @@ export function NotesBoard({ title = 'Mural de recados' }: { title?: string }) {
           accessibilityRole="button"
           accessibilityLabel="Escrever um recado"
           onPress={() => setComposing(true)}
-          className="min-h-[48px] self-start px-5 mb-4 flex-row items-center justify-center gap-2 rounded-2xl bg-navy active:opacity-90"
+          className="min-h-[48px] self-start px-5 mb-4 flex-row items-center justify-center gap-2 rounded-2xl bg-primary active:opacity-90"
         >
           <MaterialIcons name="edit" size={18} color="#FFFFFF" />
-          <Text className="font-hanken-bold text-base text-white">Novo recado</Text>
+          <Text className="font-hanken-bold text-base text-onPrimary">Novo recado</Text>
         </Pressable>
       ) : null}
 
@@ -96,7 +104,7 @@ export function NotesBoard({ title = 'Mural de recados' }: { title?: string }) {
           Não foi possível carregar o mural. Verifique sua conexão.
         </Text>
       ) : empty ? (
-        <View className="items-center rounded-2xl border border-hairline bg-white px-6 py-8">
+        <View className="items-center rounded-2xl border border-hairline bg-surface px-6 py-8">
           <MaterialIcons name="forum" size={28} color={NAVY} />
           <Text className="font-hanken text-muted text-[15px] text-center mt-2">
             {tab === 'circle' ? 'Nenhum recado para o círculo ainda.' : 'Nenhum recado direcionado ainda.'}
@@ -144,10 +152,10 @@ function TabButton({ label, active, count, onPress }: { label: string; active: b
       accessibilityState={{ selected: active }}
       onPress={onPress}
       className={`flex-1 min-h-[48px] flex-row items-center justify-center gap-2 rounded-2xl border-[1.6px] active:opacity-80 ${
-        active ? 'bg-navy border-navy' : 'bg-white border-hairline'
+        active ? 'bg-primary border-primary' : 'bg-surface border-hairline'
       }`}
     >
-      <Text className={`font-hanken-bold text-[15px] ${active ? 'text-white' : 'text-navy'}`}>{label}</Text>
+      <Text className={`font-hanken-bold text-[15px] ${active ? 'text-onPrimary' : 'text-heading'}`}>{label}</Text>
       <CountBadge count={count} label={`${count} novos`} />
     </Pressable>
   )
@@ -275,7 +283,7 @@ function OpenedNote({ note, now, onClose }: { note: NoteDoc; now: Date; onClose:
               accessibilityRole="button"
               accessibilityLabel={confirming ? 'Confirmar a exclusão do recado' : 'Excluir recado'}
               onPress={onDelete}
-              className="min-h-[48px] mt-4 flex-row items-center justify-center gap-2 rounded-2xl bg-white active:opacity-80"
+              className="min-h-[48px] mt-4 flex-row items-center justify-center gap-2 rounded-2xl bg-surface active:opacity-80"
             >
               <MaterialIcons name="delete-outline" size={20} color={DANGER} />
               <Text className="font-hanken-bold text-base" style={{ color: DANGER }}>
@@ -317,7 +325,7 @@ function ComposeModal({ onClose, onPosted }: { onClose: () => void; onPosted: (k
     <Modal transparent visible animationType="fade" onRequestClose={onClose}>
       <ModalSheet onClose={onClose} maxHeight="90%">
         <ScrollView keyboardShouldPersistTaps="handled" style={{ flexGrow: 0 }}>
-          <Text className="font-hanken-extrabold text-navy text-lg mb-3">Novo recado</Text>
+          <Text className="font-hanken-extrabold text-heading text-lg mb-3">Novo recado</Text>
 
           <Text className="font-hanken-bold text-muted text-[13px] uppercase tracking-wide mb-2">Para quem</Text>
           <View className="flex-row flex-wrap gap-2 mb-4">
@@ -342,7 +350,7 @@ function ComposeModal({ onClose, onPosted }: { onClose: () => void; onPosted: (k
             maxLength={NOTE_MAX}
             textAlignVertical="top"
             accessibilityLabel="Texto do recado"
-            className="min-h-[110px] rounded-2xl border-[1.6px] border-hairline bg-white px-4 py-3 font-hanken text-[15px] text-ink"
+            className="min-h-[110px] rounded-2xl border-[1.6px] border-hairline bg-surface px-4 py-3 font-hanken text-[15px] text-ink"
           />
           <Text className="font-hanken text-muted text-[13px] mt-1 mb-3 self-end">
             {text.length}/{NOTE_MAX}
@@ -364,7 +372,7 @@ function ComposeModal({ onClose, onPosted }: { onClose: () => void; onPosted: (k
             style={{ backgroundColor: direct ? '#B14D23' : NAVY, opacity: clean && !busy ? 1 : 0.45 }}
           >
             {busy ? <ActivityIndicator size="small" color="#FFFFFF" /> : <MaterialIcons name="send" size={18} color="#FFFFFF" />}
-            <Text className="font-hanken-bold text-base text-white">{direct ? `Enviar para ${to?.name}` : 'Publicar'}</Text>
+            <Text className="font-hanken-bold text-base text-onPrimary">{direct ? `Enviar para ${to?.name}` : 'Publicar'}</Text>
           </Pressable>
           <CancelButton onPress={onClose} />
         </ScrollView>

@@ -1,6 +1,6 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 import { useRef, useState } from 'react'
-import { Modal, Pressable, Text, View } from 'react-native'
+import { Pressable, Text, View } from 'react-native'
 
 import { AwaitingNote, TaskCompletionActions } from './TaskCompletionActions'
 import { TaskDetailsModal } from './TaskDetailsModal'
@@ -13,6 +13,7 @@ import {
   type TaskCategory,
   type TaskStatus,
 } from './types'
+import { Modal } from '@/theme/theme-context'
 
 type Rect = { x: number; y: number; width: number; height: number }
 
@@ -63,7 +64,7 @@ function DeleteOverlay({
             accessibilityRole="button"
             accessibilityLabel={`Excluir a tarefa ${title}`}
             onPress={onDelete}
-            className="min-h-[56px] flex-row items-center gap-2 px-6 rounded-full bg-white active:opacity-80"
+            className="min-h-[56px] flex-row items-center gap-2 px-6 rounded-full bg-surface active:opacity-80"
           >
             <MaterialIcons name="delete-outline" size={22} color="#C0392B" />
             <Text className="font-hanken-bold text-base" style={{ color: '#C0392B' }}>

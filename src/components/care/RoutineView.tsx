@@ -117,7 +117,7 @@ export function RoutineView({
                 </Text>
               </View>
               <View>
-                <Text className="font-hanken-bold text-navy text-base">
+                <Text className="font-hanken-bold text-heading text-base">
                   {isToday ? `Hoje — ${day.full}` : day.full}
                 </Text>
                 <Text className="font-hanken text-muted text-xs">
@@ -157,12 +157,12 @@ export function RoutineView({
 
       {later.length > 0 ? (
         <View className="mt-2">
-          <Text accessibilityRole="header" className="font-hanken-bold text-navy text-2xl mb-3">
+          <Text accessibilityRole="header" className="font-hanken-bold text-heading text-2xl mb-3">
             Mais adiante
           </Text>
           {later.map((dayKey) => (
             <View key={dayKey} className="mb-4">
-              <Text className="font-hanken-bold text-navy text-base mb-3">{dayLabel(dayKey)}</Text>
+              <Text className="font-hanken-bold text-heading text-base mb-3">{dayLabel(dayKey)}</Text>
               {byDay(tasks, dayKey).map((task) => (
                 <TaskCard key={task.id} {...cardProps(task)} />
               ))}

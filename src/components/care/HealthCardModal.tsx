@@ -3,7 +3,6 @@ import { useState } from 'react'
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
-  Modal,
   Platform,
   Pressable,
   ScrollView,
@@ -17,9 +16,10 @@ import { hasErrors, validateHealthCard } from '@/services/health-cards'
 
 import { CancelButton, FieldError, FieldLabel } from './TaskPickers'
 import type { HealthCard, HealthCardInput } from './types'
+import { Modal } from '@/theme/theme-context'
 
 const INPUT_CLASS =
-  'min-h-[52px] rounded-2xl border-[1.6px] bg-white px-4 font-hanken-medium text-[15px] text-ink'
+  'min-h-[52px] rounded-2xl border-[1.6px] bg-surface px-4 font-hanken-medium text-[15px] text-ink'
 
 /**
  * Create/edit form of a health plan card. Pass `card` to edit (the form starts filled and offers
@@ -102,8 +102,8 @@ export function HealthCardModal({
         className="flex-1 items-center justify-center px-6"
         style={{ backgroundColor: 'rgba(22,40,58,0.45)' }}
       >
-        <View className="w-full rounded-3xl bg-white p-5" style={{ maxHeight: '90%' }}>
-          <Text className="font-hanken-extrabold text-navy text-lg mb-1">
+        <View className="w-full rounded-3xl bg-surface p-5" style={{ maxHeight: '90%' }}>
+          <Text className="font-hanken-extrabold text-heading text-lg mb-1">
             {editing ? 'Editar cartão' : 'Novo cartão do plano de saúde'}
           </Text>
 
@@ -167,14 +167,14 @@ export function HealthCardModal({
             accessibilityLabel={editing ? 'Salvar alterações' : 'Adicionar cartão'}
             disabled={submitting}
             onPress={handleSubmit}
-            className="min-h-[52px] rounded-2xl flex-row items-center justify-center gap-2 bg-navy mt-4 active:opacity-90"
+            className="min-h-[52px] rounded-2xl flex-row items-center justify-center gap-2 bg-primary mt-4 active:opacity-90"
           >
             {submitting ? (
               <ActivityIndicator size="small" color="#FFFFFF" />
             ) : (
               <MaterialIcons name={editing ? 'check' : 'add'} size={19} color="#FFFFFF" />
             )}
-            <Text className="font-hanken-bold text-base text-white">
+            <Text className="font-hanken-bold text-base text-onPrimary">
               {editing ? 'Salvar alterações' : 'Adicionar cartão'}
             </Text>
           </Pressable>

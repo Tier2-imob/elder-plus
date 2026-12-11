@@ -1,18 +1,19 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 import { useState } from 'react'
-import { Modal, Pressable, Text, View } from 'react-native'
+import { Pressable, Text, View } from 'react-native'
 
 import { sortedTimes } from '@/services/time-input'
 
 import { TimePickerModal } from './TimePickerModal'
 import { TASK_TIMES, type FamilyMember } from './types'
+import { Modal } from '@/theme/theme-context'
 
 // Peças compartilhadas entre o TaskCard, a janela de detalhes da tarefa e os formulários
 // (nova tarefa, medicamento).
 
 export function FieldLabel({ children, optional = false }: { children: string; optional?: boolean }) {
   return (
-    <Text className="font-hanken-bold text-navy text-[15px] mb-2 mt-5">
+    <Text className="font-hanken-bold text-heading text-[15px] mb-2 mt-5">
       {children}
       {optional ? <Text className="font-hanken text-muted text-[13px]"> (opcional)</Text> : null}
     </Text>
@@ -86,7 +87,7 @@ export function CancelButton({
       className={`items-center justify-center mt-3 rounded-2xl bg-terracotta active:opacity-80 ${sized ? '' : 'py-3'}`}
       style={sized ? { minHeight: minHeight ?? 52 } : undefined}
     >
-      <Text className={`font-hanken-bold text-white ${sized ? 'text-base' : 'text-sm'}`}>{label}</Text>
+      <Text className={`font-hanken-bold text-onPrimary ${sized ? 'text-base' : 'text-sm'}`}>{label}</Text>
     </Pressable>
   )
 }
@@ -112,7 +113,7 @@ export function ModalSheet({
       className="flex-1 items-center justify-center px-6"
       style={{ backgroundColor: 'rgba(22,40,58,0.45)' }}
     >
-      <Pressable accessible={false} onPress={() => {}} className="w-full rounded-3xl bg-white p-5" style={{ maxHeight }}>
+      <Pressable accessible={false} onPress={() => {}} className="w-full rounded-3xl bg-surface p-5" style={{ maxHeight }}>
         {children}
       </Pressable>
     </Pressable>
@@ -133,7 +134,7 @@ export function PickerModal({
   return (
     <Modal transparent visible={visible} animationType="fade" onRequestClose={onClose}>
       <ModalSheet onClose={onClose}>
-        <Text className="font-hanken-extrabold text-navy text-lg mb-4">{title}</Text>
+        <Text className="font-hanken-extrabold text-heading text-lg mb-4">{title}</Text>
         {children}
         <CancelButton onPress={onClose} />
       </ModalSheet>

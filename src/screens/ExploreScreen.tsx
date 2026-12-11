@@ -64,7 +64,7 @@ export function ExploreScreen({
   const greeting = name ? `Bem-vindo(a), ${name}` : 'Bem-vindo(a) de volta'
 
   return (
-    <View className="flex-1 bg-offwhite">
+    <View className="flex-1 bg-page">
     <ScrollView
       className="flex-1"
       contentContainerStyle={{ paddingBottom: bottomInset + 116 }}
@@ -85,9 +85,9 @@ export function ExploreScreen({
       />
       <View className="px-6">
         {/* Card de boas-vindas. A busca está reservada: ainda não faz nada e diz que vem em breve. */}
-        <View className="rounded-2xl bg-navy p-5 mb-7">
-          <Text className="font-hanken-bold text-white text-lg mb-1">{greeting}</Text>
-          <Text className="font-hanken text-white/70 text-sm leading-5 mb-4">
+        <View className="rounded-2xl bg-primary p-5 mb-7">
+          <Text className="font-hanken-bold text-onPrimary text-lg mb-1">{greeting}</Text>
+          <Text className="font-hanken text-onPrimary/70 text-sm leading-5 mb-4">
             O que você precisa encontrar hoje?
           </Text>
 
@@ -95,12 +95,12 @@ export function ExploreScreen({
             accessible
             accessibilityLabel="Busca. Disponível em breve."
             accessibilityState={{ disabled: true }}
-            className="flex-row items-center gap-2.5 rounded-2xl bg-white/10 px-4 py-3.5"
+            className="flex-row items-center gap-2.5 rounded-2xl bg-onPrimary/10 px-4 py-3.5"
           >
             <MaterialIcons name="search" size={20} color="rgba(255,255,255,0.7)" />
-            <Text className="flex-1 font-hanken text-white/70 text-sm">Buscar…</Text>
-            <View className="rounded-full bg-white/15 px-2.5 py-1">
-              <Text className="font-hanken-bold text-white text-xs">Em breve</Text>
+            <Text className="flex-1 font-hanken text-onPrimary/70 text-sm">Buscar…</Text>
+            <View className="rounded-full bg-onPrimary/15 px-2.5 py-1">
+              <Text className="font-hanken-bold text-onPrimary text-xs">Em breve</Text>
             </View>
           </View>
         </View>
@@ -123,10 +123,10 @@ export function ExploreScreen({
         ) : showNextTask ? (
           // TaskCard carries its own mb-4, so the section trims its margin to keep the same 28px gap.
           <View className={!taskLoading && nearestTask ? 'mb-3' : 'mb-7'}>
-            <Text className="font-hanken-bold text-navy text-3xl mb-2">Próxima tarefa</Text>
+            <Text className="font-hanken-bold text-heading text-3xl mb-2">Próxima tarefa</Text>
             {taskLoading ? (
-              <View className="flex-row items-center gap-3.5 p-3.5 rounded-2xl bg-white">
-                <View className="w-[46px] h-[46px] rounded-2xl items-center justify-center bg-navy/10">
+              <View className="flex-row items-center gap-3.5 p-3.5 rounded-2xl bg-surface">
+                <View className="w-[46px] h-[46px] rounded-2xl items-center justify-center bg-primary/10">
                   <MaterialIcons name="schedule" size={22} color="#11375C" />
                 </View>
                 <View className="flex-1">
@@ -140,10 +140,10 @@ export function ExploreScreen({
                 <View
                   accessible
                   accessibilityLabel={`Círculo de ${nearestTaskCircleName}`}
-                  className="self-start flex-row items-center gap-1.5 rounded-full px-3 py-1.5 mb-2 bg-navy"
+                  className="self-start flex-row items-center gap-1.5 rounded-full px-3 py-1.5 mb-2 bg-primary"
                 >
                   <MaterialIcons name="diversity-3" size={16} color="#FFFFFF" />
-                  <Text numberOfLines={1} className="font-hanken-bold text-white text-sm">
+                  <Text numberOfLines={1} className="font-hanken-bold text-onPrimary text-sm">
                     {nearestTaskCircleName}
                   </Text>
                 </View>
@@ -164,8 +164,8 @@ export function ExploreScreen({
               />
               </>
             ) : (
-              <View className="flex-row items-center gap-3.5 p-3.5 rounded-2xl bg-white">
-                <View className="w-[46px] h-[46px] rounded-2xl items-center justify-center bg-navy/10">
+              <View className="flex-row items-center gap-3.5 p-3.5 rounded-2xl bg-surface">
+                <View className="w-[46px] h-[46px] rounded-2xl items-center justify-center bg-primary/10">
                   <MaterialIcons name="event-available" size={22} color="#11375C" />
                 </View>
                 <View className="flex-1">

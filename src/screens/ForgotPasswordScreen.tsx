@@ -55,7 +55,7 @@ export function ForgotPasswordScreen({
   }
 
   return (
-    <View className="flex-1 bg-offwhite">
+    <View className="flex-1 bg-page">
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} className="flex-1">
         <ScrollView
           className="flex-1"
@@ -66,17 +66,17 @@ export function ForgotPasswordScreen({
             accessibilityRole="button"
             accessibilityLabel="Voltar"
             onPress={onBack}
-            className="w-14 h-14 rounded-full items-center justify-center bg-white border border-hairline mb-7 active:opacity-70"
+            className="w-14 h-14 rounded-full items-center justify-center bg-surface border border-hairline mb-7 active:opacity-70"
           >
             <MaterialIcons name="arrow-back" size={22} color="#11375C" />
           </Pressable>
 
           {sentTo ? (
             <View>
-              <View className="w-16 h-16 rounded-3xl items-center justify-center bg-navy/10 mb-5">
+              <View className="w-16 h-16 rounded-3xl items-center justify-center bg-primary/10 mb-5">
                 <MaterialIcons name="mark-email-read" size={30} color="#11375C" />
               </View>
-              <Text accessibilityRole="header" className="font-hanken-extrabold text-navy text-[28px] leading-[34px] mb-3">
+              <Text accessibilityRole="header" className="font-hanken-extrabold text-heading text-[28px] leading-[34px] mb-3">
                 Confira seu e-mail
               </Text>
               <Text className="font-hanken text-ink text-[17px] leading-6 mb-5">
@@ -84,7 +84,7 @@ export function ForgotPasswordScreen({
                 criar uma nova senha. Ele costuma chegar em instantes.
               </Text>
 
-              <View className="rounded-3xl border border-hairline bg-white p-5 gap-3">
+              <View className="rounded-3xl border border-hairline bg-surface p-5 gap-3">
                 {[
                   { icon: 'schedule' as const, text: 'O link vale por 1 hora e só pode ser usado uma vez.' },
                   { icon: 'report-gmailerrorred' as const, text: 'Não encontrou? Olhe também a caixa de spam ou lixo eletrônico.' },
@@ -114,11 +114,11 @@ export function ForgotPasswordScreen({
                 disabled={!canResend}
                 onPress={() => onSend(sentTo)}
                 className={`min-h-[56px] rounded-2xl flex-row items-center justify-center gap-2 mt-6 ${
-                  canResend ? 'bg-navy active:opacity-90' : 'bg-hairline'
+                  canResend ? 'bg-primary active:opacity-90' : 'bg-hairline'
                 }`}
               >
                 {submitting ? <ActivityIndicator size="small" color="#FFFFFF" /> : null}
-                <Text className={`font-hanken-bold text-base ${canResend ? 'text-white' : 'text-muted'}`}>
+                <Text className={`font-hanken-bold text-base ${canResend ? 'text-onPrimary' : 'text-muted'}`}>
                   {canResend ? 'Reenviar o link' : `Reenviar em ${cooldownSeconds}s`}
                 </Text>
               </Pressable>
@@ -129,19 +129,19 @@ export function ForgotPasswordScreen({
                 className="min-h-[56px] items-center justify-center rounded-2xl mt-3 active:opacity-70"
                 style={{ backgroundColor: 'rgba(17,55,92,0.06)' }}
               >
-                <Text className="font-hanken-bold text-base text-navy">Voltar para entrar</Text>
+                <Text className="font-hanken-bold text-base text-heading">Voltar para entrar</Text>
               </Pressable>
             </View>
           ) : (
             <View>
-              <Text accessibilityRole="header" className="font-hanken-extrabold text-navy text-[28px] leading-[34px] mb-3">
+              <Text accessibilityRole="header" className="font-hanken-extrabold text-heading text-[28px] leading-[34px] mb-3">
                 Esqueceu sua senha?
               </Text>
               <Text className="font-hanken text-muted text-[17px] leading-6 mb-7">
                 Digite o e-mail da sua conta. Vamos enviar um link para você criar uma nova senha.
               </Text>
 
-              <Text className="font-hanken-medium text-navy text-[15px] mb-2">Seu e-mail</Text>
+              <Text className="font-hanken-medium text-heading text-[15px] mb-2">Seu e-mail</Text>
               <TextInput
                 value={email}
                 onChangeText={setEmail}
@@ -159,7 +159,7 @@ export function ForgotPasswordScreen({
                 accessibilityHint={attempted ? emailError : undefined}
                 className={`min-h-[56px] rounded-2xl border-[1.6px] ${
                   attempted && emailError ? 'border-terracotta' : 'border-hairline'
-                } bg-white px-4 font-hanken-medium text-[17px] text-ink`}
+                } bg-surface px-4 font-hanken-medium text-[17px] text-ink`}
               />
               {attempted && emailError ? (
                 <Text accessibilityLiveRegion="polite" className="font-hanken-medium text-terracottaDark text-sm leading-5 mt-2">
@@ -183,14 +183,14 @@ export function ForgotPasswordScreen({
                 accessibilityState={{ busy: submitting, disabled: submitting }}
                 disabled={submitting}
                 onPress={send}
-                className="min-h-[56px] rounded-2xl flex-row items-center justify-center gap-2.5 bg-navy mt-6 active:opacity-90"
+                className="min-h-[56px] rounded-2xl flex-row items-center justify-center gap-2.5 bg-primary mt-6 active:opacity-90"
               >
                 {submitting ? (
                   <ActivityIndicator size="small" color="#FFFFFF" />
                 ) : (
                   <MaterialIcons name="send" size={21} color="#FFFFFF" />
                 )}
-                <Text className="font-hanken-bold text-lg text-white">Enviar link</Text>
+                <Text className="font-hanken-bold text-lg text-onPrimary">Enviar link</Text>
               </Pressable>
             </View>
           )}

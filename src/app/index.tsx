@@ -17,7 +17,7 @@ export default function Index() {
 
   // While Firebase restores the persisted session (and the profile is read), render a blank
   // screen instead of the role picker, so a returning user never sees it flash.
-  if (loading) return <View className='flex-1 bg-offwhite' />;
+  if (loading) return <View className='flex-1 bg-page' />;
   // Already signed in → straight into the app.
   if (account) return <Redirect href='/explore' />;
 

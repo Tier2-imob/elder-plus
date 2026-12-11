@@ -29,7 +29,7 @@ export function EmergencyMissingCard({ onPress }: { onPress: () => void }) {
         style={{ backgroundColor: '#C0392B' }}
       >
         <MaterialIcons name="person-add" size={20} color="#FFFFFF" />
-        <Text className="font-hanken-bold text-base text-white">Cadastrar contato</Text>
+        <Text className="font-hanken-bold text-base text-onPrimary">Cadastrar contato</Text>
       </View>
     </Pressable>
   )

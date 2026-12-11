@@ -81,7 +81,7 @@ export function AccountProfilesScreen({
   }
 
   return (
-    <View className="flex-1 bg-offwhite">
+    <View className="flex-1 bg-page">
       <ScrollView contentContainerStyle={{ paddingTop: topInset + 16, paddingHorizontal: 24, paddingBottom: 32 }}>
         <AccountSubHeader
           title="Meus perfis"
@@ -97,14 +97,14 @@ export function AccountProfilesScreen({
           return (
             <View
               key={p.role}
-              className="rounded-3xl border bg-white p-5 mb-3"
+              className="rounded-3xl border bg-surface p-5 mb-3"
               style={{ borderColor: p.role === inUse ? '#11375C' : '#E4DCD3', borderWidth: p.role === inUse ? 1.6 : 1 }}
             >
               <View className="flex-row items-center gap-3 mb-2">
-                <View className="w-12 h-12 rounded-2xl items-center justify-center bg-navy/10">
+                <View className="w-12 h-12 rounded-2xl items-center justify-center bg-primary/10">
                   <MaterialIcons name={p.icon} size={24} color="#11375C" />
                 </View>
-                <Text className="flex-1 font-hanken-extrabold text-navy text-[17px]">{p.title}</Text>
+                <Text className="flex-1 font-hanken-extrabold text-heading text-[17px]">{p.title}</Text>
                 {badge ? (
                   <View className="px-3 py-1 rounded-full" style={{ backgroundColor: badge.bg }}>
                     <Text className="font-hanken-bold text-sm" style={{ color: badge.color }}>
@@ -122,14 +122,14 @@ export function AccountProfilesScreen({
                   accessibilityState={{ busy: busy === `add:${p.role}`, disabled: !!busy }}
                   disabled={!!busy}
                   onPress={() => run(`add:${p.role}`, () => onAddProfile(p.role), `Perfil ${p.title} adicionado.`)}
-                  className="min-h-[56px] flex-row items-center justify-center gap-2 rounded-2xl mt-4 bg-navy active:opacity-90"
+                  className="min-h-[56px] flex-row items-center justify-center gap-2 rounded-2xl mt-4 bg-primary active:opacity-90"
                 >
                   {busy === `add:${p.role}` ? (
                     <ActivityIndicator size="small" color="#FFFFFF" />
                   ) : (
                     <MaterialIcons name="add" size={21} color="#FFFFFF" />
                   )}
-                  <Text className="font-hanken-bold text-base text-white">Adicionar perfil</Text>
+                  <Text className="font-hanken-bold text-base text-onPrimary">Adicionar perfil</Text>
                 </Pressable>
               ) : (
                 <View className="flex-row flex-wrap items-center gap-2 mt-4">
@@ -139,10 +139,10 @@ export function AccountProfilesScreen({
                       accessibilityLabel={`Usar o perfil ${p.title}`}
                       disabled={!!busy}
                       onPress={() => run(`use:${p.role}`, () => onSelect(p.role), `Agora você usa o perfil ${p.title}.`)}
-                      className="min-h-[48px] px-5 flex-row items-center justify-center gap-2 rounded-2xl bg-navy active:opacity-90"
+                      className="min-h-[48px] px-5 flex-row items-center justify-center gap-2 rounded-2xl bg-primary active:opacity-90"
                     >
                       <MaterialIcons name="check-circle-outline" size={19} color="#FFFFFF" />
-                      <Text className="font-hanken-bold text-sm text-white">Usar este perfil</Text>
+                      <Text className="font-hanken-bold text-sm text-onPrimary">Usar este perfil</Text>
                     </Pressable>
                   ) : null}
 
@@ -152,10 +152,10 @@ export function AccountProfilesScreen({
                       accessibilityLabel={`Ativar o perfil ${p.title}`}
                       disabled={!!busy}
                       onPress={() => run(`on:${p.role}`, () => onSetActive(p.role, true), `Perfil ${p.title} ativado.`)}
-                      className="min-h-[48px] px-5 flex-row items-center justify-center gap-2 rounded-2xl bg-navy active:opacity-90"
+                      className="min-h-[48px] px-5 flex-row items-center justify-center gap-2 rounded-2xl bg-primary active:opacity-90"
                     >
                       <MaterialIcons name="power-settings-new" size={19} color="#FFFFFF" />
-                      <Text className="font-hanken-bold text-sm text-white">Ativar</Text>
+                      <Text className="font-hanken-bold text-sm text-onPrimary">Ativar</Text>
                     </Pressable>
                   ) : canTurnOff ? (
                     <Pressable

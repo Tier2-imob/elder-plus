@@ -90,10 +90,10 @@ export function HealthCardsSection({
                 backgroundColor: 'rgba(17,55,92,0.04)',
               }}
             >
-              <View className="w-12 h-12 rounded-2xl items-center justify-center bg-navy/10 mb-3">
+              <View className="w-12 h-12 rounded-2xl items-center justify-center bg-primary/10 mb-3">
                 <MaterialIcons name="add" size={26} color="#11375C" />
               </View>
-              <Text className="font-hanken-bold text-navy text-[17px] mb-1">Adicionar cartão</Text>
+              <Text className="font-hanken-bold text-heading text-[17px] mb-1">Adicionar cartão</Text>
               {hasCards ? null : (
                 <Text className="font-hanken text-muted text-[14px] leading-5 text-center">
                   Nenhum cartão do plano de saúde cadastrado. Toque aqui para adicionar o primeiro.
@@ -105,12 +105,12 @@ export function HealthCardsSection({
           {cards.map((card) => (
             <View
               key={card.id}
-              className="rounded-3xl bg-navy p-5 justify-between"
+              className="rounded-3xl bg-primary p-5 justify-between"
               style={{ width: cardWidth, height: CARD_HEIGHT }}
             >
               <View className="flex-row items-start justify-between">
                 <View className="flex-1 mr-3">
-                  <Text className="font-hanken-extrabold text-white text-[20px] leading-6" numberOfLines={1}>
+                  <Text className="font-hanken-extrabold text-onPrimary text-[20px] leading-6" numberOfLines={1}>
                     {card.operator}
                   </Text>
                 </View>
@@ -131,18 +131,18 @@ export function HealthCardsSection({
               </View>
 
               <View>
-                <Text className="font-hanken text-white/70 text-[12px] uppercase tracking-widest mb-0.5">
+                <Text className="font-hanken text-onPrimary/70 text-[12px] uppercase tracking-widest mb-0.5">
                   Carteirinha
                 </Text>
-                <Text className="font-hanken-bold text-white text-[20px] mb-2" numberOfLines={1}>
+                <Text className="font-hanken-bold text-onPrimary text-[20px] mb-2" numberOfLines={1}>
                   {card.number}
                 </Text>
                 <View className="flex-row items-end justify-between">
-                  <Text className="font-hanken-medium text-white/90 text-[14px] flex-1 mr-3" numberOfLines={1}>
+                  <Text className="font-hanken-medium text-onPrimary/90 text-[14px] flex-1 mr-3" numberOfLines={1}>
                     {card.holder}
                   </Text>
                   {card.code ? (
-                    <Text className="font-hanken-medium text-white/90 text-[14px]" numberOfLines={1}>
+                    <Text className="font-hanken-medium text-onPrimary/90 text-[14px]" numberOfLines={1}>
                       Cód. {card.code}
                     </Text>
                   ) : null}
@@ -153,7 +153,7 @@ export function HealthCardsSection({
 
           {readOnly && !hasCards ? (
             <View
-              className="rounded-3xl border border-hairline bg-white items-center justify-center px-6"
+              className="rounded-3xl border border-hairline bg-surface items-center justify-center px-6"
               style={{ width: cardWidth, height: CARD_HEIGHT }}
             >
               <MaterialIcons name="health-and-safety" size={28} color="#11375C" />
