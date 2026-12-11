@@ -4,6 +4,8 @@ export type HealthCardFields = {
   number: string
   code: string
   holder: string
+  /** Informações adicionais (texto livre, opcional). */
+  notes: string
 }
 
 /** The card number / code with everything but letters and digits dropped, lowercase: "12 345-6" = "123456". */

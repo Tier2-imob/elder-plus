@@ -34,6 +34,7 @@ function toFields(input: HealthCardFields): HealthCardFields {
     number: input.number.trim(),
     code: input.code.trim(),
     holder: input.holder.trim(),
+    notes: input.notes.trim(),
   }
 }
 
@@ -48,6 +49,7 @@ export async function listHealthCards(circleId: string): Promise<HealthCardDoc[]
       number: data.number ?? '',
       code: data.code ?? '',
       holder: data.holder ?? '',
+      notes: data.notes ?? '',
       createdAt: data.createdAt ?? null,
     }
   })

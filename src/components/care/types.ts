@@ -208,6 +208,8 @@ export type HealthCard = {
   number: string
   code: string
   holder: string
+  /** Informações adicionais (opcional). */
+  notes: string
 }
 
 export type HealthCardInput = Omit<HealthCard, 'id'>

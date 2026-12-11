@@ -100,7 +100,7 @@ export function PersonDataModal({
                 <Text className="font-hanken-bold text-base text-onPrimary">Salvar</Text>
               </Pressable>
               <View>
-                <CancelButton onPress={requestLeave} />
+                <CancelButton minHeight={56} onPress={requestLeave} />
               </View>
             </>
           )}

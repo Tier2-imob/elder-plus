@@ -45,12 +45,13 @@ export function HealthCardModal({
   const [number, setNumber] = useState(card?.number ?? '')
   const [code, setCode] = useState(card?.code ?? '')
   const [holder, setHolder] = useState(card?.holder ?? '')
+  const [notes, setNotes] = useState(card?.notes ?? '')
   const [attempted, setAttempted] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [submitError, setSubmitError] = useState<string | undefined>(undefined)
 
-  const errors = validateHealthCard({ operator, number, code, holder }, cards, card?.id)
+  const errors = validateHealthCard({ operator, number, code, holder, notes }, cards, card?.id)
   // A duplicate is shown as soon as it is typed; the other errors wait for the first attempt.
   const duplicateNumber = errors.number?.startsWith('Já existe') ? errors.number : undefined
   const duplicateCode = errors.code
@@ -65,7 +66,7 @@ export function HealthCardModal({
     setSubmitting(true)
     setSubmitError(undefined)
     try {
-      await onSubmit({ operator: operator.trim(), number: number.trim(), code: code.trim(), holder: holder.trim() })
+      await onSubmit({ operator: operator.trim(), number: number.trim(), code: code.trim(), holder: holder.trim(), notes: notes.trim() })
       onClose()
     } catch (e) {
       console.warn('saveHealthCard failed', e)
@@ -157,6 +158,19 @@ export function HealthCardModal({
               accessibilityLabel="Titular do cartão (opcional)"
               className={`${INPUT_CLASS} border-hairline`}
             />
+
+            <FieldLabel optional>Informações adicionais</FieldLabel>
+            <TextInput
+              value={notes}
+              onChangeText={setNotes}
+              placeholder="Ex: telefone da central, observações, validade"
+              placeholderTextColor={colors.placeholder}
+              multiline
+              textAlignVertical="top"
+              maxLength={300}
+              accessibilityLabel="Informações adicionais (opcional)"
+              className="min-h-[88px] rounded-2xl border-[1.6px] bg-field px-4 py-3 font-hanken-medium text-[15px] text-ink border-hairline"
+            />
           </ScrollView>
 
           {submitError ? (
@@ -195,7 +209,7 @@ export function HealthCardModal({
             </Pressable>
           ) : null}
 
-          <CancelButton onPress={onClose} />
+          <CancelButton minHeight={52} onPress={onClose} />
         </View>
       </KeyboardAvoidingView>
     </Modal>
