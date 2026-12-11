@@ -6,7 +6,6 @@ import { ageFromBirthDate, formatBirthDate, formatPhone } from '@/services/perso
 
 import { InviteModal } from './InviteModal'
 import { MemberEditModal } from './MemberEditModal'
-import { NotesBoard } from './NotesBoard'
 import { PersonDataModal } from './PersonDataModal'
 import type { PersonFormData } from './PersonFields'
 import {
@@ -477,8 +476,6 @@ export function FamilyView({
           onClose={() => setPersonFormOpen(false)}
         />
       ) : null}
-
-      <NotesBoard />
 
       {management ? (
         <Pressable

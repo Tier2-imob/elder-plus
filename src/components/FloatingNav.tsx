@@ -8,9 +8,10 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated'
+import { CountBadge } from '@/components/care/NotesBoard'
 import { useColors, useTheme } from '@/theme/theme-context'
 
-export type NavKey = 'explore' | 'care'
+export type NavKey = 'explore' | 'care' | 'mural'
 
 type NavItem = {
   key: NavKey
@@ -21,6 +22,7 @@ type NavItem = {
 const NAV_ITEMS: NavItem[] = [
   { key: 'explore', label: 'Explorar', icon: 'search' },
   { key: 'care', label: 'Cuidados', icon: 'medical-services' },
+  { key: 'mural', label: 'Mural', icon: 'forum' },
 ]
 
 const SLIDE_MS = 280
@@ -41,10 +43,16 @@ export function FloatingNav({
   active,
   onPress,
   bottomInset = 0,
+  items,
+  badges,
 }: {
   active: NavKey
   onPress: (key: NavKey) => void
   bottomInset?: number
+  /** Quais abas mostrar, na ordem. Sem isto, todas. */
+  items?: NavKey[]
+  /** Contador de novidades por aba (o Mural mostra os recados novos). */
+  badges?: Partial<Record<NavKey, number>>
 }) {
   const colors = useColors()
   const { contrast } = useTheme()
@@ -121,17 +129,19 @@ export function FloatingNav({
           />
         ) : null}
 
-        {NAV_ITEMS.map((item) => {
+        {NAV_ITEMS.filter((item) => !items || items.includes(item.key)).map((item) => {
           const isActive = item.key === active
+          const badge = badges?.[item.key] ?? 0
+          const crowded = (items?.length ?? NAV_ITEMS.length) > 2
           return (
             <Pressable
               key={item.key}
               accessibilityRole="button"
-              accessibilityLabel={item.label}
+              accessibilityLabel={badge > 0 ? `${item.label}, ${badge} novos` : item.label}
               accessibilityState={{ selected: isActive }}
               onPress={() => onPress(item.key)}
               onLayout={(event) => handleLayout(item.key, event)}
-              className="flex-row items-center gap-2 px-6 py-3.5 rounded-full active:opacity-80"
+              className={`flex-row items-center gap-2 py-3.5 rounded-full active:opacity-80 ${crowded ? 'px-5' : 'px-6'}`}
               // Until the first measurement there is no highlight yet: paint the selected item itself.
               style={{ backgroundColor: !target && isActive ? highlight : 'transparent' }}
             >
@@ -141,6 +151,11 @@ export function FloatingNav({
                 color={isActive ? activeContent : colors.alpha(colors.onPrimary, 0.5)}
               />
               {isActive && <Text className="font-hanken-bold text-base" style={{ color: activeContent }}>{item.label}</Text>}
+              {badge > 0 ? (
+                <View pointerEvents="none" style={{ position: 'absolute', top: 4, right: 8 }}>
+                  <CountBadge count={badge} label={`${badge} novos`} />
+                </View>
+              ) : null}
             </Pressable>
           )
         })}
