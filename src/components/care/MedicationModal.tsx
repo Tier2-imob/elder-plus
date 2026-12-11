@@ -185,7 +185,7 @@ export function MedicationModal({
               autoFocus={!editing}
               accessibilityLabel="Nome do medicamento"
               accessibilityHint={attempted ? nameError : undefined}
-              className={`${INPUT_CLASS} ${attempted && nameError ? 'border-terracotta' : 'border-transparent'}`}
+              className={`${INPUT_CLASS} ${attempted && nameError ? 'border-terracotta' : 'border-hairline'}`}
             />
             <FieldError message={attempted ? nameError : undefined} />
 
@@ -196,7 +196,7 @@ export function MedicationModal({
               placeholder="Ex: Losartana potássica"
               placeholderTextColor={colors.placeholder}
               accessibilityLabel="Princípio ativo (opcional)"
-              className={`${INPUT_CLASS} border-transparent`}
+              className={`${INPUT_CLASS} border-hairline`}
             />
 
             <FieldLabel>Dose</FieldLabel>
@@ -207,7 +207,7 @@ export function MedicationModal({
               placeholderTextColor={colors.placeholder}
               accessibilityLabel="Dose"
               accessibilityHint={attempted ? doseError : undefined}
-              className={`${INPUT_CLASS} ${attempted && doseError ? 'border-terracotta' : 'border-transparent'}`}
+              className={`${INPUT_CLASS} ${attempted && doseError ? 'border-terracotta' : 'border-hairline'}`}
             />
             <FieldError message={attempted ? doseError : undefined} />
 
@@ -339,7 +339,7 @@ export function MedicationModal({
               keyboardType="number-pad"
               accessibilityLabel="Quantidade em estoque"
               accessibilityHint={attempted ? stockError : undefined}
-              className={`${INPUT_CLASS} ${attempted && stockError ? 'border-terracotta' : 'border-transparent'}`}
+              className={`${INPUT_CLASS} ${attempted && stockError ? 'border-terracotta' : 'border-hairline'}`}
             />
             <FieldError message={attempted ? stockError : undefined} />
             <View className="flex-row flex-wrap gap-2 mt-3">

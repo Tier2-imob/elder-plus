@@ -160,7 +160,7 @@ export function ForgotPasswordScreen({
                 accessibilityLabel="Seu e-mail"
                 accessibilityHint={attempted ? emailError : undefined}
                 className={`min-h-[56px] rounded-2xl border-[1.6px] ${
-                  attempted && emailError ? 'border-terracotta' : 'border-transparent'
+                  attempted && emailError ? 'border-terracotta' : 'border-hairline'
                 } bg-field px-4 font-hanken-medium text-[17px] text-ink`}
               />
               {attempted && emailError ? (

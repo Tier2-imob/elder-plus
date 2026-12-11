@@ -118,7 +118,7 @@ export function HealthCardModal({
               autoFocus={!editing}
               accessibilityLabel="Operadora do plano"
               accessibilityHint={attempted ? errors.operator : undefined}
-              className={`${INPUT_CLASS} ${attempted && errors.operator ? 'border-terracotta' : 'border-transparent'}`}
+              className={`${INPUT_CLASS} ${attempted && errors.operator ? 'border-terracotta' : 'border-hairline'}`}
             />
             <FieldError message={attempted ? errors.operator : undefined} />
 
@@ -131,7 +131,7 @@ export function HealthCardModal({
               autoCapitalize="characters"
               accessibilityLabel="Número da carteirinha"
               accessibilityHint={numberError}
-              className={`${INPUT_CLASS} ${numberError ? 'border-terracotta' : 'border-transparent'}`}
+              className={`${INPUT_CLASS} ${numberError ? 'border-terracotta' : 'border-hairline'}`}
             />
             <FieldError message={numberError} />
 
@@ -144,7 +144,7 @@ export function HealthCardModal({
               autoCapitalize="characters"
               accessibilityLabel="Código do cartão (opcional)"
               accessibilityHint={codeError}
-              className={`${INPUT_CLASS} ${codeError ? 'border-terracotta' : 'border-transparent'}`}
+              className={`${INPUT_CLASS} ${codeError ? 'border-terracotta' : 'border-hairline'}`}
             />
             <FieldError message={codeError} />
 
@@ -155,7 +155,7 @@ export function HealthCardModal({
               placeholder="Nome impresso no cartão"
               placeholderTextColor={colors.placeholder}
               accessibilityLabel="Titular do cartão (opcional)"
-              className={`${INPUT_CLASS} border-transparent`}
+              className={`${INPUT_CLASS} border-hairline`}
             />
           </ScrollView>
 
