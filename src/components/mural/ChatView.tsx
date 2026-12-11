@@ -1,10 +1,10 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   ActivityIndicator,
   Alert,
   FlatList,
-  KeyboardAvoidingView,
+  Keyboard,
   Platform,
   Pressable,
   ScrollView,
@@ -39,6 +39,22 @@ export function ChatView({
   const [posting, setPosting] = useState(false)
   const [error, setError] = useState<string | undefined>(undefined)
   const circleId = chat.circleId
+
+  // O teclado cobre a parte de baixo da tela (o Android não redimensiona a janela): quando ele abre,
+  // medimos quanto dela ele cobre e levantamos o campo de texto por esse tanto.
+  const rootRef = useRef<View>(null)
+  const [lift, setLift] = useState(0)
+  useEffect(() => {
+    const show = Keyboard.addListener(Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow', (event) => {
+      const keyboardTop = event.endCoordinates.screenY
+      rootRef.current?.measureInWindow((_x, y, _w, height) => setLift(Math.max(0, y + height - keyboardTop)))
+    })
+    const hide = Keyboard.addListener(Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide', () => setLift(0))
+    return () => {
+      show.remove()
+      hide.remove()
+    }
+  }, [])
 
   // Olhar uma seleção tira os recados dela da contagem de novos; sair dela apaga a divisória "Novos recados".
   const unreadHere = kind === 'circle' ? chat.unread.circle : chat.unread.direct
@@ -105,7 +121,7 @@ export function ChatView({
       : { bg: colors.alpha(colors.terracotta, 0.22), text: colors.ink, soft: colors.muted }
 
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} className="flex-1 bg-page">
+    <View ref={rootRef} className="flex-1 bg-page">
       {/* Topo: voltar, o círculo e as duas seleções */}
       <View style={{ paddingTop: topInset + 8 }} className="px-4 pb-3 bg-page">
         <View className="flex-row items-center gap-2">
@@ -144,7 +160,7 @@ export function ChatView({
           contentContainerStyle={{ paddingHorizontal: 16, paddingVertical: 12, flexGrow: 1 }}
           keyboardShouldPersistTaps="handled"
           ListEmptyComponent={
-            <View className="flex-1 items-center justify-center px-6" style={{ transform: [{ scaleY: -1 }] }}>
+            <View className="flex-1 items-center justify-center px-6">
               <Text className="font-hanken text-muted text-[15px] text-center">
                 {kind === 'circle' ? 'Ainda não há recados neste círculo. Escreva o primeiro.' : 'Você ainda não trocou recados pessoais neste círculo.'}
               </Text>
@@ -215,7 +231,7 @@ export function ChatView({
           <Text className="font-hanken text-muted text-[14px] text-center">Círculo inativo: os recados ficam só para leitura.</Text>
         </View>
       ) : (
-        <View style={{ paddingBottom: bottomInset + 10 }} className="px-3 pt-2">
+        <View style={{ paddingBottom: lift > 0 ? lift + 8 : bottomInset + 10 }} className="px-3 pt-2">
           {kind === 'direct' ? (
             chat.recipients.length === 0 ? (
               <Text className="font-hanken text-muted text-[13px] px-2 pb-2">Não há outros membros ativos neste círculo para receber um recado pessoal.</Text>
@@ -270,7 +286,7 @@ export function ChatView({
           </View>
         </View>
       )}
-    </KeyboardAvoidingView>
+    </View>
   )
 }
 
