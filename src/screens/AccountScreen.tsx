@@ -89,6 +89,8 @@ export function AccountScreen({
   onOpenProfiles,
   onOpenCategories,
   onOpenEmergency,
+  onChangePhoto,
+  hasPhoto = false,
   onSignOut,
   onBack,
 }: {
@@ -103,6 +105,9 @@ export function AccountScreen({
   onOpenProfiles: () => void
   onOpenCategories: () => void
   onOpenEmergency: () => void
+  /** Abre a escolha de foto (câmera, galeria ou remover). */
+  onChangePhoto: () => void
+  hasPhoto?: boolean
   onSignOut: () => void
   onBack: () => void
 }) {
@@ -127,9 +132,22 @@ export function AccountScreen({
           <MaterialIcons name="arrow-back" size={22} color={colors.heading} />
         </Pressable>
 
-        {/* Foto de perfil (placeholder) acima do título, centralizada */}
+        {/* Foto de perfil acima do título, centralizada; tocar nela troca a foto */}
         <View className="items-center mt-2 mb-7">
-          <Avatar size={112} />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={hasPhoto ? 'Alterar foto de perfil' : 'Adicionar foto de perfil'}
+            onPress={onChangePhoto}
+            className="active:opacity-70"
+          >
+            <Avatar size={112} />
+            <View
+              className="absolute right-0 bottom-0 w-10 h-10 rounded-full items-center justify-center bg-primary"
+              style={{ borderWidth: 2, borderColor: colors.page }}
+            >
+              <MaterialIcons name="photo-camera" size={20} color={colors.onPrimary} />
+            </View>
+          </Pressable>
           <Text
             accessibilityRole="header"
             className="font-hanken-extrabold text-heading text-[28px] leading-[34px] mt-5 text-center"

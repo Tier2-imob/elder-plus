@@ -66,6 +66,7 @@ export async function getProfile(uid: string): Promise<UserProfile | null> {
     inactiveRoles: inactiveRolesOf(data),
     activeRole: activeRoleOf(data),
     email: data.email,
+    photo: typeof data.photo === 'string' && data.photo ? data.photo : undefined,
     createdAt: data.createdAt ?? null,
     termsAcceptedAt: data.termsAcceptedAt ?? null,
     termsVersion: data.termsVersion ?? '',
@@ -96,6 +97,11 @@ export function activeRoleOf(data: DocumentData | undefined): AccountRole | unde
 export function circleIdsOf(data: DocumentData | undefined): string[] {
   if (Array.isArray(data?.circleIds)) return data.circleIds.filter((id: unknown) => typeof id === 'string')
   return typeof data?.circleId === 'string' ? [data.circleId] : []
+}
+
+/** Define a foto de perfil (data URI JPEG) ou, com `null`, a remove. */
+export async function setPhoto(uid: string, photo: string | null): Promise<void> {
+  await updateDoc(doc(db, 'users', uid), { photo: photo ?? deleteField() })
 }
 
 /** Add a profile to the account (elder or family). */

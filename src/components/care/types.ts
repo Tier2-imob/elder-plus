@@ -210,6 +210,9 @@ export type HealthCard = {
   holder: string
   /** Informações adicionais (opcional). */
   notes: string
+  /** Foto da frente e do verso da carteirinha (data URI JPEG), quando há. */
+  photoFront?: string
+  photoBack?: string
 }
 
 export type HealthCardInput = Omit<HealthCard, 'id'>

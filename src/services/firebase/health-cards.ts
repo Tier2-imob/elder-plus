@@ -35,6 +35,9 @@ function toFields(input: HealthCardFields): HealthCardFields {
     code: input.code.trim(),
     holder: input.holder.trim(),
     notes: input.notes.trim(),
+    // Sem foto fica '' (e não undefined): o Firestore recusa undefined e '' sobrescreve a foto removida.
+    photoFront: input.photoFront ?? '',
+    photoBack: input.photoBack ?? '',
   }
 }
 
@@ -50,6 +53,8 @@ export async function listHealthCards(circleId: string): Promise<HealthCardDoc[]
       code: data.code ?? '',
       holder: data.holder ?? '',
       notes: data.notes ?? '',
+      photoFront: data.photoFront ?? '',
+      photoBack: data.photoBack ?? '',
       createdAt: data.createdAt ?? null,
     }
   })

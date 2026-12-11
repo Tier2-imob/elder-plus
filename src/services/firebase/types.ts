@@ -15,6 +15,8 @@ export type UserProfile = {
   /** The profile in use, picked by the user (the first one that is on when none was picked). */
   activeRole?: AccountRole
   email: string
+  /** Foto de perfil: data URI JPEG pequeno (~256 px), guardado no próprio documento. */
+  photo?: string
   createdAt: Timestamp | null
   /** Momento em que o usuário aceitou os termos (carimbo do servidor). LGPD. */
   termsAcceptedAt: Timestamp | null

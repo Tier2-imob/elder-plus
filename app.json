@@ -38,7 +38,9 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "O Elder usa suas fotos para anexar exames e receitas ao seu perfil."
+          "photosPermission": "O Elder usa suas fotos para a foto de perfil e para as carteirinhas do plano de saúde.",
+          "cameraPermission": "O Elder usa a câmera para tirar a foto de perfil e fotografar as carteirinhas do plano de saúde.",
+          "microphonePermission": false
         }
       ],
       [

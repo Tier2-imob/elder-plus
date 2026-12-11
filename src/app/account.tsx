@@ -1,6 +1,8 @@
 import { useRouter } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
+import { choosePhoto } from '@/components/photo-chooser'
+import { AVATAR_PRESET } from '@/services/photos'
 import { AccountScreen } from '@/screens/AccountScreen'
 import { useAccount } from '@/state/account-context'
 import { formatPhone } from '@/services/person-data'
@@ -10,7 +12,7 @@ import { useTaskCategories } from '@/state/task-categories-context'
 export default function Account() {
   const router = useRouter()
   const insets = useSafeAreaInsets()
-  const { account, signOut } = useAccount()
+  const { account, signOut, setPhoto } = useAccount()
   const { categories } = useTaskCategories()
   const { contacts } = useEmergencyContacts()
 
@@ -31,6 +33,10 @@ export default function Account() {
             : `${contacts.length} contatos`
       }
       topInset={insets.top}
+      hasPhoto={!!account.photo}
+      onChangePhoto={() =>
+        choosePhoto({ title: 'Foto de perfil', preset: AVATAR_PRESET, hasPhoto: !!account.photo, onChange: setPhoto })
+      }
       onOpenProfiles={() => router.push('/account-profiles')}
       onOpenCategories={() => router.push('/account-categories')}
       onOpenEmergency={() => router.push('/account-emergency')}

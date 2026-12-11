@@ -159,10 +159,17 @@ service cloud.firestore {
         && rolesOf(request.resource.data).toSet().difference(['elder', 'family'].toSet()).size() == 0;
 
       allow update: if isSelf(uid)
-        && changed().hasOnly(['circleId', 'circleIds', 'name', 'roles', 'inactiveRoles', 'activeRole'])
+        && changed().hasOnly(['circleId', 'circleIds', 'name', 'roles', 'inactiveRoles', 'activeRole', 'photo'])
+        && photoOk()
         && circleIdsUpdateOk(uid)
         && rolesUpdateOk()
         && profileStateOk();
+
+      // Foto de perfil: texto pequeno (data URI JPEG de ~256 px); o limite evita lotar o documento.
+      function photoOk() {
+        let photo = request.resource.data.get('photo', '');
+        return photo is string && photo.size() <= 100000;
+      }
 
       // Círculos: sair só remove ids (inclusive ponteiro órfão); entrar acrescenta exatamente um id,
       // no fim da lista, onde o próprio membro existe ao fim do batch — e respeita o limite.

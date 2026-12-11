@@ -53,6 +53,8 @@ type Account = {
     inactiveRoles?: AccountRole[]
     /** The profile in use, when the user picked one. */
     activeRole?: AccountRole
+    /** Foto de perfil (data URI JPEG), quando há. */
+    photo?: string
     uid: string
 } | null
 
@@ -86,6 +88,8 @@ type AccountContextValue = {
     setProfileActive: (role: AccountRole, active: boolean) => Promise<void>
     /** Pick the profile in use. */
     selectProfile: (role: AccountRole) => Promise<void>
+    /** Define a foto de perfil, ou a remove com `null`. */
+    setPhoto: (photo: string | null) => Promise<void>
     /** Send the password-reset e-mail (same outcome whether or not the e-mail has an account). */
     requestPasswordReset: (email: string) => Promise<void>
     /** Why the user was signed out without asking (e.g. the password was changed), if so. */
@@ -137,6 +141,7 @@ export function AccountProvider({ children }: { children: ReactNode }){
                 roles: profile.roles,
                 inactiveRoles: profile.inactiveRoles,
                 activeRole: profile.activeRole,
+                photo: profile.photo,
                 uid: user.uid,
             }
             setAccount(next)
@@ -322,6 +327,17 @@ export function AccountProvider({ children }: { children: ReactNode }){
         [account]
     )
 
+    const setPhoto = useCallback(
+        async (photo: string | null) => {
+            if (!account) return
+            await users.setPhoto(account.uid, photo)
+            const updated: Account = { ...account, photo: photo ?? undefined }
+            setAccount(updated)
+            void writeCache(ACCOUNT_CACHE_KEY, updated)
+        },
+        [account]
+    )
+
     const requestPasswordReset = useCallback(async (email: string) => {
         await auth.requestPasswordReset(email.trim())
     }, [])
@@ -365,6 +381,7 @@ export function AccountProvider({ children }: { children: ReactNode }){
             addProfile,
             setProfileActive,
             selectProfile,
+            setPhoto,
             requestPasswordReset,
             sessionNotice,
             clearSessionNotice,
@@ -379,6 +396,7 @@ export function AccountProvider({ children }: { children: ReactNode }){
             addProfile,
             setProfileActive,
             selectProfile,
+            setPhoto,
             requestPasswordReset,
             sessionNotice,
             clearSessionNotice,

@@ -14,6 +14,7 @@ import {
 import { DuplicateCardError } from '@/services/firebase/health-cards'
 import { hasErrors, validateHealthCard } from '@/services/health-cards'
 
+import { CardPhotos } from './CardPhotos'
 import { CancelButton, FieldError, FieldLabel } from './TaskPickers'
 import type { HealthCard, HealthCardInput } from './types'
 import { Modal, useColors } from '@/theme/theme-context'
@@ -46,6 +47,8 @@ export function HealthCardModal({
   const [code, setCode] = useState(card?.code ?? '')
   const [holder, setHolder] = useState(card?.holder ?? '')
   const [notes, setNotes] = useState(card?.notes ?? '')
+  const [photoFront, setPhotoFront] = useState<string | undefined>(card?.photoFront || undefined)
+  const [photoBack, setPhotoBack] = useState<string | undefined>(card?.photoBack || undefined)
   const [attempted, setAttempted] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
@@ -66,7 +69,7 @@ export function HealthCardModal({
     setSubmitting(true)
     setSubmitError(undefined)
     try {
-      await onSubmit({ operator: operator.trim(), number: number.trim(), code: code.trim(), holder: holder.trim(), notes: notes.trim() })
+      await onSubmit({ operator: operator.trim(), number: number.trim(), code: code.trim(), holder: holder.trim(), notes: notes.trim(), photoFront, photoBack })
       onClose()
     } catch (e) {
       console.warn('saveHealthCard failed', e)
@@ -170,6 +173,14 @@ export function HealthCardModal({
               maxLength={300}
               accessibilityLabel="Informações adicionais (opcional)"
               className="min-h-[88px] rounded-2xl border-[1.6px] bg-field px-4 py-3 font-hanken-medium text-[15px] text-ink border-hairline"
+            />
+
+            <FieldLabel optional>Fotos da carteirinha</FieldLabel>
+            <CardPhotos
+              front={photoFront}
+              back={photoBack}
+              onFront={(p) => setPhotoFront(p ?? undefined)}
+              onBack={(p) => setPhotoBack(p ?? undefined)}
             />
           </ScrollView>
 
