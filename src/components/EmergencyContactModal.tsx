@@ -108,11 +108,11 @@ export function EmergencyContactModal({
             value={name}
             onChangeText={setName}
             placeholder="Ex: Ana Souza"
-            placeholderTextColor={colors.muted}
+            placeholderTextColor={colors.placeholder}
             autoFocus
             accessibilityLabel="Nome do contato"
             accessibilityHint={attempted ? nameError : undefined}
-            className={`min-h-[52px] rounded-2xl border-[1.6px] ${attempted && nameError ? 'border-terracotta' : 'border-hairline'} bg-surface px-4 font-hanken-medium text-[15px] text-ink`}
+            className={`min-h-[52px] rounded-2xl border-[1.6px] ${attempted && nameError ? 'border-terracotta' : 'border-hairline'} bg-field px-4 font-hanken-medium text-[15px] text-ink`}
           />
           <FieldError message={attempted ? nameError : undefined} />
 
@@ -121,12 +121,12 @@ export function EmergencyContactModal({
             value={phone}
             onChangeText={(text) => setPhone((prev) => maskInput(prev, text, maskPhone))}
             placeholder="(11) 91234-5678"
-            placeholderTextColor={colors.muted}
+            placeholderTextColor={colors.placeholder}
             keyboardType="phone-pad"
             textContentType="telephoneNumber"
             accessibilityLabel="Telefone do contato, com DDD"
             accessibilityHint={attempted ? phoneError : undefined}
-            className={`min-h-[52px] rounded-2xl border-[1.6px] ${attempted && phoneError ? 'border-terracotta' : 'border-hairline'} bg-surface px-4 font-hanken-medium text-[15px] text-ink`}
+            className={`min-h-[52px] rounded-2xl border-[1.6px] ${attempted && phoneError ? 'border-terracotta' : 'border-hairline'} bg-field px-4 font-hanken-medium text-[15px] text-ink`}
           />
           <FieldError message={attempted ? phoneError : undefined} />
 
@@ -135,12 +135,12 @@ export function EmergencyContactModal({
             value={relation}
             onChangeText={setRelation}
             placeholder="Ex: Filha, vizinho, médico"
-            placeholderTextColor={colors.muted}
+            placeholderTextColor={colors.placeholder}
             maxLength={30}
             returnKeyType="done"
             onSubmitEditing={submit}
             accessibilityLabel="Quem é a pessoa (opcional)"
-            className="min-h-[52px] rounded-2xl border-[1.6px] border-hairline bg-surface px-4 font-hanken-medium text-[15px] text-ink"
+            className="min-h-[52px] rounded-2xl border-[1.6px] border-hairline bg-field px-4 font-hanken-medium text-[15px] text-ink"
           />
 
           {error ? (

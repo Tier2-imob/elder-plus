@@ -19,6 +19,7 @@ module.exports = {
         ink: role("ink"),
         muted: role("muted"),
         hairline: role("hairline"),
+        field: role("field"),
         terracotta: role("terracotta"),
         terracottaDark: role("terracottaDark"),
         danger: role("danger"),

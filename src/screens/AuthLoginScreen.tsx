@@ -80,7 +80,7 @@ export function AuthLoginScreen({
           value={email}
           onChangeText={setEmail}
           placeholder="Ex: fernanda@email.com"
-          placeholderTextColor={colors.muted}
+          placeholderTextColor={colors.placeholder}
           keyboardType="email-address"
           autoCapitalize="none"
           autoCorrect={false}
@@ -89,7 +89,7 @@ export function AuthLoginScreen({
           autoFocus
           returnKeyType="next"
           onSubmitEditing={() => passwordRef.current?.focus()}
-          className="min-h-[56px] rounded-2xl border-[1.6px] border-hairline bg-surface px-4 font-hanken-medium text-[15.5px] text-ink"
+          className="min-h-[56px] rounded-2xl border-[1.6px] border-hairline bg-field px-4 font-hanken-medium text-[15.5px] text-ink"
         />
 
         <Text className="font-hanken-medium text-heading text-xs mb-2 mt-5">Sua senha</Text>
@@ -98,12 +98,12 @@ export function AuthLoginScreen({
           value={password}
           onChangeText={setPassword}
           placeholder="Sua senha"
-          placeholderTextColor={colors.muted}
+          placeholderTextColor={colors.placeholder}
           autoComplete="current-password"
           textContentType="password"
           returnKeyType="done"
           onSubmitEditing={handleSubmit}
-          className="min-h-[56px] rounded-2xl border-[1.6px] border-hairline bg-surface px-4 font-hanken-medium text-[15.5px] text-ink"
+          className="min-h-[56px] rounded-2xl border-[1.6px] border-hairline bg-field px-4 font-hanken-medium text-[15.5px] text-ink"
         />
         <Pressable
           accessibilityRole="link"

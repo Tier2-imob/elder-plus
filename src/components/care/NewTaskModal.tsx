@@ -155,12 +155,12 @@ export function NewTaskModal({
               value={title}
               onChangeText={setTitle}
               placeholder="Ex: Consulta com a geriatra"
-              placeholderTextColor={colors.muted}
+              placeholderTextColor={colors.placeholder}
               autoFocus
               returnKeyType="next"
               accessibilityLabel="Título"
               accessibilityHint={attempted ? titleError : undefined}
-              className={`min-h-[52px] rounded-2xl border-[1.6px] ${attempted && titleError ? 'border-terracotta' : 'border-hairline'} bg-surface px-4 font-hanken-medium text-[15px] text-ink`}
+              className={`min-h-[52px] rounded-2xl border-[1.6px] ${attempted && titleError ? 'border-terracotta' : 'border-hairline'} bg-field px-4 font-hanken-medium text-[15px] text-ink`}
             />
             <FieldError message={attempted ? titleError : undefined} />
 
@@ -169,11 +169,11 @@ export function NewTaskModal({
               value={description}
               onChangeText={setDescription}
               placeholder="Detalhes, endereço, o que levar…"
-              placeholderTextColor={colors.muted}
+              placeholderTextColor={colors.placeholder}
               multiline
               textAlignVertical="top"
               accessibilityLabel="Descrição (opcional)"
-              className="min-h-[88px] rounded-2xl border-[1.6px] border-hairline bg-surface px-4 py-3 font-hanken text-[15px] text-ink"
+              className="min-h-[88px] rounded-2xl border-[1.6px] border-hairline bg-field px-4 py-3 font-hanken text-[15px] text-ink"
             />
 
             <FieldLabel>Categoria</FieldLabel>

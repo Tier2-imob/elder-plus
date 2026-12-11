@@ -31,7 +31,7 @@ export function PasswordInput({
         hitSlop={4}
         className="absolute right-0 top-0 bottom-0 w-14 items-center justify-center active:opacity-60"
       >
-        <MaterialIcons name={visible ? 'visibility-off' : 'visibility'} size={22} color={colors.muted} />
+        <MaterialIcons name={visible ? 'visibility-off' : 'visibility'} size={22} color={colors.placeholder} />
       </Pressable>
     </View>
   )

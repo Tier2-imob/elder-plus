@@ -108,9 +108,9 @@ export function MemberEditModal({
               value={label}
               onChangeText={setLabel}
               placeholder="Ex: Filho, Geriatra, Cuidadora"
-              placeholderTextColor={colors.muted}
+              placeholderTextColor={colors.placeholder}
               accessibilityLabel="Relação com a pessoa assistida (opcional)"
-              className="min-h-[56px] rounded-2xl border-[1.6px] border-hairline bg-surface px-4 font-hanken-medium text-base text-ink"
+              className="min-h-[56px] rounded-2xl border-[1.6px] border-hairline bg-field px-4 font-hanken-medium text-base text-ink"
             />
 
             <Text className="font-hanken-medium text-heading text-[15px] mt-5 mb-1">O que a pessoa pode fazer</Text>

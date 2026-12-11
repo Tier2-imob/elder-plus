@@ -344,12 +344,12 @@ function ComposeModal({ onClose, onPosted }: { onClose: () => void; onPosted: (k
             value={text}
             onChangeText={setText}
             placeholder={direct ? `Escreva um recado só para ${to?.name}…` : 'Escreva um recado para o círculo…'}
-            placeholderTextColor={colors.muted}
+            placeholderTextColor={colors.placeholder}
             multiline
             maxLength={NOTE_MAX}
             textAlignVertical="top"
             accessibilityLabel="Texto do recado"
-            className="min-h-[110px] rounded-2xl border-[1.6px] border-hairline bg-surface px-4 py-3 font-hanken text-[15px] text-ink"
+            className="min-h-[110px] rounded-2xl border-[1.6px] border-hairline bg-field px-4 py-3 font-hanken text-[15px] text-ink"
           />
           <Text className="font-hanken text-muted text-[13px] mt-1 mb-3 self-end">
             {text.length}/{NOTE_MAX}

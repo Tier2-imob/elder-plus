@@ -32,7 +32,7 @@ import { Modal, useColors } from '@/theme/theme-context'
 const STOCK_UNITS = ['comprimidos', 'cápsulas', 'ml', 'gotas', 'doses']
 
 const INPUT_CLASS =
-  'min-h-[52px] rounded-2xl border-[1.6px] bg-surface px-4 font-hanken-medium text-[15px] text-ink'
+  'min-h-[52px] rounded-2xl border-[1.6px] bg-field px-4 font-hanken-medium text-[15px] text-ink'
 
 /**
  * Create/edit medication form. Pass `medication` to edit (the form starts filled and offers
@@ -181,7 +181,7 @@ export function MedicationModal({
               value={name}
               onChangeText={setName}
               placeholder="Ex: Losartana 50mg"
-              placeholderTextColor={colors.muted}
+              placeholderTextColor={colors.placeholder}
               autoFocus={!editing}
               accessibilityLabel="Nome do medicamento"
               accessibilityHint={attempted ? nameError : undefined}
@@ -194,7 +194,7 @@ export function MedicationModal({
               value={principle}
               onChangeText={setPrinciple}
               placeholder="Ex: Losartana potássica"
-              placeholderTextColor={colors.muted}
+              placeholderTextColor={colors.placeholder}
               accessibilityLabel="Princípio ativo (opcional)"
               className={`${INPUT_CLASS} border-hairline`}
             />
@@ -204,7 +204,7 @@ export function MedicationModal({
               value={dose}
               onChangeText={setDose}
               placeholder="Ex: 1 comprimido"
-              placeholderTextColor={colors.muted}
+              placeholderTextColor={colors.placeholder}
               accessibilityLabel="Dose"
               accessibilityHint={attempted ? doseError : undefined}
               className={`${INPUT_CLASS} ${attempted && doseError ? 'border-terracotta' : 'border-hairline'}`}
@@ -335,7 +335,7 @@ export function MedicationModal({
               value={stock}
               onChangeText={(text) => setStock(text.replace(/[^0-9]/g, ''))}
               placeholder="Ex: 30"
-              placeholderTextColor={colors.muted}
+              placeholderTextColor={colors.placeholder}
               keyboardType="number-pad"
               accessibilityLabel="Quantidade em estoque"
               accessibilityHint={attempted ? stockError : undefined}

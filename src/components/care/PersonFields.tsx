@@ -100,7 +100,7 @@ function Field({
 const inputClass = (invalid: boolean) =>
   `min-h-[56px] rounded-2xl border-[1.6px] ${
     invalid ? 'border-terracotta' : 'border-hairline'
-  } bg-surface px-4 font-hanken-medium text-[17px] text-ink`
+  } bg-field px-4 font-hanken-medium text-[17px] text-ink`
 
 /**
  * The person's fields: name (when asked), birth date and phone — the last two optional, so saving
@@ -130,7 +130,7 @@ export function PersonFields({
             onChangeText={form.setName}
             onBlur={() => form.touch('name')}
             placeholder={namePlaceholder}
-            placeholderTextColor={colors.muted}
+            placeholderTextColor={colors.placeholder}
             autoCapitalize="words"
             autoFocus={autoFocusName}
             accessibilityLabel="Nome da pessoa assistida"
@@ -146,7 +146,7 @@ export function PersonFields({
           onChangeText={form.setBirthDate}
           onBlur={() => form.touch('birthDate')}
           placeholder="dd/mm/aaaa"
-          placeholderTextColor={colors.muted}
+          placeholderTextColor={colors.placeholder}
           keyboardType="number-pad"
           maxLength={10}
           accessibilityLabel="Data de nascimento, dia, mês e ano (opcional)"
@@ -161,7 +161,7 @@ export function PersonFields({
           onChangeText={form.setPhone}
           onBlur={() => form.touch('phone')}
           placeholder="(11) 91234-5678"
-          placeholderTextColor={colors.muted}
+          placeholderTextColor={colors.placeholder}
           keyboardType="phone-pad"
           autoComplete="tel"
           textContentType="telephoneNumber"

@@ -148,7 +148,7 @@ export function ForgotPasswordScreen({
                 value={email}
                 onChangeText={setEmail}
                 placeholder="Ex: fernanda@email.com"
-                placeholderTextColor={colors.muted}
+                placeholderTextColor={colors.placeholder}
                 keyboardType="email-address"
                 autoCapitalize="none"
                 autoCorrect={false}
@@ -161,7 +161,7 @@ export function ForgotPasswordScreen({
                 accessibilityHint={attempted ? emailError : undefined}
                 className={`min-h-[56px] rounded-2xl border-[1.6px] ${
                   attempted && emailError ? 'border-terracotta' : 'border-hairline'
-                } bg-surface px-4 font-hanken-medium text-[17px] text-ink`}
+                } bg-field px-4 font-hanken-medium text-[17px] text-ink`}
               />
               {attempted && emailError ? (
                 <Text accessibilityLiveRegion="polite" className="font-hanken-medium text-terracottaDark text-sm leading-5 mt-2">

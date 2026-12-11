@@ -98,14 +98,14 @@ export function CategoryModal({
             value={label}
             onChangeText={setLabel}
             placeholder="Ex: Fisioterapia"
-            placeholderTextColor={colors.muted}
+            placeholderTextColor={colors.placeholder}
             maxLength={CATEGORY_NAME_MAX}
             autoFocus
             returnKeyType="done"
             onSubmitEditing={submit}
             accessibilityLabel="Nome da categoria"
             accessibilityHint={attempted ? nameError : undefined}
-            className={`min-h-[52px] rounded-2xl border-[1.6px] ${attempted && nameError ? 'border-terracotta' : 'border-hairline'} bg-surface px-4 font-hanken-medium text-[15px] text-ink`}
+            className={`min-h-[52px] rounded-2xl border-[1.6px] ${attempted && nameError ? 'border-terracotta' : 'border-hairline'} bg-field px-4 font-hanken-medium text-[15px] text-ink`}
           />
           <FieldError message={attempted ? nameError : undefined} />
 

@@ -19,7 +19,7 @@ import type { HealthCard, HealthCardInput } from './types'
 import { Modal, useColors } from '@/theme/theme-context'
 
 const INPUT_CLASS =
-  'min-h-[52px] rounded-2xl border-[1.6px] bg-surface px-4 font-hanken-medium text-[15px] text-ink'
+  'min-h-[52px] rounded-2xl border-[1.6px] bg-field px-4 font-hanken-medium text-[15px] text-ink'
 
 /**
  * Create/edit form of a health plan card. Pass `card` to edit (the form starts filled and offers
@@ -114,7 +114,7 @@ export function HealthCardModal({
               value={operator}
               onChangeText={setOperator}
               placeholder="Ex: Unimed"
-              placeholderTextColor={colors.muted}
+              placeholderTextColor={colors.placeholder}
               autoFocus={!editing}
               accessibilityLabel="Operadora do plano"
               accessibilityHint={attempted ? errors.operator : undefined}
@@ -127,7 +127,7 @@ export function HealthCardModal({
               value={number}
               onChangeText={setNumber}
               placeholder="Ex: 0 123 456789 00 1"
-              placeholderTextColor={colors.muted}
+              placeholderTextColor={colors.placeholder}
               autoCapitalize="characters"
               accessibilityLabel="Número da carteirinha"
               accessibilityHint={numberError}
@@ -140,7 +140,7 @@ export function HealthCardModal({
               value={code}
               onChangeText={setCode}
               placeholder="Ex: código de acesso ou de validação"
-              placeholderTextColor={colors.muted}
+              placeholderTextColor={colors.placeholder}
               autoCapitalize="characters"
               accessibilityLabel="Código do cartão (opcional)"
               accessibilityHint={codeError}
@@ -153,7 +153,7 @@ export function HealthCardModal({
               value={holder}
               onChangeText={setHolder}
               placeholder="Nome impresso no cartão"
-              placeholderTextColor={colors.muted}
+              placeholderTextColor={colors.placeholder}
               accessibilityLabel="Titular do cartão (opcional)"
               className={`${INPUT_CLASS} border-hairline`}
             />
