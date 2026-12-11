@@ -15,6 +15,7 @@ const HOLD_MS = 1500
 export function EmergencyCallCard({ name, phone }: { name: string; phone: string }) {
   const colors = useColors()
   const [message, setMessage] = useState<string | undefined>(undefined)
+  const [pressed, setPressed] = useState(false)
 
   async function call() {
     setMessage(undefined)
@@ -35,8 +36,11 @@ export function EmergencyCallCard({ name, phone }: { name: string; phone: string
         accessibilityLabel={`Emergência. Segure por um segundo e meio para ligar para ${name}`}
         delayLongPress={HOLD_MS}
         onLongPress={call}
+        onPressIn={() => setPressed(true)}
+        onPressOut={() => setPressed(false)}
         className="min-h-[76px] flex-row items-center gap-3 rounded-2xl px-5 py-3"
-        style={({ pressed }) => ({ backgroundColor: pressed ? colors.dangerDark : colors.danger })}
+        // Estilo comum (não função): com className, o NativeWind ignora `style` em forma de função e o fundo sumia.
+        style={{ backgroundColor: pressed ? colors.dangerDark : colors.danger }}
       >
         <MaterialIcons name="emergency" size={30} color={colors.onPrimary} />
         <View className="flex-1">
