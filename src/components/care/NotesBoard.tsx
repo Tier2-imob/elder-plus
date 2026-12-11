@@ -65,7 +65,7 @@ export function NotesBoard({ title = 'Mural de recados' }: { title?: string }) {
   const empty = tab === 'circle' ? circleNotes.length === 0 : received.length === 0 && sent.length === 0
 
   return (
-    <View className="mb-6">
+    <View className="mb-6 rounded-3xl bg-field p-4">
       <View className="flex-row items-center gap-3 mb-1">
         <Text accessibilityRole="header" className="flex-1 font-hanken-bold text-heading text-2xl">
           {title}
