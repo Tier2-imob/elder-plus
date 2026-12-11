@@ -82,17 +82,16 @@ function TabsContent() {
     <SwipeBetweenTabs order={order} enabled={!chromeHidden}>
       <Tabs
         screenOptions={{ headerShown: false }}
-        tabBar={({ state, navigation }) =>
-          chromeHidden ? null : (
+        tabBar={({ state, navigation }) => (
           <FloatingNav
+            hidden={chromeHidden}
             active={navKeyOf(state.routes[state.index].name)}
             onPress={(key) => navigation.navigate(key)}
             bottomInset={insets.bottom}
             items={order}
             badges={{ mural: unreadTotal }}
           />
-          )
-        }
+        )}
       >
         <Tabs.Screen name="explore" />
         <Tabs.Screen name="care" />

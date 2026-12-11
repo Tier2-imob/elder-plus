@@ -45,6 +45,7 @@ export function FloatingNav({
   bottomInset = 0,
   items,
   badges,
+  hidden = false,
 }: {
   active: NavKey
   onPress: (key: NavKey) => void
@@ -53,6 +54,8 @@ export function FloatingNav({
   items?: NavKey[]
   /** Contador de novidades por aba (o Mural mostra os recados novos). */
   badges?: Partial<Record<NavKey, number>>
+  /** Esconde a barra SEM desmontá-la: ela guarda as medidas e o destaque não pisca quando volta. */
+  hidden?: boolean
 }) {
   const colors = useColors()
   const { contrast } = useTheme()
@@ -98,7 +101,7 @@ export function FloatingNav({
   return (
     <View
       className="absolute left-0 right-0 items-center"
-      style={{ bottom: bottomInset + 40 }}
+      style={{ bottom: bottomInset + 40, display: hidden ? 'none' : 'flex' }}
       pointerEvents="box-none"
     >
       <View
