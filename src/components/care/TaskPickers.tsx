@@ -7,7 +7,12 @@ import { readableOn } from '@/theme/palette'
 
 import { TimePickerModal } from './TimePickerModal'
 import { TASK_TIMES, type FamilyMember } from './types'
-import { Modal, useColors } from '@/theme/theme-context'
+import { Modal, useColors, useTheme, type Colors } from '@/theme/theme-context'
+
+/** Borda das pills inativas: navy suave (40%) no tema claro; no escuro, a borda forte do tema. */
+function softEdge(colors: Colors, contrast: boolean) {
+  return contrast ? colors.hairline : colors.tint(0.4)
+}
 
 // Peças compartilhadas entre o TaskCard, a janela de detalhes da tarefa e os formulários
 // (nova tarefa, medicamento).
@@ -32,6 +37,7 @@ export function Chip({ label, active, onPress, color }: {
   color?: string
 }) {
   const colors = useColors()
+  const { contrast } = useTheme()
   // A cor pode vir dos dados (categorias): no tema escuro ela é clareada, e o texto escolhe o que lê melhor.
   const fill = color ? colors.legible(color) : colors.primary
   return (
@@ -44,7 +50,7 @@ export function Chip({ label, active, onPress, color }: {
       style={{
         backgroundColor: active ? fill : colors.tint(0.06),
         borderWidth: 1.4,
-        borderColor: active ? fill : colors.hairline,
+        borderColor: active ? fill : softEdge(colors, contrast),
       }}
     >
       <Text className="font-hanken-bold text-xs" style={{ color: active ? readableOn(fill) : colors.heading }}>{label}</Text>
@@ -54,13 +60,14 @@ export function Chip({ label, active, onPress, color }: {
 
 export function GhostButton({ label, icon, onPress }: { label: string; icon: string; onPress: () => void }) {
   const colors = useColors()
+  const { contrast } = useTheme()
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
       onPress={onPress}
       className="flex-row items-center gap-1.5 px-3 py-2 rounded-full active:opacity-70"
-      style={{ backgroundColor: colors.tint(0.06), borderWidth: 1.4, borderColor: colors.hairline }}
+      style={{ backgroundColor: colors.tint(0.06), borderWidth: 1.4, borderColor: softEdge(colors, contrast) }}
     >
       <MaterialIcons name={icon as never} size={14} color={colors.heading} />
       <Text className="font-hanken-bold text-xs" style={{ color: colors.heading }}>{label}</Text>
