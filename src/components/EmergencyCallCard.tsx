@@ -1,0 +1,53 @@
+import MaterialIcons from '@expo/vector-icons/MaterialIcons'
+import { useState } from 'react'
+import { Pressable, Text, View } from 'react-native'
+
+import { callDirectly } from '../../modules/direct-call'
+
+/** Quanto tempo o botão precisa ficar pressionado para ligar (evita ligar sem querer no bolso). */
+const HOLD_MS = 1500
+
+/**
+ * O botão de emergência da tela inicial: segurando-o, liga direto, sem discador, para o primeiro
+ * contato de emergência cadastrado. (Versão de teste: ainda não chama o contato seguinte.)
+ */
+export function EmergencyCallCard({ name, phone }: { name: string; phone: string }) {
+  const [message, setMessage] = useState<string | undefined>(undefined)
+
+  async function call() {
+    setMessage(undefined)
+    try {
+      const result = await callDirectly(phone)
+      if (result === 'denied') setMessage('Sem a permissão de ligar o botão não funciona. Permita nas configurações do aplicativo.')
+      else if (result === 'unavailable') setMessage('A ligação direta não está disponível neste aparelho ou nesta versão do aplicativo.')
+    } catch (e) {
+      console.warn('callDirectly failed', e)
+      setMessage('Não foi possível ligar. Tente de novo.')
+    }
+  }
+
+  return (
+    <View className="mb-7">
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`Emergência. Segure por um segundo e meio para ligar para ${name}`}
+        delayLongPress={HOLD_MS}
+        onLongPress={call}
+        className="min-h-[76px] flex-row items-center gap-3 rounded-2xl px-5 py-3"
+        style={({ pressed }) => ({ backgroundColor: pressed ? '#922B21' : '#C0392B' })}
+      >
+        <MaterialIcons name="emergency" size={30} color="#FFFFFF" />
+        <View className="flex-1">
+          <Text className="font-hanken-extrabold text-white text-lg">Emergência</Text>
+          <Text className="font-hanken text-white text-[14px]">Segure para ligar para {name}</Text>
+        </View>
+        <MaterialIcons name="call" size={26} color="#FFFFFF" />
+      </Pressable>
+      {message ? (
+        <Text accessibilityRole="alert" className="font-hanken-medium text-terracottaDark text-[14px] mt-2">
+          {message}
+        </Text>
+      ) : null}
+    </View>
+  )
+}
