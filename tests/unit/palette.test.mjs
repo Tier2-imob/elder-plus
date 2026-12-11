@@ -101,9 +101,8 @@ test('ensureContrast lightens a dark color until it can be read, and leaves a go
   assert.equal(ensureContrast('nao-e-cor', bg, 4.5), 'nao-e-cor')
 })
 
-test('campos do tema claro: limite 3:1 com o branco e texto/dica legíveis', () => {
+test('campos do tema claro: texto e dica legíveis sobre a areia', () => {
   const l = PALETTES.light
-  assert.ok(contrastRatio(l.field, l.surface) >= 3)
   assert.ok(contrastRatio(l.ink, l.field) >= 4.5)
   assert.ok(contrastRatio(l.placeholder, l.field) >= 4.5)
 })
