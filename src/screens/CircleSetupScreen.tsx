@@ -231,7 +231,7 @@ function JoinForm({
           returnKeyType="go"
           onSubmitEditing={lookup}
           accessibilityLabel="Código do convite"
-          className="min-h-[56px] rounded-2xl border-[1.6px] border-hairline bg-field px-4 font-hanken-bold text-[19px] tracking-widest text-ink"
+          className="min-h-[56px] rounded-2xl border-[1.6px] border-transparent bg-field px-4 font-hanken-bold text-[19px] tracking-widest text-ink"
         />
         <ErrorText message={error} />
         <PrimaryButton label="Continuar" icon="arrow-forward" busy={busy} onPress={lookup} />

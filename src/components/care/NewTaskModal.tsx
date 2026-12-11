@@ -160,7 +160,7 @@ export function NewTaskModal({
               returnKeyType="next"
               accessibilityLabel="Título"
               accessibilityHint={attempted ? titleError : undefined}
-              className={`min-h-[52px] rounded-2xl border-[1.6px] ${attempted && titleError ? 'border-terracotta' : 'border-hairline'} bg-field px-4 font-hanken-medium text-[15px] text-ink`}
+              className={`min-h-[52px] rounded-2xl border-[1.6px] ${attempted && titleError ? 'border-terracotta' : 'border-transparent'} bg-field px-4 font-hanken-medium text-[15px] text-ink`}
             />
             <FieldError message={attempted ? titleError : undefined} />
 
@@ -173,7 +173,7 @@ export function NewTaskModal({
               multiline
               textAlignVertical="top"
               accessibilityLabel="Descrição (opcional)"
-              className="min-h-[88px] rounded-2xl border-[1.6px] border-hairline bg-field px-4 py-3 font-hanken text-[15px] text-ink"
+              className="min-h-[88px] rounded-2xl border-[1.6px] border-transparent bg-field px-4 py-3 font-hanken text-[15px] text-ink"
             />
 
             <FieldLabel>Categoria</FieldLabel>
