@@ -17,7 +17,7 @@ function RoleCard({ icon, title, description, tone, onPress }: RoleRowProps){
             onPress={onPress}
             onPressIn={() => setPressed(true)}
             onPressOut={() => setPressed(false)}
-            className={`flex-row items-center gap-3.5 p-3.5 rounded-2xl border border-hairline bg-surface mb-3 ${pressed ? 'opacity-70' : ''}`}
+            className={`flex-row items-center gap-3.5 p-3.5 rounded-2xl border border-edge bg-surface mb-3 ${pressed ? 'opacity-70' : ''}`}
         >
             <View className={`w-[46px] h-[46px] rounded-2xl items-center justify-center ${isNavy ? 'bg-primary/10' : 'bg-terracotta/10'}`}>
                 <MaterialIcons name={icon} size={24} color={isNavy ? colors.heading : colors.terracotta} />
@@ -65,7 +65,7 @@ export function LoginScreen({
                     <View
                         accessible
                         accessibilityRole='alert'
-                        className='flex-row items-start gap-3 rounded-2xl p-4 mb-5 bg-surface border border-hairline'
+                        className='flex-row items-start gap-3 rounded-2xl p-4 mb-5 bg-surface border border-edge'
                     >
                         <MaterialIcons name='lock-reset' size={22} color={colors.heading} />
                         <Text className='flex-1 font-hanken text-ink text-[15px] leading-[22px]'>{notice}</Text>

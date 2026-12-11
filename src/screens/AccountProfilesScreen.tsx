@@ -100,7 +100,7 @@ export function AccountProfilesScreen({
             <View
               key={p.role}
               className="rounded-3xl border bg-surface p-5 mb-3"
-              style={{ borderColor: p.role === inUse ? colors.heading : colors.hairline, borderWidth: p.role === inUse ? 1.6 : 1 }}
+              style={{ borderColor: p.role === inUse ? colors.heading : colors.edge, borderWidth: p.role === inUse ? 3 : 2 }}
             >
               <View className="flex-row items-center gap-3 mb-2">
                 <View className="w-12 h-12 rounded-2xl items-center justify-center bg-primary/10">

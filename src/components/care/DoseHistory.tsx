@@ -24,7 +24,7 @@ function Table({ rows }: { rows: DoseRow[] }) {
   const colors = useColors()
   return (
     <View>
-      <View className="flex-row items-center pb-2" style={{ borderBottomWidth: 1, borderBottomColor: colors.hairline }}>
+      <View className="flex-row items-center pb-2" style={{ borderBottomWidth: 1, borderBottomColor: colors.edge }}>
         <Cell width={96}>
           <Text className="font-hanken-bold text-[12px]" style={{ color: colors.muted }}>Dia e hora</Text>
         </Cell>
@@ -49,7 +49,7 @@ function Table({ rows }: { rows: DoseRow[] }) {
               took ? (row.status === 'atrasou' ? 'tomou com atraso' : 'tomou') : row.status === 'nao-tomou' ? 'não tomou' : 'sem registro'
             }${row.tookAt ? `, às ${row.tookAt}` : ''}`}
             className="flex-row items-center py-2.5"
-            style={{ borderBottomWidth: 1, borderBottomColor: colors.alpha(colors.hairline, 0.6) }}
+            style={{ borderBottomWidth: 1, borderBottomColor: colors.alpha(colors.edge, 0.6) }}
           >
             <Cell width={96}>
               <Text className="font-hanken-bold text-heading text-[14px]">{shortDate(row.dayKey)}</Text>

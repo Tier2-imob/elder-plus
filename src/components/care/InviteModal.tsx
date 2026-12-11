@@ -197,7 +197,7 @@ export function InviteModal({
                   placeholderTextColor={colors.muted}
                   autoCapitalize="sentences"
                   accessibilityLabel="Relação com a pessoa assistida (opcional)"
-                  className="min-h-[56px] rounded-2xl border-[1.6px] border-hairline bg-surface px-4 font-hanken-medium text-base text-ink"
+                  className="min-h-[56px] rounded-2xl border-[1.6px] border-edge bg-surface px-4 font-hanken-medium text-base text-ink"
                 />
 
                 {role === 'titular' ? (
@@ -220,7 +220,7 @@ export function InviteModal({
                         >
                           <View
                             className={`w-7 h-7 rounded-lg items-center justify-center border-2 ${
-                              checked ? 'bg-primary border-primary' : 'bg-surface border-hairline'
+                              checked ? 'bg-primary border-primary' : 'bg-surface border-edge'
                             }`}
                           >
                             {checked ? <MaterialIcons name="check" size={20} color={colors.onPrimary} /> : null}

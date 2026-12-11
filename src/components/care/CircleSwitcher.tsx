@@ -46,8 +46,8 @@ export function CircleSwitcher({
             style={{
               opacity: c.inactive && !active ? 0.6 : 1,
               backgroundColor: active ? colors.heading : colors.tint(0.06),
-              borderWidth: 1.4,
-              borderColor: active ? colors.heading : colors.hairline,
+              borderWidth: 2,
+              borderColor: active ? colors.heading : colors.edge,
             }}
           >
             <MaterialIcons

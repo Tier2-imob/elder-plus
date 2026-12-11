@@ -48,7 +48,7 @@ export function AccountEmergencyScreen({
           contacts.map((contact) => (
             <View
               key={contact.id}
-              className="flex-row items-center gap-3 rounded-2xl border border-hairline bg-surface px-4 py-3 mb-2"
+              className="flex-row items-center gap-3 rounded-2xl border border-edge bg-surface px-4 py-3 mb-2"
               style={{ minHeight: 68 }}
             >
               <View className="w-10 h-10 rounded-full items-center justify-center" style={{ backgroundColor: colors.dangerTint(0.1) }}>

@@ -68,7 +68,7 @@ export function ForgotPasswordScreen({
             accessibilityRole="button"
             accessibilityLabel="Voltar"
             onPress={onBack}
-            className="w-14 h-14 rounded-full items-center justify-center bg-surface border border-hairline mb-7 active:opacity-70"
+            className="w-14 h-14 rounded-full items-center justify-center bg-surface border border-edge mb-7 active:opacity-70"
           >
             <MaterialIcons name="arrow-back" size={22} color={colors.heading} />
           </Pressable>
@@ -86,7 +86,7 @@ export function ForgotPasswordScreen({
                 criar uma nova senha. Ele costuma chegar em instantes.
               </Text>
 
-              <View className="rounded-3xl border border-hairline bg-surface p-5 gap-3">
+              <View className="rounded-3xl border border-edge bg-surface p-5 gap-3">
                 {[
                   { icon: 'schedule' as const, text: 'O link vale por 1 hora e só pode ser usado uma vez.' },
                   { icon: 'report-gmailerrorred' as const, text: 'Não encontrou? Olhe também a caixa de spam ou lixo eletrônico.' },
@@ -160,7 +160,7 @@ export function ForgotPasswordScreen({
                 accessibilityLabel="Seu e-mail"
                 accessibilityHint={attempted ? emailError : undefined}
                 className={`min-h-[56px] rounded-2xl border-[1.6px] ${
-                  attempted && emailError ? 'border-terracotta' : 'border-hairline'
+                  attempted && emailError ? 'border-terracotta' : 'border-edge'
                 } bg-surface px-4 font-hanken-medium text-[17px] text-ink`}
               />
               {attempted && emailError ? (

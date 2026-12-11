@@ -37,7 +37,7 @@ function DetailRow({ icon, label, value, muted = false }: {
 }) {
   const colors = useColors()
   return (
-    <View className="flex-row items-start gap-3 py-3 border-b border-hairline">
+    <View className="flex-row items-start gap-3 py-3 border-b border-edge">
       <MaterialIcons name={icon as never} size={18} color={colors.muted} style={{ marginTop: 1 }} />
       <View className="flex-1">
         <Text className="font-hanken-medium text-muted text-xs mb-0.5">{label}</Text>

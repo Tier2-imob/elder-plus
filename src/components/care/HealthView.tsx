@@ -95,7 +95,7 @@ function MedicationCard({
   const daysLeft = medication.dailyUnits > 0 ? Math.floor(medication.stock / medication.dailyUnits) : null
 
   return (
-    <View className="rounded-3xl border border-hairline bg-surface p-5 mb-4">
+    <View className="rounded-3xl border border-edge bg-surface p-5 mb-4">
       <View className="flex-row items-center justify-between mb-2">
         <Text className="font-hanken-extrabold text-heading text-[17px] leading-6 flex-1 mr-3">
           {medication.name}
@@ -204,7 +204,7 @@ function MedicationCard({
                     accessibilityLabel={`Pular dose das ${time}`}
                     onPress={() => onRecordDose(time, false)}
                     className="min-h-[40px] px-3 rounded-xl items-center justify-center active:opacity-70"
-                    style={{ backgroundColor: colors.tint(0.06), borderWidth: 1.4, borderColor: colors.hairline }}
+                    style={{ backgroundColor: colors.tint(0.06), borderWidth: 2, borderColor: colors.edge }}
                   >
                     <Text className="font-hanken-bold text-xs" style={{ color: colors.heading }}>Pular</Text>
                   </Pressable>
@@ -350,7 +350,7 @@ export function HealthView({
       {medicationsLoading && medications.length === 0 ? (
         <Text className="font-hanken text-muted text-sm px-1 py-4">Carregando medicamentos…</Text>
       ) : medications.length === 0 ? (
-        <View className="flex-row items-center gap-3.5 p-3.5 rounded-2xl border border-hairline bg-surface">
+        <View className="flex-row items-center gap-3.5 p-3.5 rounded-2xl border border-edge bg-surface">
           <View className="w-[46px] h-[46px] rounded-2xl items-center justify-center bg-primary/10">
             <MaterialIcons name="medication" size={22} color={colors.heading} />
           </View>

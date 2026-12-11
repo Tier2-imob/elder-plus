@@ -43,8 +43,8 @@ export function Chip({ label, active, onPress, color }: {
       className="px-3 py-2 rounded-full active:opacity-70"
       style={{
         backgroundColor: active ? fill : colors.tint(0.06),
-        borderWidth: 1.4,
-        borderColor: active ? fill : colors.hairline,
+        borderWidth: 2,
+        borderColor: active ? fill : colors.edge,
       }}
     >
       <Text className="font-hanken-bold text-xs" style={{ color: active ? readableOn(fill) : colors.heading }}>{label}</Text>
@@ -60,7 +60,7 @@ export function GhostButton({ label, icon, onPress }: { label: string; icon: str
       accessibilityLabel={label}
       onPress={onPress}
       className="flex-row items-center gap-1.5 px-3 py-2 rounded-full active:opacity-70"
-      style={{ backgroundColor: colors.tint(0.06), borderWidth: 1.4, borderColor: colors.hairline }}
+      style={{ backgroundColor: colors.tint(0.06), borderWidth: 2, borderColor: colors.edge }}
     >
       <MaterialIcons name={icon as never} size={14} color={colors.heading} />
       <Text className="font-hanken-bold text-xs" style={{ color: colors.heading }}>{label}</Text>
@@ -187,7 +187,7 @@ export function TimeOptions({
         accessibilityLabel="Escolher outro horário"
         onPress={() => setPicking(true)}
         className="flex-row items-center gap-1 px-3.5 py-2.5 rounded-xl active:opacity-70"
-        style={{ borderWidth: 1.4, borderStyle: 'dashed', borderColor: colors.primary }}
+        style={{ borderWidth: 2, borderStyle: 'dashed', borderColor: colors.primary }}
       >
         <MaterialIcons name="schedule" size={16} color={colors.heading} />
         <Text className="font-hanken-bold text-sm" style={{ color: colors.heading }}>

@@ -10,6 +10,7 @@ module.exports = {
   presets: [require("nativewind/preset")],
   theme: {
     extend: {
+      borderWidth: { DEFAULT: "2px" },
       colors: {
         page: role("page"),
         surface: role("surface"),
@@ -19,6 +20,7 @@ module.exports = {
         ink: role("ink"),
         muted: role("muted"),
         hairline: role("hairline"),
+        edge: role("edge"),
         terracotta: role("terracotta"),
         terracottaDark: role("terracottaDark"),
         danger: role("danger"),

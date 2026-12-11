@@ -160,7 +160,7 @@ export function NewTaskModal({
               returnKeyType="next"
               accessibilityLabel="Título"
               accessibilityHint={attempted ? titleError : undefined}
-              className={`min-h-[52px] rounded-2xl border-[1.6px] ${attempted && titleError ? 'border-terracotta' : 'border-hairline'} bg-surface px-4 font-hanken-medium text-[15px] text-ink`}
+              className={`min-h-[52px] rounded-2xl border-[1.6px] ${attempted && titleError ? 'border-terracotta' : 'border-edge'} bg-surface px-4 font-hanken-medium text-[15px] text-ink`}
             />
             <FieldError message={attempted ? titleError : undefined} />
 
@@ -173,7 +173,7 @@ export function NewTaskModal({
               multiline
               textAlignVertical="top"
               accessibilityLabel="Descrição (opcional)"
-              className="min-h-[88px] rounded-2xl border-[1.6px] border-hairline bg-surface px-4 py-3 font-hanken text-[15px] text-ink"
+              className="min-h-[88px] rounded-2xl border-[1.6px] border-edge bg-surface px-4 py-3 font-hanken text-[15px] text-ink"
             />
 
             <FieldLabel>Categoria</FieldLabel>
@@ -201,7 +201,7 @@ export function NewTaskModal({
                 accessibilityLabel="Criar nova categoria"
                 onPress={() => setCategoryModalOpen(true)}
                 className="flex-row items-center gap-1 px-3 py-2 rounded-full active:opacity-70"
-                style={{ borderWidth: 1.4, borderStyle: 'dashed', borderColor: colors.primary }}
+                style={{ borderWidth: 2, borderStyle: 'dashed', borderColor: colors.primary }}
               >
                 <MaterialIcons name="add" size={14} color={colors.heading} />
                 <Text className="font-hanken-bold text-xs" style={{ color: colors.heading }}>Nova categoria</Text>

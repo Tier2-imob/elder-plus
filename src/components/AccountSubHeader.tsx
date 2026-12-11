@@ -19,7 +19,7 @@ export function AccountSubHeader({
         accessibilityRole="button"
         accessibilityLabel="Voltar"
         onPress={onBack}
-        className="w-14 h-14 rounded-full items-center justify-center bg-surface border border-hairline mb-7 active:opacity-70"
+        className="w-14 h-14 rounded-full items-center justify-center bg-surface border border-edge mb-7 active:opacity-70"
       >
         <MaterialIcons name="arrow-back" size={22} color={colors.heading} />
       </Pressable>

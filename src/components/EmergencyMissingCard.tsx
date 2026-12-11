@@ -15,7 +15,7 @@ export function EmergencyMissingCard({ onPress }: { onPress: () => void }) {
       accessibilityLabel="Nenhum contato de emergência cadastrado. Toque para cadastrar um."
       onPress={onPress}
       className="rounded-2xl p-4 mb-7 active:opacity-80"
-      style={{ backgroundColor: colors.dangerTint(0.07), borderWidth: 1.6, borderColor: colors.danger }}
+      style={{ backgroundColor: colors.dangerTint(0.07), borderWidth: 2, borderColor: colors.danger }}
     >
       <View className="flex-row items-center gap-2 mb-2">
         <MaterialIcons name="emergency" size={22} color={colors.danger} />

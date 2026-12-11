@@ -25,7 +25,7 @@ export function DatePicker({
   const cells = monthGrid(year, month)
 
   return (
-    <View className="rounded-2xl border border-hairline px-2 py-1.5" style={{ backgroundColor: colors.tint(0.03) }}>
+    <View className="rounded-2xl border border-edge px-2 py-1.5" style={{ backgroundColor: colors.tint(0.03) }}>
       <View className="flex-row items-center justify-between mb-0.5">
         <Pressable
           accessibilityRole="button"

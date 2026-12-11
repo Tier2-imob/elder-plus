@@ -145,7 +145,7 @@ export function RoutineView({
 
             {dayTasks.length === 0 && doseCount === 0 ? (
               <View
-                className="rounded-2xl border border-hairline py-4 px-5"
+                className="rounded-2xl border border-edge py-4 px-5"
                 style={{ backgroundColor: colors.tint(0.03) }}
               >
                 <Text className="font-hanken text-muted text-sm">Nenhuma tarefa agendada.</Text>

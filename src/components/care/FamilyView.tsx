@@ -108,7 +108,7 @@ function LifecycleSection({ lifecycle }: { lifecycle: FamilyLifecycle }) {
   }
 
   return (
-    <View className="mt-4 rounded-3xl border border-hairline bg-surface p-5">
+    <View className="mt-4 rounded-3xl border border-edge bg-surface p-5">
       <Text accessibilityRole="header" className="font-hanken-bold text-heading text-lg mb-3">
         Encerrar o cuidado
       </Text>
@@ -159,7 +159,7 @@ function LifecycleSection({ lifecycle }: { lifecycle: FamilyLifecycle }) {
       ) : null}
 
       {lifecycle.onDelete ? (
-        <View className={lifecycle.onInactivate ? 'mt-6 pt-5 border-t border-hairline' : ''}>
+        <View className={lifecycle.onInactivate ? 'mt-6 pt-5 border-t border-edge' : ''}>
           <Text className="font-hanken-bold text-base mb-1" style={{ color: colors.danger }}>
             Excluir definitivamente
           </Text>
@@ -181,7 +181,7 @@ function LifecycleSection({ lifecycle }: { lifecycle: FamilyLifecycle }) {
                 autoCapitalize="none"
                 autoCorrect={false}
                 accessibilityLabel={`Digite ${lifecycle.subjectName} para confirmar a exclusão`}
-                className="min-h-[56px] rounded-2xl border-[1.6px] border-hairline bg-surface px-4 font-hanken-medium text-[17px] text-ink"
+                className="min-h-[56px] rounded-2xl border-[1.6px] border-edge bg-surface px-4 font-hanken-medium text-[17px] text-ink"
               />
               <Pressable
                 accessibilityRole="button"
@@ -266,7 +266,7 @@ function SelfSection({ self }: { self: FamilySelf }) {
   }
 
   return (
-    <View className="mt-4 rounded-3xl border border-hairline bg-surface p-5">
+    <View className="mt-4 rounded-3xl border border-edge bg-surface p-5">
       <Text accessibilityRole="header" className="font-hanken-bold text-heading text-lg mb-3">
         Você neste círculo
       </Text>
@@ -553,7 +553,7 @@ export function FamilyView({
           <View
             key={member.id}
             className="rounded-3xl border bg-surface p-5 mb-4"
-            style={{ borderColor: colors.hairline }}
+            style={{ borderColor: colors.edge }}
           >
             <View className="flex-row items-center gap-3.5 mb-3">
               <View
@@ -622,7 +622,7 @@ export function FamilyView({
           {management.invites.map((invite) => (
             <View
               key={invite.code}
-              className="min-h-[56px] flex-row items-center gap-3 rounded-2xl border border-hairline bg-surface px-4 py-3 mb-3"
+              className="min-h-[56px] flex-row items-center gap-3 rounded-2xl border border-edge bg-surface px-4 py-3 mb-3"
             >
               <View className="flex-1">
                 <Text selectable className="font-hanken-bold text-heading text-base tracking-wider">

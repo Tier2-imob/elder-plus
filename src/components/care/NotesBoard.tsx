@@ -100,7 +100,7 @@ export function NotesBoard({ title = 'Mural de recados' }: { title?: string }) {
           Não foi possível carregar o mural. Verifique sua conexão.
         </Text>
       ) : empty ? (
-        <View className="items-center rounded-2xl border border-hairline bg-surface px-6 py-8">
+        <View className="items-center rounded-2xl border border-edge bg-surface px-6 py-8">
           <MaterialIcons name="forum" size={28} color={colors.primary} />
           <Text className="font-hanken text-muted text-[15px] text-center mt-2">
             {tab === 'circle' ? 'Nenhum recado para o círculo ainda.' : 'Nenhum recado direcionado ainda.'}
@@ -148,7 +148,7 @@ function TabButton({ label, active, count, onPress }: { label: string; active: b
       accessibilityState={{ selected: active }}
       onPress={onPress}
       className={`flex-1 min-h-[48px] flex-row items-center justify-center gap-2 rounded-2xl border-[1.6px] active:opacity-80 ${
-        active ? 'bg-primary border-primary' : 'bg-surface border-hairline'
+        active ? 'bg-primary border-primary' : 'bg-surface border-edge'
       }`}
     >
       <Text className={`font-hanken-bold text-[15px] ${active ? 'text-onPrimary' : 'text-heading'}`}>{label}</Text>
@@ -349,7 +349,7 @@ function ComposeModal({ onClose, onPosted }: { onClose: () => void; onPosted: (k
             maxLength={NOTE_MAX}
             textAlignVertical="top"
             accessibilityLabel="Texto do recado"
-            className="min-h-[110px] rounded-2xl border-[1.6px] border-hairline bg-surface px-4 py-3 font-hanken text-[15px] text-ink"
+            className="min-h-[110px] rounded-2xl border-[1.6px] border-edge bg-surface px-4 py-3 font-hanken text-[15px] text-ink"
           />
           <Text className="font-hanken text-muted text-[13px] mt-1 mb-3 self-end">
             {text.length}/{NOTE_MAX}
@@ -389,7 +389,7 @@ function Chip({ label, selected, color, onPress }: { label: string; selected: bo
       accessibilityLabel={label}
       onPress={onPress}
       className="min-h-[44px] px-4 items-center justify-center rounded-full border-[1.6px] active:opacity-80"
-      style={{ backgroundColor: selected ? color : colors.onPrimary, borderColor: selected ? color : colors.hairline }}
+      style={{ backgroundColor: selected ? color : colors.onPrimary, borderColor: selected ? color : colors.edge }}
     >
       <Text className="font-hanken-bold text-[15px]" style={{ color: selected ? colors.onPrimary : colors.primary }}>
         {label}

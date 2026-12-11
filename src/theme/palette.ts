@@ -26,6 +26,8 @@ export type Palette = {
   muted: string
   /** Bordas e divisórias. */
   hairline: string
+  /** Borda de campos, cards e chips (2 px): forte nos dois temas. */
+  edge: string
   /** Preenchimento terracota (botão cancelar, destaque da navegação). */
   terracotta: string
   /** Terracota para texto de aviso e erro sobre o fundo. */
@@ -68,6 +70,7 @@ export const PALETTES: Record<ThemeName, Palette> = {
     ink: '#16283A',
     muted: '#606E78',
     hairline: '#E4DCD3',
+    edge: '#5F6F7F',
     terracotta: '#DD7C54',
     terracottaDark: '#B14D23',
     danger: '#C0392B',
@@ -93,6 +96,7 @@ export const PALETTES: Record<ThemeName, Palette> = {
     ink: '#FFFFFF',
     muted: '#C9D5E0',
     hairline: '#9DB4CB',
+    edge: '#9DB4CB',
     terracotta: '#FFA27F',
     terracottaDark: '#FFB59A',
     danger: '#FFA89E',
@@ -118,7 +122,7 @@ export function rgbTriplet(hex: string): string {
 }
 
 const TOKEN_KEYS = [
-  'page', 'surface', 'heading', 'primary', 'onPrimary', 'ink', 'muted', 'hairline', 'terracotta',
+  'page', 'surface', 'heading', 'primary', 'onPrimary', 'ink', 'muted', 'hairline', 'edge', 'terracotta',
   'terracottaDark', 'danger', 'notice', 'faint',
 ] as const
 

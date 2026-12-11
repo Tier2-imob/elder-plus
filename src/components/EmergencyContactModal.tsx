@@ -112,7 +112,7 @@ export function EmergencyContactModal({
             autoFocus
             accessibilityLabel="Nome do contato"
             accessibilityHint={attempted ? nameError : undefined}
-            className={`min-h-[52px] rounded-2xl border-[1.6px] ${attempted && nameError ? 'border-terracotta' : 'border-hairline'} bg-surface px-4 font-hanken-medium text-[15px] text-ink`}
+            className={`min-h-[52px] rounded-2xl border-[1.6px] ${attempted && nameError ? 'border-terracotta' : 'border-edge'} bg-surface px-4 font-hanken-medium text-[15px] text-ink`}
           />
           <FieldError message={attempted ? nameError : undefined} />
 
@@ -126,7 +126,7 @@ export function EmergencyContactModal({
             textContentType="telephoneNumber"
             accessibilityLabel="Telefone do contato, com DDD"
             accessibilityHint={attempted ? phoneError : undefined}
-            className={`min-h-[52px] rounded-2xl border-[1.6px] ${attempted && phoneError ? 'border-terracotta' : 'border-hairline'} bg-surface px-4 font-hanken-medium text-[15px] text-ink`}
+            className={`min-h-[52px] rounded-2xl border-[1.6px] ${attempted && phoneError ? 'border-terracotta' : 'border-edge'} bg-surface px-4 font-hanken-medium text-[15px] text-ink`}
           />
           <FieldError message={attempted ? phoneError : undefined} />
 
@@ -140,7 +140,7 @@ export function EmergencyContactModal({
             returnKeyType="done"
             onSubmitEditing={submit}
             accessibilityLabel="Quem é a pessoa (opcional)"
-            className="min-h-[52px] rounded-2xl border-[1.6px] border-hairline bg-surface px-4 font-hanken-medium text-[15px] text-ink"
+            className="min-h-[52px] rounded-2xl border-[1.6px] border-edge bg-surface px-4 font-hanken-medium text-[15px] text-ink"
           />
 
           {error ? (
