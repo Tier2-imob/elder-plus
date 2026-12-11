@@ -12,7 +12,7 @@ import { useCareTasks } from '@/state/care-tasks-context'
 import { AwaitingNote, TaskCompletionActions } from './TaskCompletionActions'
 import { CancelButton, Chip, GhostButton, MemberOptions, ModalSheet, TimeOptions } from './TaskPickers'
 import {
-  STATUS_META,
+  statusChip,
   TASK_CATEGORIES,
   categoryMetaOf,
   type FamilyMember,
@@ -20,7 +20,7 @@ import {
   type TaskCategory,
   type TaskStatus,
 } from './types'
-import { Modal, useColors } from '@/theme/theme-context'
+import { Modal, useColors, useTheme } from '@/theme/theme-context'
 
 const pad = (n: number) => String(n).padStart(2, '0')
 
@@ -80,13 +80,14 @@ export function TaskDetailsModal({
   readOnly?: boolean
 }) {
   const colors = useColors()
+  const { contrast } = useTheme()
   const [view, setView] = useState<'details' | 'reschedule' | 'assign' | 'category'>('details')
   const [confirmSeriesDelete, setConfirmSeriesDelete] = useState(false)
   const { removeSeriesFrom } = useCareTasks()
 
   const category = categoryMetaOf(task)
   const status: TaskStatus = done ? 'concluida' : task.awaiting ? 'aguardando' : (task.status ?? 'pendente')
-  const statusMeta = STATUS_META[status]
+  const statusMeta = statusChip(status, colors, contrast)
   // Seeded tasks predate the createdAt/createdBy fields.
   const isInitialTask = !task.createdAt && !task.createdBy
 
@@ -165,7 +166,7 @@ export function TaskDetailsModal({
                       </Text>
                     </View>
                     <View className="px-2.5 py-1 rounded-full" style={{ backgroundColor: statusMeta.bg }}>
-                      <Text className="font-hanken-bold text-[11px]" style={{ color: colors.legible(statusMeta.color) }}>
+                      <Text className="font-hanken-bold text-[11px]" style={{ color: statusMeta.color }}>
                         {statusMeta.label}
                       </Text>
                     </View>

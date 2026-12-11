@@ -6,14 +6,14 @@ import { AwaitingNote, TaskCompletionActions } from './TaskCompletionActions'
 import { TaskDetailsModal } from './TaskDetailsModal'
 import { GhostButton, MemberOptions, PickerModal, TimeOptions } from './TaskPickers'
 import {
-  STATUS_META,
+  statusChip,
   categoryMetaOf,
   type FamilyMember,
   type Task,
   type TaskCategory,
   type TaskStatus,
 } from './types'
-import { Modal, useColors } from '@/theme/theme-context'
+import { Modal, useColors, useTheme } from '@/theme/theme-context'
 
 type Rect = { x: number; y: number; width: number; height: number }
 
@@ -105,6 +105,7 @@ export function TaskCard({
   flat?: boolean
 }) {
   const colors = useColors()
+  const { contrast } = useTheme()
   const [rescheduleOpen, setRescheduleOpen] = useState(false)
   const [assignOpen, setAssignOpen] = useState(false)
   const [detailsOpen, setDetailsOpen] = useState(false)
@@ -120,7 +121,7 @@ export function TaskCard({
 
   const category = categoryMetaOf(task)
   const status: TaskStatus = done ? 'concluida' : task.awaiting ? 'aguardando' : (task.status ?? 'pendente')
-  const statusMeta = STATUS_META[status]
+  const statusMeta = statusChip(status, colors, contrast)
 
   return (
     // The modals are siblings of the card, not children: RN touch handling bubbles through the React
@@ -163,7 +164,7 @@ export function TaskCard({
             </Text>
           </View>
           <View className="px-2.5 py-1 rounded-full" style={{ backgroundColor: statusMeta.bg }}>
-            <Text className="font-hanken-bold text-[11px]" style={{ color: colors.legible(statusMeta.color) }}>
+            <Text className="font-hanken-bold text-[11px]" style={{ color: statusMeta.color }}>
               {statusMeta.label}
             </Text>
           </View>

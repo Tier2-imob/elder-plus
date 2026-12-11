@@ -2,6 +2,7 @@ import type MaterialIcons from '@expo/vector-icons/MaterialIcons'
 
 import type { Schedule } from '@/services/posology'
 import type { Recurrence } from '@/services/recurrence'
+import { toneStyle, type Colors } from '@/theme/theme-context'
 
 // ─── Tipos compartilhados da área Cuidados (privada da família) ───────────────
 
@@ -49,6 +50,27 @@ export const STATUS_META: Record<TaskStatus, { label: string; color: string; bg:
   em_andamento: { label: 'Em andamento', color: '#1B61E9', bg: 'rgba(91,141,239,0.14)' },
   aguardando:   { label: 'Aguardando confirmação', color: '#906222', bg: 'rgba(176,120,42,0.12)' },
   concluida:    { label: 'Concluída',    color: '#1F6B2A', bg: '#C8E6C9' },
+}
+
+/**
+ * Cores da pílula de status. No tema claro valem as de STATUS_META; no alto contraste os fundos pastel
+ * viram tons translúcidos e o texto é clareado, para ler sobre o fundo escuro.
+ */
+export function statusChip(
+  status: TaskStatus,
+  colors: Colors,
+  contrast: boolean,
+): { label: string; color: string; bg: string } {
+  const meta = STATUS_META[status]
+  if (!contrast) return { ...meta, color: colors.legible(meta.color) }
+  switch (status) {
+    case 'concluida': return { label: meta.label, ...toneStyle(colors, 'successStrong') }
+    case 'em_andamento': {
+      const blue = colors.legible(meta.color)
+      return { label: meta.label, color: blue, bg: colors.alpha(blue, 0.18) }
+    }
+    default: return { label: meta.label, ...toneStyle(colors, 'warn') }
+  }
 }
 
 export type Task = {

@@ -3,7 +3,7 @@ import { Image, Pressable, Text, View } from 'react-native'
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 
 import type { AccountRole, RoleRowProps } from '@/components/types'
-import { useColors } from '@/theme/theme-context'
+import { useColors, useTheme } from '@/theme/theme-context'
 
 function RoleCard({ icon, title, description, tone, onPress }: RoleRowProps){
   const colors = useColors()
@@ -48,6 +48,7 @@ export function LoginScreen({
     topInset?: number
 }){
   const colors = useColors()
+  const { contrast } = useTheme()
     return(
         <View className='flex-1 bg-page w-full h-full'>
             {backgroundIlustration ? (
@@ -57,7 +58,7 @@ export function LoginScreen({
             <View className='flex-1 px-6 pb-7' style={{ paddingTop: topInset + 36 }}>
                 {brandMark ? (
                     <View className='items-center mb-7'>
-                        <Image source={brandMark} resizeMode='contain' style={{ width: 96, height: 80}} />
+                        <Image source={brandMark} resizeMode='contain' style={[{ width: 96, height: 80 }, contrast ? { tintColor: colors.terracotta } : null]} />
                     </View>
                 ) : null}
 
