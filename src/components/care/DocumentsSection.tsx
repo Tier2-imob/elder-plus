@@ -1,6 +1,5 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 import { Image } from 'expo-image'
-import * as Sharing from 'expo-sharing'
 import { useEffect, useState } from 'react'
 import { ActivityIndicator, Alert, Pressable, Text, View } from 'react-native'
 
@@ -70,6 +69,9 @@ export function DocumentsSection({
       const bytes = await downloadDocument(document)
       const uri = saveToCache(bytes, document.fileName)
       if (document.contentType === 'application/pdf') {
+        // Carregado só aqui: o módulo nativo existe apenas em builds feitas depois do prontuário, e um
+        // import no topo derrubaria a tela inteira numa build antiga.
+        const Sharing = await import('expo-sharing')
         if (!(await Sharing.isAvailableAsync())) throw new Error('sharing-unavailable')
         await Sharing.shareAsync(uri, { mimeType: 'application/pdf', dialogTitle: document.title })
       } else {
