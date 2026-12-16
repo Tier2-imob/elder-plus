@@ -1,3 +1,4 @@
+import { File } from 'expo-file-system'
 import * as ImageManipulator from 'expo-image-manipulator'
 import * as ImagePicker from 'expo-image-picker'
 
@@ -50,4 +51,36 @@ export async function pickPhoto(
   const photo = `data:image/jpeg;base64,${saved.base64}`
   if (photo.length > MAX_PHOTO_CHARS) throw new Error('photo-too-large')
   return { photo, denied: false }
+}
+
+/** Foto de documento (exame, receita): maior que a de perfil para continuar legível. */
+export const DOCUMENT_PHOTO_PRESET = { width: 1600, quality: 0.8 }
+
+export type PickedDocumentImage = { uri: string; fileName: string; size: number }
+
+/**
+ * Câmera ou galeria para o prontuário: reduz a foto (1600 px) e comprime em JPEG, devolvendo o
+ * arquivo local. `null` se a pessoa cancelar; `denied` quando a câmera foi negada.
+ */
+export async function pickDocumentImage(
+  source: PhotoSource
+): Promise<{ image: PickedDocumentImage | null; denied: boolean }> {
+  if (source === 'camera') {
+    const permission = await ImagePicker.requestCameraPermissionsAsync()
+    if (!permission.granted) return { image: null, denied: true }
+  }
+  const options: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: 1 }
+  const result =
+    source === 'camera' ? await ImagePicker.launchCameraAsync(options) : await ImagePicker.launchImageLibraryAsync(options)
+  if (result.canceled || !result.assets[0]) return { image: null, denied: false }
+
+  const rendered = await ImageManipulator.ImageManipulator.manipulate(result.assets[0].uri)
+    .resize({ width: DOCUMENT_PHOTO_PRESET.width })
+    .renderAsync()
+  const saved = await rendered.saveAsync({
+    format: ImageManipulator.SaveFormat.JPEG,
+    compress: DOCUMENT_PHOTO_PRESET.quality,
+  })
+  const size = new File(saved.uri).size
+  return { image: { uri: saved.uri, fileName: `foto-${Date.now()}.jpg`, size }, denied: false }
 }

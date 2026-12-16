@@ -1,6 +1,8 @@
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { CIRCLE_ROLE_LABELS, type PermissionKey } from '@/components/care/types'
+import { DocumentsSection } from '@/components/care/DocumentsSection'
+import { useDocuments } from '@/hooks/useDocuments'
 import { useHealthCards } from '@/hooks/useHealthCards'
 import { useMedications } from '@/hooks/useMedications'
 import { useNow } from '@/hooks/useNow'
@@ -49,8 +51,8 @@ function toInvitePreview(invite: InviteDoc): InvitePreview {
     circleName: invite.circleName,
     invitedByName: invite.createdByName,
     roleLabel: roleLabelOf(invite).toLowerCase(),
-    canSee: [has('ver-rotina') && 'a rotina', has('ver-saude') && 'a saúde'].filter(Boolean) as string[],
-    canEdit: [has('editar-rotina') && 'a rotina', has('editar-saude') && 'a saúde'].filter(Boolean) as string[],
+    canSee: [has('ver-rotina') && 'a rotina', has('ver-saude') && 'a saúde', has('ver-documentos') && 'os documentos (prontuário)'].filter(Boolean) as string[],
+    canEdit: [has('editar-rotina') && 'a rotina', has('editar-saude') && 'a saúde', has('editar-documentos') && 'os documentos'].filter(Boolean) as string[],
     canManage: has('gerenciar-membros'),
     expiresLabel: shortDay(invite.expiresAt.toDate()),
     isTitular: invite.role === 'titular',
@@ -121,6 +123,12 @@ export default function Care() {
     !circleLoading && circle && hasPermission(membership, 'ver-saude') ? circle.id : undefined
   )
 
+  // Prontuário: só quem tem `ver-documentos` lê (a regra do Firestore e a do Storage conferem de novo).
+  const documents = useDocuments(
+    !circleLoading && circle && hasPermission(membership, 'ver-documentos') ? circle.id : undefined,
+    account?.uid
+  )
+
   // The week's task numbers, kept true to the clock (a task turns "perdida" when its time passes).
   const now = useNow()
   const weekSummary = weekTaskSummary(
@@ -186,6 +194,17 @@ export default function Care() {
       onUpdateHealthCard={healthCards.update}
       onDeleteHealthCard={healthCards.remove}
       weekSummary={weekSummary}
+      documentsSlot={
+        <DocumentsSection
+          documents={documents.documents}
+          loading={documents.loading}
+          error={documents.error}
+          canEdit={canEditCircleData(membership, circle, 'editar-documentos')}
+          onUpload={documents.upload}
+          onUpdate={documents.update}
+          onRemove={documents.remove}
+        />
+      }
       // Responsible-person options: active members who can see the routine.
       familyMembers={members.filter(isAssignable).map((m) => toFamilyMember(m, membership))}
       circleSwitcher={circleSwitcher}
@@ -195,6 +214,7 @@ export default function Care() {
         canEditRoutine: canEditCircleData(membership, circle, 'editar-rotina'),
         canSeeHealth: hasPermission(membership, 'ver-saude'),
         canEditHealth: canEditCircleData(membership, circle, 'editar-saude'),
+        canSeeDocuments: hasPermission(membership, 'ver-documentos'),
       }}
       circleStatus={{
         inactive: circleInactive,

@@ -48,7 +48,8 @@
         {
           "iosUrlScheme": "com.googleusercontent.apps.PLACEHOLDER"
         }
-      ]
+      ],
+      "expo-sharing"
     ],
     "experiments": {
       "typedRoutes": true,

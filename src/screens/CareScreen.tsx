@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { CircleSwitcher } from '@/components/care/CircleSwitcher'
 import { ScreenHeader } from '@/components/ScreenHeader'
 import {
@@ -55,6 +56,7 @@ export function CareScreen({
   onUpdateHealthCard,
   onDeleteHealthCard,
   weekSummary,
+  documentsSlot,
   familyMembers,
   circleName,
   circleMembers,
@@ -120,7 +122,16 @@ export function CareScreen({
     onAdd?: () => void
   }
   /** What the viewer may see/edit (from their circle permissions). */
-  access: { canSeeRoutine: boolean; canEditRoutine: boolean; canSeeHealth: boolean; canEditHealth: boolean }
+  access: {
+    canSeeRoutine: boolean
+    canEditRoutine: boolean
+    canSeeHealth: boolean
+    canEditHealth: boolean
+    /** `ver-documentos`: vê o prontuário (dentro da aba Saúde). */
+    canSeeDocuments: boolean
+  }
+  /** O prontuário (DocumentsSection), pronto para a aba Saúde. */
+  documentsSlot?: ReactNode
   onToggleDone: (taskId: string, isDone: boolean) => void
   onReschedule: (taskId: string, time: string) => void
   onAssign: (taskId: string, assignee: string) => void
@@ -140,7 +151,7 @@ export function CareScreen({
 }) {
   const colors = useColors()
   const visibleTabs = TABS.filter(
-    (t) => (t.key !== 'rotina' || access.canSeeRoutine) && (t.key !== 'saude' || access.canSeeHealth)
+    (t) => (t.key !== 'rotina' || access.canSeeRoutine) && (t.key !== 'saude' || access.canSeeHealth || access.canSeeDocuments)
   )
   const [selectedTab, setTab] = useState<CareTab>('rotina')
   // Família is always visible, so this never comes out empty.
@@ -262,6 +273,8 @@ export function CareScreen({
             onAddMedication={() => setMedicationForm('new')}
             onEditMedication={setMedicationForm}
             readOnly={!access.canEditHealth}
+            healthHidden={!access.canSeeHealth}
+            documentsSlot={access.canSeeDocuments ? documentsSlot : undefined}
           />
         ) : (
           <FamilyView circleName={circleName} members={circleMembers} management={familyManagement} self={familySelf} lifecycle={familyLifecycle} personInfo={personInfo} />

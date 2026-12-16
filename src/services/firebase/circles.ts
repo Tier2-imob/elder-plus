@@ -1,3 +1,4 @@
+import { deleteAllDocuments } from './documents'
 import {
   arrayRemove,
   collection,
@@ -530,6 +531,9 @@ export async function dissolveCircle(
   me: CircleMemberDoc,
   members: CircleMemberDoc[]
 ): Promise<void> {
+  // Prontuário primeiro: os arquivos do Storage só se apagam enquanto ainda há permissão de membro.
+  await deleteAllDocuments(circle.id)
+
   for (const name of ['tasks', 'medications', 'medicationDoses', 'healthCards', 'notes', 'directNotes'] as const) {
     const snap = await getDocs(collection(db, 'circles', circle.id, name))
     for (let i = 0; i < snap.docs.length; i += DELETES_PER_BATCH) {

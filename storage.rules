@@ -1,0 +1,48 @@
+rules_version = '2';
+
+// Prontuário: os arquivos ficam em circles/{circleId}/documents/{docId}/{nome}. O acesso usa as MESMAS
+// permissões do círculo (guardadas em circles/{circleId}/members/{uid}, no Firestore):
+//   ver-documentos    → baixar
+//   editar-documentos → enviar e excluir (e só em círculo ativo)
+// Quem sai do círculo ou perde a permissão perde o acesso na hora. Todo o resto é negado.
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function circleDoc(circleId) {
+      return firestore.get(/databases/(default)/documents/circles/$(circleId));
+    }
+
+    function member(circleId) {
+      return firestore.get(/databases/(default)/documents/circles/$(circleId)/members/$(request.auth.uid)).data;
+    }
+
+    function can(circleId, permission) {
+      return request.auth != null
+        && firestore.exists(/databases/(default)/documents/circles/$(circleId)/members/$(request.auth.uid))
+        && member(circleId).status == 'ativo'
+        && permission in member(circleId).permissions;
+    }
+
+    function circleActive(circleId) {
+      return circleDoc(circleId).data.get('status', 'ativo') == 'ativo';
+    }
+
+    // PDF, JPG ou PNG de até 10 MB.
+    function validUpload() {
+      return request.resource.size > 0
+        && request.resource.size <= 10 * 1024 * 1024
+        && request.resource.contentType in ['application/pdf', 'image/jpeg', 'image/png'];
+    }
+
+    match /circles/{circleId}/documents/{docId}/{fileName} {
+      allow read: if can(circleId, 'ver-documentos');
+      // Cria (não sobrescreve): trocar o arquivo é excluir o documento e enviar outro.
+      allow create: if resource == null && can(circleId, 'editar-documentos') && circleActive(circleId) && validUpload();
+      allow delete: if can(circleId, 'editar-documentos');
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

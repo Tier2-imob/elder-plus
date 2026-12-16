@@ -21,6 +21,7 @@ import {
   type CircleRole,
   type PermissionKey,
 } from './types'
+import { togglePermission } from '@/services/circle-rules'
 import { Modal, useColors } from '@/theme/theme-context'
 
 /** Roles a manager can invite (`titular` only while the assisted person has no linked account). */
@@ -33,6 +34,8 @@ const INVITE_PERMISSIONS: PermissionKey[] = [
   'concluir-tarefas',
   'ver-saude',
   'editar-saude',
+  'ver-documentos',
+  'editar-documentos',
   'gerenciar-membros',
 ]
 
@@ -46,24 +49,6 @@ const ROLE_HINTS: Record<CircleRole, string> = {
 
 const defaultsFor = (role: CircleRole, grantable: PermissionKey[]) =>
   ROLE_DEFAULT_PERMISSIONS[role].filter((p) => INVITE_PERMISSIONS.includes(p) && grantable.includes(p))
-
-/** Editar implica ver: checking editar-* checks ver-*; unchecking ver-* unchecks editar-*. */
-function togglePermission(current: PermissionKey[], key: PermissionKey): PermissionKey[] {
-  const set = new Set(current)
-  if (set.has(key)) {
-    set.delete(key)
-    if (key === 'ver-rotina') {
-      set.delete('editar-rotina')
-      set.delete('concluir-tarefas')
-    }
-    if (key === 'ver-saude') set.delete('editar-saude')
-  } else {
-    set.add(key)
-    if (key === 'editar-rotina' || key === 'concluir-tarefas') set.add('ver-rotina')
-    if (key === 'editar-saude') set.add('ver-saude')
-  }
-  return INVITE_PERMISSIONS.filter((p) => set.has(p))
-}
 
 const pad = (n: number) => String(n).padStart(2, '0')
 const formatDay = (date: Date) => `${pad(date.getDate())}/${pad(date.getMonth() + 1)}`
@@ -215,7 +200,7 @@ export function InviteModal({
                           accessibilityRole="checkbox"
                           accessibilityState={{ checked }}
                           accessibilityLabel={PERMISSION_LABELS[p]}
-                          onPress={() => setPermissions((prev) => togglePermission(prev, p))}
+                          onPress={() => setPermissions((prev) => togglePermission(prev, p, INVITE_PERMISSIONS))}
                           className="min-h-[56px] flex-row items-center gap-3 active:opacity-70"
                         >
                           <View

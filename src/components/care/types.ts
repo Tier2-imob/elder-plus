@@ -225,6 +225,8 @@ export type PermissionKey =
   | 'concluir-tarefas'
   | 'ver-saude'
   | 'editar-saude'
+  | 'ver-documentos'
+  | 'editar-documentos'
   | 'emergencia'
   | 'gerenciar-membros'
 
@@ -261,12 +263,17 @@ export const PERMISSION_LABELS: Record<PermissionKey, string> = {
   'concluir-tarefas': 'Concluir tarefas',
   'ver-saude': 'Ver saúde',
   'editar-saude': 'Editar saúde',
+  'ver-documentos': 'Ver documentos',
+  'editar-documentos': 'Editar documentos',
   emergencia: 'Contato de emergência',
   'gerenciar-membros': 'Gerenciar membros',
 }
 
 /** A short explanation shown under a permission when it is not obvious. */
 export const PERMISSION_HINTS: Partial<Record<PermissionKey, string>> = {
+  'ver-documentos':
+    'Acesso ao prontuário: exames, receitas e laudos anexados. Dados sensíveis: dê só a quem realmente precisa.',
+  'editar-documentos': 'Enviar e excluir documentos do prontuário.',
   'concluir-tarefas':
     'Sem esta permissão, a pessoa só avisa que fez a tarefa que lhe foi atribuída, e quem tem a permissão confirma.',
 }
@@ -287,6 +294,8 @@ export const ALL_PERMISSIONS: PermissionKey[] = [
   'concluir-tarefas',
   'ver-saude',
   'editar-saude',
+  'ver-documentos',
+  'editar-documentos',
   'emergencia',
   'gerenciar-membros',
 ]

@@ -75,7 +75,31 @@ export function withImpliedPermissions(permissions: PermissionKey[]): Permission
   if (set.has('editar-rotina')) set.add('ver-rotina')
   if (set.has('concluir-tarefas')) set.add('ver-rotina')
   if (set.has('editar-saude')) set.add('ver-saude')
+  if (set.has('editar-documentos')) set.add('ver-documentos')
   return ALL_PERMISSIONS.filter((p) => set.has(p))
+}
+
+/**
+ * Marca ou desmarca uma permissão mantendo "editar implica ver": marcar editar-* marca ver-*;
+ * desmarcar ver-* desmarca o que depende dele. O resultado segue a ordem de `order`.
+ */
+export function togglePermission(current: PermissionKey[], key: PermissionKey, order: PermissionKey[]): PermissionKey[] {
+  const set = new Set(current)
+  if (set.has(key)) {
+    set.delete(key)
+    if (key === 'ver-rotina') {
+      set.delete('editar-rotina')
+      set.delete('concluir-tarefas')
+    }
+    if (key === 'ver-saude') set.delete('editar-saude')
+    if (key === 'ver-documentos') set.delete('editar-documentos')
+  } else {
+    set.add(key)
+    if (key === 'editar-rotina' || key === 'concluir-tarefas') set.add('ver-rotina')
+    if (key === 'editar-saude') set.add('ver-saude')
+    if (key === 'editar-documentos') set.add('ver-documentos')
+  }
+  return order.filter((p) => set.has(p))
 }
 
 export function hasPermission(member: CircleMemberDoc | null | undefined, permission: PermissionKey) {

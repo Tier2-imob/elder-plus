@@ -1,4 +1,5 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
+import type { ReactNode } from 'react'
 import { Pressable, Text, View } from 'react-native'
 
 import { groupMedications } from '@/services/medication-groups'
@@ -260,6 +261,8 @@ export function HealthView({
   onEditMedication,
   loadDoseHistory,
   readOnly = false,
+  documentsSlot,
+  healthHidden = false,
 }: {
   medications: Medication[]
   /** % of expected doses taken in the last 7 days; null when none was expected yet. */
@@ -280,10 +283,23 @@ export function HealthView({
   loadDoseHistory: (medicationId: string) => Promise<MedicationDoseDoc[]>
   /** Viewer without `editar-saude`. */
   readOnly?: boolean
+  /** O prontuário (documentos), quando o membro pode vê-lo. */
+  documentsSlot?: ReactNode
+  /** Só o prontuário: o membro tem `ver-documentos` mas não `ver-saude`. */
+  healthHidden?: boolean
 }) {
   const colors = useColors()
   const now = new Date()
   const nowTime = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`
+
+  if (healthHidden) {
+    return (
+      <View>
+        <SectionTitle>Prontuário</SectionTitle>
+        {documentsSlot}
+      </View>
+    )
+  }
 
   return (
     <View>
@@ -390,6 +406,13 @@ export function HealthView({
           ))
         })()
       )}
+
+      {documentsSlot ? (
+        <View className="mt-4">
+          <SectionTitle>Prontuário</SectionTitle>
+          {documentsSlot}
+        </View>
+      ) : null}
     </View>
   )
 }
