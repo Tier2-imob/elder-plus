@@ -49,6 +49,19 @@ export function weekDays(now: Date): WeekDay[] {
   })
 }
 
+/** `count` dias seguidos a partir do dia de `now` (hoje primeiro), como a rotina os mostra. */
+export function nextDays(now: Date, count = 7): WeekDay[] {
+  return Array.from({ length: count }, (_, i) => {
+    const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i)
+    return {
+      key: dateKey(day),
+      short: SHORT[day.getDay()],
+      date: pad(day.getDate()),
+      full: FULL[day.getDay()],
+    }
+  })
+}
+
 /** "2026-11-12" → "Quinta-feira, 12/11". */
 export function dayLabel(key: string): string {
   const date = parseDateKey(key)

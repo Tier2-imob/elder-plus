@@ -15,11 +15,11 @@ type Contact = { name: string; phone: string }
 const dialable = (phone: string) => (/^\d{10,11}$/.test(phone) ? `+55${phone}` : phone)
 
 /** Pergunta se a pessoa conseguiu falar com alguém (usado depois de uma ligação longa). */
-function askIfTalked(name: string): Promise<boolean> {
+function askIfTalked(): Promise<boolean> {
   return new Promise((resolve) => {
     Alert.alert(
       'Conseguiu falar com alguém?',
-      `A ligação para ${name} durou um tempo. Se ninguém atendeu de verdade (por exemplo, caiu na caixa postal), chame o próximo contato.`,
+      'A ligação durou um tempo. Se ninguém atendeu de verdade (por exemplo, caiu na caixa postal), chame o próximo contato.',
       [
         { text: 'Sim, consegui', onPress: () => resolve(true) },
         { text: 'Não, ligar para o próximo', onPress: () => resolve(false) },
@@ -49,7 +49,7 @@ export function EmergencyCallCard({ contacts }: { contacts: Contact[] }) {
       for (let i = 0; i < contacts.length; i++) {
         const contact = contacts[i]
         const hasNext = i < contacts.length - 1
-        setStatus(`Ligando para ${contact.name}…`)
+        setStatus('Ligando…')
         const outcome = await callAndWait(dialable(contact.phone))
 
         if (outcome.status === 'denied') {
@@ -69,7 +69,7 @@ export function EmergencyCallCard({ contacts }: { contacts: Contact[] }) {
 
         const next = afterCall(outcome.seconds, hasNext)
         if (next === 'finish') return
-        if (next === 'ask' && (await askIfTalked(contact.name))) return
+        if (next === 'ask' && (await askIfTalked())) return
       }
     } catch (e) {
       console.warn('emergency call failed', e)
@@ -87,7 +87,7 @@ export function EmergencyCallCard({ contacts }: { contacts: Contact[] }) {
     <View className="mb-7">
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`Emergência. Segure por um segundo e meio para ligar para ${first.name}`}
+        accessibilityLabel="Emergência. Segure por um segundo e meio para ligar"
         delayLongPress={HOLD_MS}
         onLongPress={run}
         onPressIn={() => setPressed(true)}
@@ -100,7 +100,7 @@ export function EmergencyCallCard({ contacts }: { contacts: Contact[] }) {
         <View className="flex-1">
           <Text className="font-hanken-extrabold text-onPrimary text-lg">Emergência</Text>
           <Text className="font-hanken text-onPrimary text-[14px]">
-            {status ?? `Segure para ligar para ${first.name}`}
+            {status ?? 'Segure para ligar'}
           </Text>
         </View>
         <MaterialIcons name="call" size={26} color={colors.onPrimary} />

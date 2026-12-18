@@ -10,7 +10,7 @@ import { TASK_TIMES, type FamilyMember } from './types'
 import { Modal, useColors, useTheme, type Colors } from '@/theme/theme-context'
 
 /** Borda das pills inativas: navy suave (40%) no tema claro; no escuro, a borda forte do tema. */
-function softEdge(colors: Colors, contrast: boolean) {
+export function softEdge(colors: Colors, contrast: boolean) {
   return contrast ? colors.hairline : colors.tint(0.4)
 }
 

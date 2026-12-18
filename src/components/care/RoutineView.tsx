@@ -4,7 +4,7 @@ import { Text, View } from 'react-native'
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 
 import { useToday } from '@/hooks/useToday'
-import { dayLabel, parseDateKey, weekDays } from '@/services/week'
+import { dayLabel, nextDays, parseDateKey } from '@/services/week'
 import { useCareTasks } from '@/state/care-tasks-context'
 
 import { MedicationDoseRows } from './MedicationDoseRows'
@@ -51,9 +51,9 @@ export function RoutineView({
   onRecordDose,
 }: ToggleProps) {
   const colors = useColors()
-  // The current week, Monday to Sunday; it moves on by itself when the day changes.
+  // Hoje e os 6 dias seguintes (uma semana a partir de hoje); avança sozinho quando o dia muda.
   const todayKey = useToday()
-  const week = useMemo(() => weekDays(parseDateKey(todayKey) ?? new Date()), [todayKey])
+  const week = useMemo(() => nextDays(parseDateKey(todayKey) ?? new Date(), 7), [todayKey])
 
   const cardProps = (task: Task) => ({
     task,
@@ -71,7 +71,7 @@ export function RoutineView({
   const { canComplete } = useCareTasks()
   const awaitingCount = tasks.filter((t) => t.awaiting).length
 
-  // Tasks on a date after this week (the calendar lets you pick any day of the year): listed below.
+  // Tasks on a date after these 7 days (the calendar lets you pick any day of the year): listed below.
   const lastDay = week[week.length - 1].key
   const later = [...new Set(tasks.filter((t) => t.dayKey > lastDay).map((t) => t.dayKey))].sort()
 

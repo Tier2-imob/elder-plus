@@ -1,6 +1,8 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 import { Pressable, ScrollView, Text, View } from 'react-native'
-import { useColors } from '@/theme/theme-context'
+import { useColors, useTheme } from '@/theme/theme-context'
+
+import { softEdge } from './TaskPickers'
 
 /**
  * "Meus círculos": the care circles the user takes part in, as a titled section — one pill per
@@ -20,6 +22,7 @@ export function CircleSwitcher({
   onAdd?: () => void
 }) {
   const colors = useColors()
+  const { contrast } = useTheme()
   if (circles.length < 2 && !onAdd) return null
 
   return (
@@ -47,7 +50,7 @@ export function CircleSwitcher({
               opacity: c.inactive && !active ? 0.6 : 1,
               backgroundColor: active ? colors.heading : colors.tint(0.06),
               borderWidth: 1.4,
-              borderColor: active ? colors.heading : colors.hairline,
+              borderColor: active ? colors.heading : softEdge(colors, contrast),
             }}
           >
             <MaterialIcons

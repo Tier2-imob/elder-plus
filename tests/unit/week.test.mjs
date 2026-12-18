@@ -64,3 +64,12 @@ test('monthGrid starts on the right weekday, Monday first', async () => {
   assert.equal(monthGrid(2026, 5)[0], '2026-06-01')
   assert.equal(monthGrid(2028, 1).filter(Boolean).length, 29)
 })
+
+test('nextDays: hoje primeiro e mais 6 dias, atravessando o fim do mês', async () => {
+  const { nextDays } = await import('../../src/services/week.ts')
+  const days = nextDays(new Date(2026, 11, 29, 15, 30))
+  assert.equal(days.length, 7)
+  assert.deepEqual(days.map((d) => d.key), ['2026-12-29', '2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02', '2027-01-03', '2027-01-04'])
+  assert.equal(days[0].full, 'Terça-feira')
+  assert.equal(days[6].short, 'Seg')
+})
