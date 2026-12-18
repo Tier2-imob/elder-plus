@@ -1,3 +1,4 @@
+import '@/services/safe-console'
 import { useFonts } from 'expo-font'
 import { Stack, useRouter, useSegments } from 'expo-router'
 import * as SplashScreen from 'expo-splash-screen'
@@ -15,8 +16,33 @@ SplashScreen.preventAutoHideAsync()
 
 const AUTH_ROUTES = ['index', 'login', 'signup', 'forgot-password'] as const
 
+/**
+ * Builds de produção (EXPO_PUBLIC_BLOCK_CAPTURE=true no ambiente production do EAS): bloqueia
+ * capturas e gravações de tela e esconde o conteúdo na lista de apps recentes (FLAG_SECURE no
+ * Android). Em desenvolvimento e prévia fica liberado, para testar e tirar prints.
+ */
+function useBlockScreenCapture() {
+  useEffect(() => {
+    if (process.env.EXPO_PUBLIC_BLOCK_CAPTURE !== 'true') return
+    let release: (() => void) | undefined
+    let cancelled = false
+    void import('expo-screen-capture')
+      .then(async (ScreenCapture) => {
+        await ScreenCapture.preventScreenCaptureAsync('privacy')
+        if (cancelled) await ScreenCapture.allowScreenCaptureAsync('privacy')
+        else release = () => void ScreenCapture.allowScreenCaptureAsync('privacy')
+      })
+      .catch((e) => console.warn('screen capture block failed', e))
+    return () => {
+      cancelled = true
+      release?.()
+    }
+  }, [])
+}
+
 function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
   const { account, loading } = useAccount()
+  useBlockScreenCapture()
   const segments = useSegments()
   const router = useRouter()
 
@@ -49,7 +75,6 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
       <Stack.Screen name="signup" />
       <Stack.Screen name="forgot-password" />
       <Stack.Screen name="(tabs)" />
-      <Stack.Screen name="documents" />
       <Stack.Screen name="account" />
       <Stack.Screen name="account-profiles" />
       <Stack.Screen name="account-categories" />

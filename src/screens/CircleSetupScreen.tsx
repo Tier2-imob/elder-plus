@@ -223,7 +223,7 @@ function JoinForm({
         <TextInput
           value={code}
           onChangeText={setCode}
-          placeholder="ELDER-XXXX-XXXX"
+          placeholder="ELDER-XXXXX-XXXXX"
           placeholderTextColor={colors.placeholder}
           autoCapitalize="characters"
           autoCorrect={false}

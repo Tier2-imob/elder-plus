@@ -1,4 +1,4 @@
-import AsyncStorage from '@react-native-async-storage/async-storage'
+import { secureStorage } from '@/services/secure-storage'
 // `getReactNativePersistence` lives only in the inner `@firebase/auth` package's React Native
 // entry, not the umbrella `firebase/auth`. Metro resolves `@firebase/auth` via its
 // `"react-native": "dist/rn/index.js"` field at runtime, and the `@firebase/auth` → RN `.d.ts`
@@ -43,7 +43,7 @@ const app: FirebaseApp = getApps().length ? getApp() : initializeApp(firebaseCon
 // This is why it does not throw "Expected a class definition" like the previous hand-written
 // object-literal adapter did. async-storage here is v2 (2.2.0), so the default AsyncStorage
 // export is passed directly (the v3 `createAsyncStorage` shape does not apply).
-const persistence = getReactNativePersistence(AsyncStorage)
+const persistence = getReactNativePersistence(secureStorage)
 
 // initializeAuth must run exactly once. On Fast Refresh it throws auth/already-initialized;
 // in that case only, reuse the existing instance via getAuth(app). Any other error is a real
@@ -70,7 +70,8 @@ const db: Firestore = getFirestore(app)
 // .env.local) o app usa o Firebase Emulator (`npm run emulators`) em vez de homologação. O
 // EXPO_PUBLIC_FIREBASE_PROJECT_ID precisa ser "demo-elder", o projeto do emulador.
 const emulatorHost = process.env.EXPO_PUBLIC_FIREBASE_EMULATOR_HOST
-if (emulatorHost) {
+// Só em desenvolvimento: numa build de release a variável é ignorada, mesmo que alguém a defina por engano.
+if (__DEV__ && emulatorHost) {
   try {
     connectAuthEmulator(auth, `http://${emulatorHost}:9099`, { disableWarnings: true })
     connectFirestoreEmulator(db, emulatorHost, 8080)

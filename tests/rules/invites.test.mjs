@@ -51,6 +51,8 @@ scenario('invites', async () => {
   const fam = ['ver-rotina', 'editar-rotina', 'ver-saude']
 
   await check('admin gera convite', true, () => setDoc(doc(a, 'invites', 'ELDER-AAAA-BBBB'), inviteData(fam)))
+  await check('admin gera convite no formato novo (10 caracteres)', true, () => setDoc(doc(a, 'invites', 'ELDER-NEW12-NEW34'), inviteData(fam)))
+  await check('formato fora do padrao e recusado', false, () => setDoc(doc(a, 'invites', 'ELDER-CURTO-1'), inviteData(fam)))
   await check('nao-membro nao gera convite', false, () => setDoc(doc(b, 'invites', 'ELDER-XXXX-YYYY'), { ...inviteData(fam), createdBy: 'bob' }))
   await check('codigo fora do formato e recusado', false, () => setDoc(doc(a, 'invites', 'abc'), inviteData(fam)))
   await check('convidado consulta o convite pelo codigo', true, () => getDoc(doc(b, 'invites', 'ELDER-AAAA-BBBB')))

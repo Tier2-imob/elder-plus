@@ -8,6 +8,7 @@ import { maskInput, maskPhone, parsePhone } from "@/services/person-data";
 
 import type { AccountRole } from "@/components/types";
 import { ROLE_CONTEXT } from "@/constants/constants";
+import { passwordProblem } from "@/services/password-policy";
 import { useColors } from '@/theme/theme-context'
 
 export function SignupScreen({
@@ -62,11 +63,7 @@ export function SignupScreen({
         : /\S+@\S+\.\S+/.test(trimmedEmail)
           ? undefined
           : "Esse e-mail não parece válido. Ex: nome@email.com",
-      password: !password
-        ? "Crie uma senha."
-        : password.length >= 6
-          ? undefined
-          : "A senha precisa ter pelo menos 6 caracteres.",
+      password: passwordProblem(password),
       terms: accepted ? undefined : "Para continuar, aceite os Termos de Uso e a Política de Privacidade.",
     };
   }, [name, email, password, accepted]);
@@ -187,7 +184,7 @@ export function SignupScreen({
           ref={passwordRef}
           value={password}
           onChangeText={setPassword}
-          placeholder="Pelo menos 6 caracteres"
+          placeholder="Pelo menos 8 caracteres"
           placeholderTextColor={colors.placeholder}
           autoComplete="new-password"
           textContentType="newPassword"

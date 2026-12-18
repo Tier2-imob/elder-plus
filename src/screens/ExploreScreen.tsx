@@ -9,7 +9,7 @@ import { TaskCard } from '@/components/care/TaskCard'
 import type { FamilyMember, Task, TaskCategory } from '@/components/care/types'
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 import { useState } from 'react'
-import { Pressable, ScrollView, Text, View } from 'react-native'
+import { ScrollView, Text, View } from 'react-native'
 import { useColors } from '@/theme/theme-context'
 
 const NO_CAPABILITIES: SearchCapabilities = {
@@ -38,7 +38,6 @@ export function ExploreScreen({
   taskReadOnly = false,
   topInset = 0,
   bottomInset = 0,
-  onOpenDocuments,
   connectionError = false,
   onRetry,
   emergencyMissing = false,
@@ -64,7 +63,6 @@ export function ExploreScreen({
   taskReadOnly?: boolean
   topInset?: number
   bottomInset?: number
-  onOpenDocuments?: () => void
   /** The circles/tasks could not be loaded (no connection): shows a message with "Tentar de novo". */
   connectionError?: boolean
   onRetry?: () => void
@@ -94,14 +92,6 @@ export function ExploreScreen({
       <ScreenHeader
         topInset={topInset}
         style={{ marginBottom: 20 }}
-        right={
-          onOpenDocuments ? (
-            <Pressable accessibilityRole="button" accessibilityLabel="Meus documentos"
-                       onPress={onOpenDocuments} hitSlop={8} className="active:opacity-60">
-              <MaterialIcons name="folder" size={24} color={colors.heading} />
-            </Pressable>
-          ) : undefined
-        }
       />
       <View className="px-6">
         {/* Card de boas-vindas, com a busca de telas e ações. */}

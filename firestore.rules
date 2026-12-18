@@ -54,10 +54,6 @@ service cloud.firestore {
       return data.get('roles', [data.get('role', 'family')]);
     }
 
-    function myRoles() {
-      return rolesOf(get(userPath(request.auth.uid)).data);
-    }
-
     // Perfis LIGADOS: os que a conta tem e não desativou. Só eles criam ou entram em círculos.
     function myEnabledRoles() {
       let data = get(userPath(request.auth.uid)).data;
@@ -614,7 +610,7 @@ service cloud.firestore {
       allow list: if signedIn() && can(resource.data.circleId, 'gerenciar-membros');
 
       allow create: if signedIn()
-        && code.matches('^ELDER-[A-Z0-9]{4}-[A-Z0-9]{4}$')
+        && (code.matches('^ELDER-[A-Z0-9]{5}-[A-Z0-9]{5}$') || code.matches('^ELDER-[A-Z0-9]{4}-[A-Z0-9]{4}$'))
         && can(request.resource.data.circleId, 'gerenciar-membros')
         && withinMyPermissions(request.resource.data.circleId, request.resource.data.permissions)
         && request.resource.data.createdBy == request.auth.uid

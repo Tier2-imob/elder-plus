@@ -1,6 +1,6 @@
 const MESSAGES: Record<string, string> = {
   'auth/email-already-in-use': 'Este e-mail já está em uso. Tente entrar ou use outro e-mail.',
-  'auth/weak-password': 'A senha é muito fraca. Use pelo menos 6 caracteres.',
+  'auth/weak-password': 'A senha é muito fraca. Use pelo menos 8 caracteres, sem ser uma senha comum.',
   'auth/invalid-email': 'E-mail inválido. Verifique e tente novamente.',
   'auth/invalid-credential': 'E-mail ou senha incorretos. Verifique e tente novamente.',
   'auth/user-not-found': 'Não encontramos uma conta com esse e-mail.',

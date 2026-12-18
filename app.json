@@ -17,7 +17,8 @@
         "foregroundImage": "./assets/images/android-icon-foreground.png"
       },
       "predictiveBackGestureEnabled": false,
-      "permissions": [
+      "allowBackup": false,
+      "blockedPermissions": [
         "android.permission.RECORD_AUDIO"
       ]
     },
@@ -49,7 +50,8 @@
           "iosUrlScheme": "com.googleusercontent.apps.PLACEHOLDER"
         }
       ],
-      "expo-sharing"
+      "expo-sharing",
+      "expo-secure-store"
     ],
     "experiments": {
       "typedRoutes": true,

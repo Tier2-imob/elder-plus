@@ -205,26 +205,4 @@ export function checkInviteUsable(invite: InviteDoc | null, now: Date = new Date
   return null
 }
 
-// Sem 0/O e 1/I/L, que se confundem ao ditar ou digitar.
-const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'
-const CODE_LENGTH = 8
-
-/**
- * Invite code like "ELDER-K7QM-3WZP" (31^8 ≈ 8.5e11 combinations). Math.random is enough here: the
- * threat is guessing codes by brute force, which the code space, the client lockout and the
- * manager's approval of every new member cover — not predicting another device's PRNG.
- */
-export function makeInviteCode(): string {
-  let raw = ''
-  for (let i = 0; i < CODE_LENGTH; i++) {
-    raw += CODE_ALPHABET[Math.floor(Math.random() * CODE_ALPHABET.length)]
-  }
-  return `ELDER-${raw.slice(0, 4)}-${raw.slice(4)}`
-}
-
-/** Normalize what the user typed ("elder k7qm3wzp", "K7QM-3WZP") to the stored code format. */
-export function normalizeInviteCode(input: string): string | null {
-  const raw = input.trim().toUpperCase().replace(/^ELDER/, '').replace(/[^A-Z0-9]/g, '')
-  if (raw.length !== CODE_LENGTH || [...raw].some((c) => !CODE_ALPHABET.includes(c))) return null
-  return `ELDER-${raw.slice(0, 4)}-${raw.slice(4)}`
-}
+export { makeInviteCode, normalizeInviteCode } from './invite-code'

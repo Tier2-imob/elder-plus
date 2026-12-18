@@ -1,3 +1,5 @@
+import { getRandomBytes } from 'expo-crypto'
+
 import { deleteAllDocuments } from './documents'
 import {
   arrayRemove,
@@ -311,9 +313,9 @@ export async function createInvite(input: {
 
   // A collision is astronomically unlikely, but writing over an existing code would be an update
   // (rejected by the rules), so pick a free one first.
-  let code = makeInviteCode()
+  let code = makeInviteCode(getRandomBytes)
   for (let attempt = 0; attempt < 3 && (await getDoc(inviteRef(code))).exists(); attempt++) {
-    code = makeInviteCode()
+    code = makeInviteCode(getRandomBytes)
   }
 
   const validityMs = CIRCLE_LIMITS.inviteValidityDays * 24 * 60 * 60 * 1000
