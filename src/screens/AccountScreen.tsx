@@ -4,6 +4,7 @@ import { Pressable, ScrollView, Switch, Text, View } from 'react-native'
 import { Avatar } from '@/components/Avatar'
 import type { AccountRole } from '@/components/types'
 import { roleInUse } from '@/services/profiles'
+import { useEmergencyTrigger } from '@/state/emergency-trigger'
 import { useColors, useTheme } from '@/theme/theme-context'
 
 const ROLE_LABELS: Record<AccountRole, string> = { elder: 'Idoso', family: 'Família' }
@@ -67,6 +68,41 @@ function ContrastRow() {
         onValueChange={setContrast}
         trackColor={{ false: colors.faint, true: colors.primary }}
         thumbColor={contrast ? colors.onPrimary : colors.surface}
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+      />
+    </Pressable>
+  )
+}
+
+/** Como o botão de emergência liga: segurando (padrão) ou com dois toques rápidos. */
+function EmergencyTriggerRow() {
+  const colors = useColors()
+  const { trigger, setTrigger } = useEmergencyTrigger()
+  const double = trigger === 'double'
+  const change = (on: boolean) => setTrigger(on ? 'double' : 'hold')
+  return (
+    <Pressable
+      accessibilityRole="switch"
+      accessibilityLabel="Emergência com dois toques rápidos"
+      accessibilityState={{ checked: double }}
+      onPress={() => change(!double)}
+      className="min-h-[72px] flex-row items-center gap-4 rounded-3xl border border-hairline bg-surface px-5 mb-3 active:opacity-70"
+    >
+      <View className="w-12 h-12 rounded-2xl items-center justify-center bg-primary/10">
+        <MaterialIcons name="touch-app" size={24} color={colors.heading} />
+      </View>
+      <View className="flex-1">
+        <Text className="font-hanken-extrabold text-heading text-[17px]">Emergência com dois toques</Text>
+        <Text className="font-hanken text-muted text-[14px]">
+          {double ? 'Ligado · toque duas vezes rápido no botão' : 'Desligado · segure o botão por 1,5 segundo'}
+        </Text>
+      </View>
+      <Switch
+        value={double}
+        onValueChange={change}
+        trackColor={{ false: colors.faint, true: colors.primary }}
+        thumbColor={double ? colors.onPrimary : colors.surface}
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
       />
@@ -170,6 +206,7 @@ export function AccountScreen({
           subtitle={categoriesSubtitle}
           onPress={onOpenCategories}
         />
+        <EmergencyTriggerRow />
         <ContrastRow />
 
         <Pressable

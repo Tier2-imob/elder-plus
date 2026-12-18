@@ -143,6 +143,14 @@ export const SEARCH_ENTRIES: SearchEntry[] = [
     target: { kind: 'route', path: '/account-emergency' },
   },
   {
+    id: 'toque-duplo',
+    title: 'Emergência com dois toques',
+    hint: 'Ligar com dois toques rápidos em vez de segurar (em Minha conta)',
+    icon: 'touch-app',
+    keywords: ['botao de emergencia', 'segurar', 'toque duplo', 'dois toques', 'acionar', 'ligar'],
+    target: { kind: 'route', path: '/account' },
+  },
+  {
     id: 'categorias',
     title: 'Minhas categorias',
     hint: 'Categorias das tarefas',

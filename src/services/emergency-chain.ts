@@ -20,3 +20,14 @@ export function afterCall(seconds: number, hasNext: boolean): AfterCall {
   if (!hasNext) return 'finish'
   return seconds < SHORT_CALL_SECONDS ? 'next' : 'ask'
 }
+
+/** Como o botão de emergência é acionado: segurando por um tempo ou com dois toques rápidos. */
+export type EmergencyTrigger = 'hold' | 'double'
+
+/** Intervalo máximo entre os dois toques para valer como toque duplo. */
+export const DOUBLE_TAP_MS = 500
+
+/** O toque de agora (`now`) completa um toque duplo com o anterior (`last`, ou `null` se não houve)? */
+export function isDoubleTap(last: number | null, now: number): boolean {
+  return last !== null && now - last >= 0 && now - last <= DOUBLE_TAP_MS
+}

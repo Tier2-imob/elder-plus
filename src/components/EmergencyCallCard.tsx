@@ -3,7 +3,8 @@ import { useRef, useState } from 'react'
 import { Alert, Pressable, Text, View } from 'react-native'
 
 import { callAndWait } from '../../modules/direct-call'
-import { afterCall } from '@/services/emergency-chain'
+import { afterCall, isDoubleTap } from '@/services/emergency-chain'
+import { useEmergencyTrigger } from '@/state/emergency-trigger'
 import { useColors } from '@/theme/theme-context'
 
 /** Quanto tempo o botão precisa ficar pressionado para ligar (evita ligar sem querer no bolso). */
@@ -40,6 +41,21 @@ export function EmergencyCallCard({ contacts }: { contacts: Contact[] }) {
   const [status, setStatus] = useState<string | undefined>(undefined)
   const [pressed, setPressed] = useState(false)
   const running = useRef(false)
+  const { trigger } = useEmergencyTrigger()
+  const lastTap = useRef<number | null>(null)
+  const double = trigger === 'double'
+
+  // Toque duplo: o primeiro toque só avisa; o segundo, logo em seguida, liga.
+  function handleTap() {
+    if (!double) return
+    const now = Date.now()
+    if (isDoubleTap(lastTap.current, now)) {
+      lastTap.current = null
+      void run()
+    } else {
+      lastTap.current = now
+    }
+  }
 
   async function run() {
     if (running.current || contacts.length === 0) return
@@ -87,9 +103,12 @@ export function EmergencyCallCard({ contacts }: { contacts: Contact[] }) {
     <View className="mb-7">
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="Emergência. Segure por um segundo e meio para ligar"
+        accessibilityLabel={
+          double ? 'Emergência. Toque duas vezes rápido para ligar' : 'Emergência. Segure por um segundo e meio para ligar'
+        }
         delayLongPress={HOLD_MS}
-        onLongPress={run}
+        onLongPress={double ? undefined : run}
+        onPress={handleTap}
         onPressIn={() => setPressed(true)}
         onPressOut={() => setPressed(false)}
         className="min-h-[76px] flex-row items-center gap-3 rounded-2xl px-5 py-3"
@@ -100,7 +119,7 @@ export function EmergencyCallCard({ contacts }: { contacts: Contact[] }) {
         <View className="flex-1">
           <Text className="font-hanken-extrabold text-onPrimary text-lg">Emergência</Text>
           <Text className="font-hanken text-onPrimary text-[14px]">
-            {status ?? 'Segure para ligar'}
+            {status ?? (double ? 'Toque duas vezes rápido para ligar' : 'Segure para ligar')}
           </Text>
         </View>
         <MaterialIcons name="call" size={26} color={colors.onPrimary} />

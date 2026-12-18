@@ -7,6 +7,7 @@ import { useEffect } from 'react'
 import { AccountProvider, useAccount } from '@/state/account-context'
 import { EmergencyContactsProvider } from '@/state/emergency-contacts-context'
 import { TaskCategoriesProvider } from '@/state/task-categories-context'
+import { EmergencyTriggerProvider } from '@/state/emergency-trigger'
 import { ThemeProvider, useColors, useTheme } from '@/theme/theme-context'
 import '../../global.css'
 
@@ -77,7 +78,9 @@ export default function RootLayout() {
       <AccountProvider>
         <TaskCategoriesProvider>
           <EmergencyContactsProvider>
-            <RootNavigator fontsReady={!!(fontsLoaded || fontError)} />
+            <EmergencyTriggerProvider>
+              <RootNavigator fontsReady={!!(fontsLoaded || fontError)} />
+            </EmergencyTriggerProvider>
           </EmergencyContactsProvider>
         </TaskCategoriesProvider>
       </AccountProvider>
