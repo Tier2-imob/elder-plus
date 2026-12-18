@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
+import { consumeCareRequest, useCareRequest } from '@/state/care-request'
 import { CircleSwitcher } from '@/components/care/CircleSwitcher'
 import { ScreenHeader } from '@/components/ScreenHeader'
 import {
@@ -27,7 +28,6 @@ import type {
   TaskCategory,
 } from '@/components/care/types'
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
-import { useState } from 'react'
 import { Pressable, ScrollView, Text, View } from 'react-native'
 import { useColors } from '@/theme/theme-context'
 
@@ -161,6 +161,23 @@ export function CareScreen({
   const [medicationForm, setMedicationForm] = useState<Medication | 'new' | null>(null)
   // Same for the health plan card form.
   const [cardForm, setCardForm] = useState<HealthCard | 'new' | null>(null)
+  // Pedido vindo da busca da tela Explorar: abre a aba e, se couber, o formulário. Só atende o que a
+  // pessoa pode fazer; o resto vira apenas "abrir a aba".
+  const [inviteRequest, setInviteRequest] = useState<number | undefined>(undefined)
+  const careRequest = useCareRequest()
+  const [handledRequest, setHandledRequest] = useState<number | null>(null)
+  if (careRequest && careRequest.id !== handledRequest) {
+    setHandledRequest(careRequest.id)
+    if (visibleTabs.some((t) => t.key === careRequest.tab)) setTab(careRequest.tab)
+    if (careRequest.action === 'nova-tarefa' && access.canEditRoutine) setNewTaskOpen(true)
+    if (careRequest.action === 'novo-medicamento' && access.canEditHealth) setMedicationForm('new')
+    if (careRequest.action === 'novo-cartao' && access.canEditHealth) setCardForm('new')
+    if (careRequest.action === 'convidar') setInviteRequest(careRequest.id)
+  }
+  const pendingRequestId = careRequest?.id
+  useEffect(() => {
+    if (pendingRequestId !== undefined) consumeCareRequest(pendingRequestId)
+  }, [pendingRequestId])
 
   return (
     <View className="flex-1 bg-page">
@@ -182,7 +199,10 @@ export function CareScreen({
                 key={key}
                 accessibilityRole="button"
                 accessibilityLabel={label}
-                onPress={() => setTab(key)}
+                onPress={() => {
+                  setTab(key)
+                  setInviteRequest(undefined)
+                }}
                 className="flex-1 items-center py-2.5 rounded-xl active:opacity-80"
                 style={{ backgroundColor: isActive ? colors.heading : 'transparent' }}
               >
@@ -277,7 +297,7 @@ export function CareScreen({
             documentsSlot={access.canSeeDocuments ? documentsSlot : undefined}
           />
         ) : (
-          <FamilyView circleName={circleName} members={circleMembers} management={familyManagement} self={familySelf} lifecycle={familyLifecycle} personInfo={personInfo} />
+          <FamilyView inviteRequest={inviteRequest} circleName={circleName} members={circleMembers} management={familyManagement} self={familySelf} lifecycle={familyLifecycle} personInfo={personInfo} />
         )}
       </ScrollView>
 

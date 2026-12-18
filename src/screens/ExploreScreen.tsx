@@ -3,12 +3,24 @@ import { EmergencyContactModal } from '@/components/EmergencyContactModal'
 import { EmergencyCallCard } from '@/components/EmergencyCallCard'
 import { EmergencyMissingCard } from '@/components/EmergencyMissingCard'
 import { ScreenHeader } from '@/components/ScreenHeader'
+import { SearchBox } from '@/components/SearchBox'
+import type { SearchCapabilities, SearchEntry } from '@/services/search'
 import { TaskCard } from '@/components/care/TaskCard'
 import type { FamilyMember, Task, TaskCategory } from '@/components/care/types'
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 import { useState } from 'react'
 import { Pressable, ScrollView, Text, View } from 'react-native'
 import { useColors } from '@/theme/theme-context'
+
+const NO_CAPABILITIES: SearchCapabilities = {
+  hasCircle: false,
+  seeRoutine: false,
+  editRoutine: false,
+  seeHealth: false,
+  editHealth: false,
+  seeDocuments: false,
+  manageMembers: false,
+}
 
 export function ExploreScreen({
   name,
@@ -32,6 +44,8 @@ export function ExploreScreen({
   emergencyMissing = false,
   emergencyContacts,
   onCreateEmergencyContact,
+  searchCapabilities = NO_CAPABILITIES,
+  onSearchSelect,
 }: {
   name?: string
   showNextTask?: boolean
@@ -60,6 +74,10 @@ export function ExploreScreen({
   emergencyContacts?: { name: string; phone: string }[]
   /** Registers the contact typed in the card's form. Rejects on failure. */
   onCreateEmergencyContact?: (fields: { name: string; phone: string; relation: string }) => Promise<void>
+  /** O que a pessoa pode usar (decide quais atalhos a busca mostra). */
+  searchCapabilities?: SearchCapabilities
+  /** A pessoa tocou num resultado da busca. */
+  onSearchSelect?: (entry: SearchEntry) => void
 }) {
   const colors = useColors()
   const [emergencyFormOpen, setEmergencyFormOpen] = useState(false)
@@ -86,25 +104,14 @@ export function ExploreScreen({
         }
       />
       <View className="px-6">
-        {/* Card de boas-vindas. A busca está reservada: ainda não faz nada e diz que vem em breve. */}
+        {/* Card de boas-vindas, com a busca de telas e ações. */}
         <View className="rounded-2xl bg-primary p-5 mb-7">
           <Text className="font-hanken-bold text-onPrimary text-lg mb-1">{greeting}</Text>
           <Text className="font-hanken text-onPrimary/70 text-sm leading-5 mb-4">
             O que você precisa encontrar hoje?
           </Text>
 
-          <View
-            accessible
-            accessibilityLabel="Busca. Disponível em breve."
-            accessibilityState={{ disabled: true }}
-            className="flex-row items-center gap-2.5 rounded-2xl bg-onPrimary/10 px-4 py-3.5"
-          >
-            <MaterialIcons name="search" size={20} color={colors.alpha(colors.onPrimary, 0.7)} />
-            <Text className="flex-1 font-hanken text-onPrimary/70 text-sm">Buscar…</Text>
-            <View className="rounded-full bg-onPrimary/15 px-2.5 py-1">
-              <Text className="font-hanken-bold text-onPrimary text-xs">Em breve</Text>
-            </View>
-          </View>
+          <SearchBox can={searchCapabilities} onSelect={(entry) => onSearchSelect?.(entry)} />
         </View>
 
         {/* Alerta: sem contato de emergência, o card vermelho vem logo abaixo do card de boas-vindas. */}

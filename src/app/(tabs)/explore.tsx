@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { useNearestTask } from '@/hooks/useNearestTask'
@@ -6,6 +7,8 @@ import { canEditCircleData, hasPermission, isAssignable } from '@/services/circl
 import { useAccount } from '@/state/account-context'
 import { useEmergencyContacts } from '@/state/emergency-contacts-context'
 import { toFamilyMember, useCircle } from '@/state/circle-context'
+import type { SearchCapabilities, SearchEntry } from '@/services/search'
+import { requestCare } from '@/state/care-request'
 
 export default function Explore() {
   const insets = useSafeAreaInsets()
@@ -22,6 +25,31 @@ export default function Explore() {
   } = useNearestTask(account?.uid)
   const { circle, circles, membership, members, circleLoadError, retryCircle } = useCircle()
   const emergency = useEmergencyContacts()
+  const router = useRouter()
+
+  // Quais atalhos a busca pode mostrar: o que a pessoa pode usar no círculo ativo.
+  const active = membership?.status === 'ativo'
+  const searchCapabilities: SearchCapabilities = {
+    hasCircle: !!circle && active,
+    seeRoutine: hasPermission(membership, 'ver-rotina'),
+    editRoutine: canEditCircleData(membership, circle, 'editar-rotina'),
+    seeHealth: hasPermission(membership, 'ver-saude'),
+    editHealth: canEditCircleData(membership, circle, 'editar-saude'),
+    seeDocuments: hasPermission(membership, 'ver-documentos'),
+    manageMembers: canEditCircleData(membership, circle, 'gerenciar-membros'),
+  }
+
+  function openSearchResult(entry: SearchEntry) {
+    const target = entry.target
+    if (target.kind === 'care') {
+      requestCare(target)
+      router.navigate('/care')
+    } else if (target.kind === 'tab') {
+      router.navigate(`/${target.key}` as never)
+    } else {
+      router.push(target.path)
+    }
+  }
 
   return (
     <ExploreScreen
@@ -44,6 +72,8 @@ export default function Explore() {
       emergencyMissing={!emergency.loading && emergency.contacts.length === 0}
       onCreateEmergencyContact={emergency.create}
       emergencyContacts={emergency.contacts}
+      searchCapabilities={searchCapabilities}
+      onSearchSelect={openSearchResult}
       connectionError={circleLoadError}
       onRetry={retryCircle}
       // Entrada de Documentos (Firebase Storage) oculta por ora: o Storage não

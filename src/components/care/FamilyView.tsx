@@ -361,6 +361,7 @@ export function FamilyView({
   self,
   lifecycle,
   personInfo,
+  inviteRequest,
 }: {
   circleName: string
   members: FamilyMember[]
@@ -369,11 +370,19 @@ export function FamilyView({
   self: FamilySelf
   lifecycle?: FamilyLifecycle
   personInfo?: FamilyPersonInfo
+  /** Muda a cada pedido da busca para abrir o convite (só vale com `management`). */
+  inviteRequest?: number
   /** The circle's mural de recados, shown under the person's card. */
 }) {
   const colors = useColors()
   const [personFormOpen, setPersonFormOpen] = useState(false)
   const [inviteOpen, setInviteOpen] = useState(false)
+  // Pedido da busca: abre o convite uma vez por pedido (o valor muda a cada busca).
+  const [seenInviteRequest, setSeenInviteRequest] = useState<number | undefined>(undefined)
+  if (inviteRequest !== seenInviteRequest) {
+    setSeenInviteRequest(inviteRequest)
+    if (inviteRequest !== undefined && management) setInviteOpen(true)
+  }
   const [editing, setEditing] = useState<FamilyMember | null>(null)
   // The row action in flight ("approve:<id>", "revoke:<code>"...), and the last action error.
   const [busy, setBusy] = useState<string | null>(null)
