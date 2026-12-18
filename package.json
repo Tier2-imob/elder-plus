@@ -7,6 +7,8 @@
     "@expo/vector-icons": "^15.0.2",
     "@noble/ciphers": "^2.5.0",
     "@react-native-async-storage/async-storage": "2.2.0",
+    "@react-native-firebase/app": "^27.2.0",
+    "@react-native-firebase/app-check": "^27.2.0",
     "@react-native-google-signin/google-signin": "^16.1.5",
     "expo": "~57.0.22",
     "expo-constants": "~57.0.18",

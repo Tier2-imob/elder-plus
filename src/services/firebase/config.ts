@@ -9,6 +9,8 @@ import { connectAuthEmulator, getAuth, initializeAuth, type Auth } from 'firebas
 import { connectFirestoreEmulator, getFirestore, type Firestore } from 'firebase/firestore'
 import { getStorage, type FirebaseStorage } from 'firebase/storage'
 
+import { startAppCheck } from './app-check'
+
 // Config comes only from the environment (.env locally, EAS environment variables in builds) —
 // never committed. Each var is read with a static `process.env.EXPO_PUBLIC_*` access because Expo
 // inlines only that exact form at build time (a dynamic process.env[name] would be undefined).
@@ -37,6 +39,9 @@ const firebaseConfig = {
 }
 
 const app: FirebaseApp = getApps().length ? getApp() : initializeApp(firebaseConfig)
+
+// App Check logo após criar o app, antes de qualquer pedido. Fora do emulador (que não o usa).
+if (!process.env.EXPO_PUBLIC_FIREBASE_EMULATOR_HOST) startAppCheck(app)
 
 // AsyncStorage-backed LOCAL persistence. `getReactNativePersistence` is the SDK's own factory:
 // it returns a real Persistence class/constructor that Auth's internals instantiate with `new`.
