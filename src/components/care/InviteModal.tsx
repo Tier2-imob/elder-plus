@@ -155,7 +155,7 @@ export function InviteModal({
                 <Text className="font-hanken-bold text-base text-onPrimary">Compartilhar convite</Text>
               </Pressable>
               <View className="w-full">
-                <CancelButton label="Concluído" onPress={onClose} />
+                <CancelButton label="Concluído" minHeight={56} onPress={onClose} />
               </View>
             </View>
           ) : (
