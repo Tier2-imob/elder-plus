@@ -128,6 +128,9 @@ export async function signInWithGoogle(
   } catch (error) {
     if (error instanceof TimeoutError) throw error
     if (isErrorWithCode(error)) {
+      // Só em desenvolvimento (em produção o console é silenciado): mostra o código nativo, que a mensagem
+      // genérica esconde. Ex.: "10" (DEVELOPER_ERROR) = SHA-1 da build não cadastrado no Firebase.
+      if (__DEV__) console.warn('[google-signin] código nativo:', error.code, '-', error.message)
       if (error.code === statusCodes.SIGN_IN_CANCELLED) {
         throw errorWithCode('app/google-cancelled', 'google-cancelled')
       }
@@ -140,6 +143,7 @@ export async function signInWithGoogle(
   }
 
   if (!idToken) {
+    if (__DEV__) console.warn('[google-signin] o Google não devolveu o idToken (webClientId incorreto?)')
     throw errorWithCode('app/google-signin-failed', 'missing-id-token')
   }
 
