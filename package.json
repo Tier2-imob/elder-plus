@@ -11,6 +11,7 @@
     "@react-native-firebase/app-check": "^27.2.0",
     "@react-native-google-signin/google-signin": "^16.1.5",
     "expo": "~57.0.22",
+    "expo-clipboard": "~57.0.2",
     "expo-constants": "~57.0.18",
     "expo-crypto": "~57.0.4",
     "expo-dev-client": "~57.0.22",

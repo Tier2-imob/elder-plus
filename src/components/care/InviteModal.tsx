@@ -87,6 +87,8 @@ export function InviteModal({
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | undefined>(undefined)
   const [created, setCreated] = useState<{ code: string; expiresAt: Date } | null>(null)
+  // 'copied': copiou; 'failed': este app ainda não tem o módulo de área de transferência (build antiga).
+  const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle')
 
   function pickRole(next: CircleRole) {
     setRole(next)
@@ -103,6 +105,19 @@ export function InviteModal({
       setError(e instanceof Error ? e.message : 'Não foi possível gerar o convite.')
     } finally {
       setSubmitting(false)
+    }
+  }
+
+  // Toque no código copia só o código (sem o texto do convite), para colar onde a pessoa preferir.
+  async function copyCode() {
+    if (!created) return
+    try {
+      // Import tardio: numa build sem o módulo nativo a falha fica aqui, sem derrubar o app ao abrir.
+      const Clipboard = await import('expo-clipboard')
+      await Clipboard.setStringAsync(created.code)
+      setCopyState('copied')
+    } catch {
+      setCopyState('failed')
     }
   }
 
@@ -132,16 +147,30 @@ export function InviteModal({
                 Envie o código para a pessoa. Ela digita em Cuidados → &quot;Tenho um convite&quot;, e você aprova a entrada
                 dela aqui na aba Família.
               </Text>
-              <View
-                accessible
-                accessibilityLabel={`Código do convite: ${created.code.split('').join(' ')}`}
-                className="w-full items-center py-4 rounded-2xl mb-2"
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`Código do convite: ${created.code.split('').join(' ')}. Toque para copiar`}
+                onPress={() => void copyCode()}
+                className="w-full flex-row items-center justify-center gap-3 py-4 rounded-2xl mb-2 active:opacity-70"
                 style={{ backgroundColor: colors.tint(0.06) }}
               >
-                <Text selectable className="font-hanken-extrabold text-heading text-[26px] tracking-widest">
-                  {created.code}
-                </Text>
-              </View>
+                <Text className="font-hanken-extrabold text-heading text-[26px] tracking-widest">{created.code}</Text>
+                <MaterialIcons
+                  name={copyState === 'copied' ? 'check' : 'content-copy'}
+                  size={22}
+                  color={colors.heading}
+                />
+              </Pressable>
+              <Text
+                accessibilityLiveRegion="polite"
+                className={`font-hanken-medium text-sm mb-1 ${copyState === 'failed' ? 'text-terracottaDark' : 'text-muted'}`}
+              >
+                {copyState === 'copied'
+                  ? 'Código copiado'
+                  : copyState === 'failed'
+                    ? 'Não foi possível copiar nesta versão do app. Use Compartilhar convite.'
+                    : 'Toque no código para copiar'}
+              </Text>
               <Text className="font-hanken text-muted text-sm mb-5">
                 Válido até {formatDay(created.expiresAt)} · uso único
               </Text>
