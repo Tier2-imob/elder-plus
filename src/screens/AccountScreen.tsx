@@ -2,6 +2,7 @@ import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 import { Pressable, ScrollView, Switch, Text, View } from 'react-native'
 
 import { Avatar } from '@/components/Avatar'
+import { Card } from '@/components/Card'
 import type { AccountRole } from '@/components/types'
 import { roleInUse } from '@/services/profiles'
 import { useEmergencyTrigger } from '@/state/emergency-trigger'
@@ -22,12 +23,7 @@ function SettingsRow({
 }) {
   const colors = useColors()
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`${title}. ${subtitle}`}
-      onPress={onPress}
-      className="min-h-[72px] flex-row items-center gap-4 rounded-3xl border border-hairline bg-surface px-5 mb-3 active:opacity-70"
-    >
+    <Card accessibilityLabel={`${title}. ${subtitle}`} onPress={onPress} className="flex-row items-center gap-4">
       <View className="w-12 h-12 rounded-2xl items-center justify-center bg-primary/10">
         <MaterialIcons name={icon} size={24} color={colors.heading} />
       </View>
@@ -38,7 +34,7 @@ function SettingsRow({
         </Text>
       </View>
       <MaterialIcons name="chevron-right" size={24} color={colors.muted} />
-    </Pressable>
+    </Card>
   )
 }
 
@@ -47,12 +43,12 @@ function ContrastRow() {
   const colors = useColors()
   const { contrast, setContrast } = useTheme()
   return (
-    <Pressable
+    <Card
       accessibilityRole="switch"
       accessibilityLabel="Modo escuro de alto contraste"
       accessibilityState={{ checked: contrast }}
       onPress={() => setContrast(!contrast)}
-      className="min-h-[72px] flex-row items-center gap-4 rounded-3xl border border-hairline bg-surface px-5 mb-3 active:opacity-70"
+      className="flex-row items-center gap-4"
     >
       <View className="w-12 h-12 rounded-2xl items-center justify-center bg-primary/10">
         <MaterialIcons name="contrast" size={24} color={colors.heading} />
@@ -71,7 +67,7 @@ function ContrastRow() {
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
       />
-    </Pressable>
+    </Card>
   )
 }
 
@@ -82,12 +78,12 @@ function EmergencyTriggerRow() {
   const double = trigger === 'double'
   const change = (on: boolean) => setTrigger(on ? 'double' : 'hold')
   return (
-    <Pressable
+    <Card
       accessibilityRole="switch"
       accessibilityLabel="Emergência com dois toques rápidos"
       accessibilityState={{ checked: double }}
       onPress={() => change(!double)}
-      className="min-h-[72px] flex-row items-center gap-4 rounded-3xl border border-hairline bg-surface px-5 mb-3 active:opacity-70"
+      className="flex-row items-center gap-4"
     >
       <View className="w-12 h-12 rounded-2xl items-center justify-center bg-primary/10">
         <MaterialIcons name="touch-app" size={24} color={colors.heading} />
@@ -106,7 +102,7 @@ function EmergencyTriggerRow() {
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
       />
-    </Pressable>
+    </Card>
   )
 }
 

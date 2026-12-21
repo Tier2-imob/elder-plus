@@ -1,5 +1,5 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import { ActivityIndicator, Linking, Pressable, Text, TextInput, View } from 'react-native'
 
 import { ageFromBirthDate, formatBirthDate, formatPhone } from '@/services/person-data'
@@ -15,8 +15,8 @@ import {
   type InviteSummary,
   type PermissionKey,
 } from './types'
-import { softEdge } from './TaskPickers'
-import { useColors, useTheme } from '@/theme/theme-context'
+import { Card, Pill, useInnerStyle } from '@/components/Card'
+import { useColors } from '@/theme/theme-context'
 
 /** Everything the Família tab needs to manage the circle (present only for managers). */
 export type FamilyManagement = {
@@ -306,31 +306,6 @@ function SelfSection({ self }: { self: FamilySelf }) {
   )
 }
 
-/**
- * O cartão padrão da aba Família: mesmo raio, respiro, fundo e borda em todos (pessoa assistida, pedidos,
- * membros, convites, "Você neste círculo", encerramento), no estilo das pills de categoria. Não crie
- * cartões soltos nesta tela: use este, para a aparência não divergir.
- */
-function Card({ children }: { children: ReactNode }) {
-  const colors = useColors()
-  const { contrast } = useTheme()
-  return (
-    <View
-      className="rounded-3xl p-5 mb-4"
-      style={{ backgroundColor: colors.tint(0.06), borderWidth: 1.4, borderColor: softEdge(colors, contrast) }}
-    >
-      {children}
-    </View>
-  )
-}
-
-/** Fundo e borda das peças pequenas dentro de um cartão (avatar, selo, permissão): destacam-se do fundo dele. */
-function useInnerStyle() {
-  const colors = useColors()
-  const { contrast } = useTheme()
-  return { backgroundColor: colors.surface, borderWidth: 1.2, borderColor: softEdge(colors, contrast) } as const
-}
-
 function SectionTitle({ children }: { children: string }) {
   return (
     <Text accessibilityRole="header" className="font-hanken-bold text-heading text-2xl mb-3 mt-2">
@@ -598,9 +573,7 @@ export function FamilyView({
                 <View className="flex-row flex-wrap items-center gap-2">
                   <Text className="font-hanken-extrabold text-heading text-[17px]">{member.name}</Text>
                   {member.isSelf ? (
-                    <View className="px-2 py-0.5 rounded-full" style={inner}>
-                      <Text className="font-hanken-bold text-heading text-xs">Você</Text>
-                    </View>
+                    <Pill label="Você" inner />
                   ) : null}
                 </View>
                 <Text className="font-hanken text-muted text-[15px]">{member.role}</Text>
@@ -627,11 +600,7 @@ export function FamilyView({
               {member.permissions
                 .filter((permission) => permission !== 'emergencia')
                 .map((permission) => (
-                <View key={permission} className="px-2.5 py-1 rounded-full" style={inner}>
-                  <Text className="font-hanken-bold text-xs" style={{ color: colors.heading }}>
-                    {PERMISSION_LABELS[permission]}
-                  </Text>
-                </View>
+                <Pill key={permission} label={PERMISSION_LABELS[permission]} inner />
               ))}
             </View>
           </Card>

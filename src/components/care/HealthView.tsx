@@ -2,6 +2,7 @@ import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 import type { ReactNode } from 'react'
 import { Pressable, Text, View } from 'react-native'
 
+import { Card } from '@/components/Card'
 import { groupMedications } from '@/services/medication-groups'
 import { describeSchedule, formatAmount } from '@/services/posology'
 import { dayLabel } from '@/services/week'
@@ -96,7 +97,7 @@ function MedicationCard({
   const daysLeft = medication.dailyUnits > 0 ? Math.floor(medication.stock / medication.dailyUnits) : null
 
   return (
-    <View className="rounded-3xl border border-hairline bg-surface p-5 mb-4">
+    <Card>
       <View className="flex-row items-center justify-between mb-2">
         <Text className="font-hanken-extrabold text-heading text-[17px] leading-6 flex-1 mr-3">
           {medication.name}
@@ -240,7 +241,7 @@ function MedicationCard({
           ))}
         </View>
       ) : null}
-    </View>
+    </Card>
   )
 }
 
@@ -366,7 +367,7 @@ export function HealthView({
       {medicationsLoading && medications.length === 0 ? (
         <Text className="font-hanken text-muted text-sm px-1 py-4">Carregando medicamentos…</Text>
       ) : medications.length === 0 ? (
-        <View className="flex-row items-center gap-3.5 p-3.5 rounded-2xl border border-hairline bg-surface">
+        <Card className="flex-row items-center gap-3.5">
           <View className="w-[46px] h-[46px] rounded-2xl items-center justify-center bg-primary/10">
             <MaterialIcons name="medication" size={22} color={colors.heading} />
           </View>
@@ -375,7 +376,7 @@ export function HealthView({
               ? 'Nenhum medicamento cadastrado.'
               : 'Nenhum medicamento cadastrado. Adicione para registrar as doses e acompanhar o estoque.'}
           </Text>
-        </View>
+        </Card>
       ) : (
         // The order the client asked for: what is to be taken today, then what is running out, then the rest.
         (() => {

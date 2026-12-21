@@ -1,3 +1,4 @@
+import { Card } from '@/components/Card'
 import { ConnectionErrorCard } from '@/components/ConnectionErrorCard'
 import { EmergencyContactModal } from '@/components/EmergencyContactModal'
 import { EmergencyCallCard } from '@/components/EmergencyCallCard'
@@ -124,14 +125,14 @@ export function ExploreScreen({
           <View className={!taskLoading && nearestTask ? 'mb-3' : 'mb-7'}>
             <Text className="font-hanken-bold text-heading text-3xl mb-2">Próxima tarefa</Text>
             {taskLoading ? (
-              <View className="flex-row items-center gap-3.5 p-3.5 rounded-2xl bg-surface">
+              <Card className="flex-row items-center gap-3.5">
                 <View className="w-[46px] h-[46px] rounded-2xl items-center justify-center bg-primary/10">
                   <MaterialIcons name="schedule" size={22} color={colors.heading} />
                 </View>
                 <View className="flex-1">
                   <Text className="font-hanken text-muted text-[13px]">Carregando…</Text>
                 </View>
-              </View>
+              </Card>
             ) : nearestTask ? (
               // Mesmo card da tela Cuidados (formato e ações: concluir, adiar, atribuir).
               <>
@@ -163,14 +164,14 @@ export function ExploreScreen({
               />
               </>
             ) : (
-              <View className="flex-row items-center gap-3.5 p-3.5 rounded-2xl bg-surface">
+              <Card className="flex-row items-center gap-3.5">
                 <View className="w-[46px] h-[46px] rounded-2xl items-center justify-center bg-primary/10">
                   <MaterialIcons name="event-available" size={22} color={colors.heading} />
                 </View>
                 <View className="flex-1">
                   <Text className="font-hanken text-muted text-[13px]">Nenhuma tarefa pendente</Text>
                 </View>
-              </View>
+              </Card>
             )}
           </View>
         ) : null}

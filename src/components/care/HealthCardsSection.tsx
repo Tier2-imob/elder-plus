@@ -2,6 +2,8 @@ import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 import { useEffect, useRef, useState } from 'react'
 import { Pressable, ScrollView, Text, View, type LayoutChangeEvent } from 'react-native'
 
+import { useCardStyle } from '@/components/Card'
+
 import type { HealthCard } from './types'
 import { useColors } from '@/theme/theme-context'
 
@@ -33,6 +35,7 @@ export function HealthCardsSection({
   readOnly?: boolean
 }) {
   const colors = useColors()
+  const cardStyle = useCardStyle()
   const scroll = useRef<ScrollView>(null)
   const [width, setWidth] = useState(0)
   // Where the first registered card sits: after the add card, or at the start for a viewer without it.
@@ -155,8 +158,8 @@ export function HealthCardsSection({
 
           {readOnly && !hasCards ? (
             <View
-              className="rounded-3xl border border-hairline bg-surface items-center justify-center px-6"
-              style={{ width: cardWidth, height: CARD_HEIGHT }}
+              className="rounded-3xl items-center justify-center px-6"
+              style={{ ...cardStyle, width: cardWidth, height: CARD_HEIGHT }}
             >
               <MaterialIcons name="health-and-safety" size={28} color={colors.heading} />
               <Text className="font-hanken text-muted text-[14px] text-center mt-2">

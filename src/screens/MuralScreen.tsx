@@ -3,6 +3,7 @@ import { useRouter } from 'expo-router'
 import { useEffect, useState } from 'react'
 import { ActivityIndicator, BackHandler, Pressable, Text, View } from 'react-native'
 
+import { Card } from '@/components/Card'
 import { ChatList } from '@/components/mural/ChatList'
 import { ChatView } from '@/components/mural/ChatView'
 import { ScreenHeader } from '@/components/ScreenHeader'
@@ -66,7 +67,7 @@ export function MuralScreen({ topInset, bottomInset }: { topInset: number; botto
               Não foi possível carregar seus círculos. Verifique sua conexão e tente de novo.
             </Text>
           ) : (
-            <View className="items-center rounded-3xl px-6 py-8 mt-4" style={{ backgroundColor: colors.tint(0.07) }}>
+            <Card className="items-center mt-4">
               <MaterialIcons name="forum" size={36} color={colors.heading} />
               <Text className="font-hanken-bold text-heading text-[17px] text-center mt-3">
                 Você ainda não está em nenhum círculo
@@ -83,7 +84,7 @@ export function MuralScreen({ topInset, bottomInset }: { topInset: number; botto
                 <MaterialIcons name="medical-services" size={18} color={colors.onPrimary} />
                 <Text className="font-hanken-bold text-base text-onPrimary">Ir para Cuidados</Text>
               </Pressable>
-            </View>
+            </Card>
           )}
         </View>
       )}

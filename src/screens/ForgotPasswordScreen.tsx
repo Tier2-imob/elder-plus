@@ -1,3 +1,4 @@
+import { Card } from '@/components/Card'
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 import { useState } from 'react'
 import {
@@ -86,7 +87,7 @@ export function ForgotPasswordScreen({
                 criar uma nova senha. Ele costuma chegar em instantes.
               </Text>
 
-              <View className="rounded-3xl border border-hairline bg-surface p-5 gap-3">
+              <Card className="gap-3">
                 {[
                   { icon: 'schedule' as const, text: 'O link vale por 1 hora e só pode ser usado uma vez.' },
                   { icon: 'report-gmailerrorred' as const, text: 'Não encontrou? Olhe também a caixa de spam ou lixo eletrônico.' },
@@ -97,7 +98,7 @@ export function ForgotPasswordScreen({
                     <Text className="flex-1 font-hanken text-ink text-base leading-6">{item.text}</Text>
                   </View>
                 ))}
-              </View>
+              </Card>
 
               {errorMessage ? (
                 <Text

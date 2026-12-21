@@ -3,6 +3,7 @@ import { Image } from 'expo-image'
 import { useEffect, useState } from 'react'
 import { ActivityIndicator, Alert, Pressable, Text, View } from 'react-native'
 
+import { useCardStyle } from '@/components/Card'
 import { clearDocumentCache, saveToCache } from '@/services/document-files'
 import {
   DOCUMENT_CATEGORIES,
@@ -49,6 +50,7 @@ export function DocumentsSection({
   onRemove: (docId: string) => Promise<void>
 }) {
   const colors = useColors()
+  const cardStyle = useCardStyle()
   const [filter, setFilter] = useState<DocumentCategory | 'todos'>('todos')
   const [form, setForm] = useState<'new' | DocumentDoc | null>(null)
   const [opening, setOpening] = useState<string | null>(null)
@@ -128,12 +130,12 @@ export function DocumentsSection({
       ) : (
         <View className="gap-3">
           {shown.map((d) => (
-            <View key={d.id} className="flex-row items-stretch rounded-3xl border border-hairline bg-surface overflow-hidden">
+            <View key={d.id} className="flex-row items-stretch rounded-3xl overflow-hidden" style={cardStyle}>
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={`Abrir ${d.title}. ${DOCUMENT_CATEGORY_LABELS[d.category]}`}
                 onPress={() => void open(d)}
-                className="flex-1 min-h-[72px] flex-row items-center gap-4 px-4 py-3 active:opacity-70"
+                className="flex-1 flex-row items-center gap-4 p-5 active:opacity-70"
               >
                 <View className="w-12 h-12 rounded-2xl items-center justify-center bg-primary/10">
                   {opening === d.id ? (

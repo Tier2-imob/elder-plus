@@ -2,6 +2,7 @@ import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 import { useState } from 'react'
 import { Pressable, ScrollView, Text, View } from 'react-native'
 
+import { Card } from '@/components/Card'
 import { AccountSubHeader } from '@/components/AccountSubHeader'
 import { CategoryModal } from '@/components/care/CategoryModal'
 import { useColors } from '@/theme/theme-context'
@@ -42,11 +43,7 @@ export function AccountCategoriesScreen({
           <Text className="font-hanken text-muted text-[15px] mb-4">Você ainda não criou nenhuma categoria.</Text>
         ) : (
           categories.map((category) => (
-            <View
-              key={category.id}
-              className="flex-row items-center gap-3 rounded-2xl border border-hairline bg-surface px-4 mb-2"
-              style={{ minHeight: 60 }}
-            >
+            <Card key={category.id} className="flex-row items-center gap-3">
               <View className="w-4 h-4 rounded-full" style={{ backgroundColor: colors.legible(category.color) }} />
               <Text className="flex-1 font-hanken-bold text-heading text-[16px]" numberOfLines={1}>
                 {category.label}
@@ -60,7 +57,7 @@ export function AccountCategoriesScreen({
               >
                 <MaterialIcons name="edit" size={20} color={colors.heading} />
               </Pressable>
-            </View>
+            </Card>
           ))
         )}
 
