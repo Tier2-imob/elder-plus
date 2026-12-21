@@ -258,10 +258,10 @@ export function DocumentModal({
               accessibilityLabel={confirmDelete ? 'Confirmar exclusão' : 'Excluir documento'}
               disabled={submitting}
               onPress={handleDelete}
-              className="items-center py-3 mt-3 rounded-2xl active:opacity-70"
+              className="min-h-[52px] px-4 items-center justify-center mt-3 rounded-2xl active:opacity-70"
               style={{ backgroundColor: colors.dangerTint(0.08) }}
             >
-              <Text className="font-hanken-bold text-sm" style={{ color: colors.danger }}>
+              <Text className="font-hanken-bold text-base text-center" style={{ color: colors.danger }}>
                 {confirmDelete ? 'Toque de novo para confirmar a exclusão' : 'Excluir documento'}
               </Text>
             </Pressable>
