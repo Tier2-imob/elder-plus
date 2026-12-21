@@ -147,10 +147,10 @@ export function AuthLoginScreen({
           accessibilityLabel="Continuar com Google"
           disabled={submitting}
           onPress={onGoogle}
-          className="min-h-[56px] rounded-2xl flex-row items-center justify-center gap-2.5 border border-hairline bg-surface active:opacity-70"
+          className="min-h-[56px] rounded-2xl flex-row items-center justify-center gap-2.5 bg-primary active:opacity-90"
         >
-          <MaterialIcons name="account-circle" size={20} color={colors.heading} />
-          <Text className="font-hanken-bold text-heading text-base">Continuar com Google</Text>
+          <MaterialIcons name="account-circle" size={20} color={colors.onPrimary} />
+          <Text className="font-hanken-bold text-onPrimary text-base">Continuar com Google</Text>
         </Pressable>
       </View>
     </View>
