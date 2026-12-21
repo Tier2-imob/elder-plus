@@ -1,6 +1,7 @@
 import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { useMemo, useRef, useState } from "react";
-import { ActivityIndicator, Pressable, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { PasswordInput } from "@/components/PasswordInput";
 import { checkOptionalContact } from "@/services/emergency-contacts";
@@ -40,6 +41,7 @@ export function SignupScreen({
   errorMessage?: string;
 }) {
   const colors = useColors()
+  const bottomInset = useSafeAreaInsets().bottom;
   const context = ROLE_CONTEXT[role];
   const isNavy = context.tone === "navy";
   const [name, setName] = useState("");
@@ -52,6 +54,8 @@ export function SignupScreen({
   // A field shows its error once the user leaves it, or after a submit attempt (covers untouched fields).
   const [touched, setTouched] = useState({ name: false, email: false, password: false });
   const [attempted, setAttempted] = useState(false);
+  // "Continuar com Google" only needs the terms (and the contact, if filled in): it must not reveal the e-mail/password errors.
+  const [googleAttempted, setGoogleAttempted] = useState(false);
   const emailRef = useRef<TextInput>(null);
   const passwordRef = useRef<TextInput>(null);
   const errors = useMemo(() => {
@@ -89,13 +93,14 @@ export function SignupScreen({
   const nameError = visibleError("name");
   const emailError = visibleError("email");
   const passwordError = visibleError("password");
-  const termsError = attempted ? errors.terms : undefined;
+  const termsError = attempted || googleAttempted ? errors.terms : undefined;
+  const showEmergencyError = attempted || googleAttempted;
 
   // "Continuar com Google" also creates the account, so it needs the same explicit consent.
   function handleGoogle() {
     if (submitting) return;
     if (!accepted || emergencyError) {
-      setAttempted(true);
+      setGoogleAttempted(true);
       return;
     }
     onGoogle({ acceptedTerms: true, emergencyContact });
@@ -110,7 +115,14 @@ export function SignupScreen({
 
   return (
     <View className="flex-1 bg-page w-full h-full">
-      <View className="px-6" style={{ paddingTop: topInset + 16 }}>
+      {/* Rolável: com os erros de validação o formulário cresce e os campos de baixo ficariam inalcançáveis. */}
+      <ScrollView
+        className="flex-1"
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ flexGrow: 1, paddingTop: topInset + 16, paddingBottom: bottomInset + 28 }}
+      >
+      <View className="px-6">
         <View className="flex-row items-center justify-between mb-7">
           <Pressable
             accessibilityRole="button"
@@ -224,15 +236,15 @@ export function SignupScreen({
           keyboardType="phone-pad"
           returnKeyType="done"
           accessibilityLabel="Telefone do contato de emergência, com DDD (opcional)"
-          accessibilityHint={attempted ? emergencyError : undefined}
-          className={`min-h-[56px] rounded-2xl border-[1.6px] ${attempted && emergencyError ? "border-terracotta" : "border-hairline"} bg-field px-4 font-hanken-medium text-[15.5px] text-ink mt-2`}
+          accessibilityHint={showEmergencyError ? emergencyError : undefined}
+          className={`min-h-[56px] rounded-2xl border-[1.6px] ${showEmergencyError && emergencyError ? "border-terracotta" : "border-hairline"} bg-field px-4 font-hanken-medium text-[15.5px] text-ink mt-2`}
         />
-        {attempted && emergencyError ? (
+        {showEmergencyError && emergencyError ? (
           <Text className="font-hanken-medium text-terracottaDark text-xs mt-2">{emergencyError}</Text>
         ) : null}
       </View>
 
-      <View className="px-6 pb-7 mt-auto">
+      <View className="px-6 pt-6 mt-auto">
         {errorMessage ? (
           <Text className="font-hanken-medium text-terracottaDark text-[13px] text-center mb-3">{errorMessage}</Text>
         ) : null}
@@ -266,10 +278,10 @@ export function SignupScreen({
           accessibilityHint={accepted ? undefined : "Aceite os Termos de Uso e a Política de Privacidade antes"}
           disabled={submitting}
           onPress={handleGoogle}
-          className="min-h-[56px] rounded-2xl flex-row items-center justify-center gap-2.5 border border-hairline bg-surface active:opacity-70"
+          className="min-h-[56px] rounded-2xl flex-row items-center justify-center gap-2.5 bg-primary active:opacity-90"
         >
-          <MaterialIcons name="account-circle" size={20} color={colors.heading} />
-          <Text className="font-hanken-bold text-heading text-base">Continuar com Google</Text>
+          <MaterialIcons name="account-circle" size={20} color={colors.onPrimary} />
+          <Text className="font-hanken-bold text-onPrimary text-base">Continuar com Google</Text>
         </Pressable>
 
         <Pressable
@@ -295,6 +307,7 @@ export function SignupScreen({
           <Text className="font-hanken-medium text-terracottaDark text-xs mt-2 px-1">{termsError}</Text>
         ) : null}
       </View>
+      </ScrollView>
     </View>
   );
 }
