@@ -1,4 +1,5 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
+import { requireOptionalNativeModule } from 'expo'
 import { useState } from 'react'
 import {
   ActivityIndicator,
@@ -111,8 +112,12 @@ export function InviteModal({
   // Toque no código copia só o código (sem o texto do convite), para colar onde a pessoa preferir.
   async function copyCode() {
     if (!created) return
+    // Build sem o módulo nativo: avisa sem tentar carregar (carregar estoura um erro vermelho no desenvolvimento).
+    if (!requireOptionalNativeModule('ExpoClipboard')) {
+      setCopyState('failed')
+      return
+    }
     try {
-      // Import tardio: numa build sem o módulo nativo a falha fica aqui, sem derrubar o app ao abrir.
       const Clipboard = await import('expo-clipboard')
       await Clipboard.setStringAsync(created.code)
       setCopyState('copied')
