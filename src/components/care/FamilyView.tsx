@@ -311,24 +311,21 @@ function SelfSection({ self }: { self: FamilySelf }) {
  * membros, convites, "Você neste círculo", encerramento), no estilo das pills de categoria. Não crie
  * cartões soltos nesta tela: use este, para a aparência não divergir.
  */
-function Card({ children }: { children: ReactNode }) {
+function Card({ children, soft = false }: { children: ReactNode; soft?: boolean }) {
   const colors = useColors()
   const { contrast } = useTheme()
   return (
     <View
       className="rounded-3xl p-5 mb-4"
-      style={{ backgroundColor: colors.tint(0.06), borderWidth: 1.4, borderColor: softEdge(colors, contrast) }}
+      style={{
+        backgroundColor: soft ? colors.tint(0.05) : colors.surface,
+        borderWidth: 1.4,
+        borderColor: softEdge(colors, contrast),
+      }}
     >
       {children}
     </View>
   )
-}
-
-/** Fundo e borda das peças pequenas dentro de um cartão (avatar, selo, permissão): destacam-se do fundo dele. */
-function useInnerStyle() {
-  const colors = useColors()
-  const { contrast } = useTheme()
-  return { backgroundColor: colors.surface, borderWidth: 1.2, borderColor: softEdge(colors, contrast) } as const
 }
 
 function SectionTitle({ children }: { children: string }) {
@@ -357,9 +354,8 @@ function SmallAction({
   const style = {
     primary: { bg: colors.heading, fg: colors.onPrimary },
     danger: { bg: colors.dangerTint(0.10), fg: colors.danger },
-    neutral: { bg: colors.surface, fg: colors.heading },
+    neutral: { bg: colors.tint(0.06), fg: colors.heading },
   }[tone]
-  const inner = useInnerStyle()
   return (
     <Pressable
       accessibilityRole="button"
@@ -368,7 +364,7 @@ function SmallAction({
       disabled={busy}
       onPress={onPress}
       className="min-h-[48px] px-4 rounded-2xl items-center justify-center active:opacity-70"
-      style={tone === 'neutral' ? inner : { backgroundColor: style.bg }}
+      style={{ backgroundColor: style.bg }}
     >
       {busy ? (
         <ActivityIndicator size="small" color={style.fg} />
@@ -429,12 +425,11 @@ export function FamilyView({
   }
 
   const ordered = members
-  const inner = useInnerStyle()
 
   return (
     <View>
       {/* A pessoa assistida: nome, nascimento, telefone e "Editar dados" */}
-      <Card>
+      <Card soft>
         <View className="flex-row items-center gap-3">
           <MaterialIcons name="diversity-3" size={24} color={colors.heading} />
           <View className="flex-1">
@@ -586,7 +581,10 @@ export function FamilyView({
         return (
           <Card key={member.id}>
             <View className="flex-row items-center gap-3.5 mb-3">
-              <View className="w-12 h-12 rounded-full items-center justify-center" style={inner}>
+              <View
+                className="w-12 h-12 rounded-full items-center justify-center"
+                style={{ backgroundColor: colors.tint(0.08) }}
+              >
                 <Text
                   className="font-hanken-extrabold text-sm"
                   style={{ color: colors.heading }}
@@ -598,7 +596,7 @@ export function FamilyView({
                 <View className="flex-row flex-wrap items-center gap-2">
                   <Text className="font-hanken-extrabold text-heading text-[17px]">{member.name}</Text>
                   {member.isSelf ? (
-                    <View className="px-2 py-0.5 rounded-full" style={inner}>
+                    <View className="px-2 py-0.5 rounded-full bg-primary/10">
                       <Text className="font-hanken-bold text-heading text-xs">Você</Text>
                     </View>
                   ) : null}
@@ -627,7 +625,11 @@ export function FamilyView({
               {member.permissions
                 .filter((permission) => permission !== 'emergencia')
                 .map((permission) => (
-                <View key={permission} className="px-2.5 py-1 rounded-full" style={inner}>
+                <View
+                  key={permission}
+                  className="px-2.5 py-1 rounded-full"
+                  style={{ backgroundColor: colors.tint(0.08) }}
+                >
                   <Text className="font-hanken-bold text-xs" style={{ color: colors.heading }}>
                     {PERMISSION_LABELS[permission]}
                   </Text>
