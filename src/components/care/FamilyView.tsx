@@ -1,5 +1,5 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { ActivityIndicator, Linking, Pressable, Text, TextInput, View } from 'react-native'
 
 import { ageFromBirthDate, formatBirthDate, formatPhone } from '@/services/person-data'
@@ -15,7 +15,8 @@ import {
   type InviteSummary,
   type PermissionKey,
 } from './types'
-import { useColors } from '@/theme/theme-context'
+import { softEdge } from './TaskPickers'
+import { useColors, useTheme } from '@/theme/theme-context'
 
 /** Everything the Família tab needs to manage the circle (present only for managers). */
 export type FamilyManagement = {
@@ -107,7 +108,7 @@ function LifecycleSection({ lifecycle }: { lifecycle: FamilyLifecycle }) {
   }
 
   return (
-    <View className="mt-4 rounded-3xl border border-hairline bg-surface p-5">
+    <Card>
       <Text accessibilityRole="header" className="font-hanken-bold text-heading text-lg mb-3">
         Encerrar o cuidado
       </Text>
@@ -239,7 +240,7 @@ function LifecycleSection({ lifecycle }: { lifecycle: FamilyLifecycle }) {
           {error}
         </Text>
       ) : null}
-    </View>
+    </Card>
   )
 }
 
@@ -265,7 +266,7 @@ function SelfSection({ self }: { self: FamilySelf }) {
   }
 
   return (
-    <View className="mt-4 rounded-3xl border border-hairline bg-surface p-5">
+    <Card>
       <Text accessibilityRole="header" className="font-hanken-bold text-heading text-lg mb-3">
         Você neste círculo
       </Text>
@@ -301,8 +302,33 @@ function SelfSection({ self }: { self: FamilySelf }) {
           )}
         </Pressable>
       )}
+    </Card>
+  )
+}
+
+/**
+ * O cartão padrão da aba Família: mesmo raio, respiro, fundo e borda em todos (pessoa assistida, pedidos,
+ * membros, convites, "Você neste círculo", encerramento), no estilo das pills de categoria. Não crie
+ * cartões soltos nesta tela: use este, para a aparência não divergir.
+ */
+function Card({ children }: { children: ReactNode }) {
+  const colors = useColors()
+  const { contrast } = useTheme()
+  return (
+    <View
+      className="rounded-3xl p-5 mb-4"
+      style={{ backgroundColor: colors.tint(0.06), borderWidth: 1.4, borderColor: softEdge(colors, contrast) }}
+    >
+      {children}
     </View>
   )
+}
+
+/** Fundo e borda das peças pequenas dentro de um cartão (avatar, selo, permissão): destacam-se do fundo dele. */
+function useInnerStyle() {
+  const colors = useColors()
+  const { contrast } = useTheme()
+  return { backgroundColor: colors.surface, borderWidth: 1.2, borderColor: softEdge(colors, contrast) } as const
 }
 
 function SectionTitle({ children }: { children: string }) {
@@ -331,8 +357,9 @@ function SmallAction({
   const style = {
     primary: { bg: colors.heading, fg: colors.onPrimary },
     danger: { bg: colors.dangerTint(0.10), fg: colors.danger },
-    neutral: { bg: colors.tint(0.06), fg: colors.heading },
+    neutral: { bg: colors.surface, fg: colors.heading },
   }[tone]
+  const inner = useInnerStyle()
   return (
     <Pressable
       accessibilityRole="button"
@@ -341,7 +368,7 @@ function SmallAction({
       disabled={busy}
       onPress={onPress}
       className="min-h-[48px] px-4 rounded-2xl items-center justify-center active:opacity-70"
-      style={{ backgroundColor: style.bg }}
+      style={tone === 'neutral' ? inner : { backgroundColor: style.bg }}
     >
       {busy ? (
         <ActivityIndicator size="small" color={style.fg} />
@@ -402,11 +429,12 @@ export function FamilyView({
   }
 
   const ordered = members
+  const inner = useInnerStyle()
 
   return (
     <View>
       {/* A pessoa assistida: nome, nascimento, telefone e "Editar dados" */}
-      <View className="p-4 rounded-2xl mb-6" style={{ backgroundColor: colors.tint(0.05) }}>
+      <Card>
         <View className="flex-row items-center gap-3">
           <MaterialIcons name="diversity-3" size={24} color={colors.heading} />
           <View className="flex-1">
@@ -476,7 +504,7 @@ export function FamilyView({
             <Text className="font-hanken-bold text-base text-onPrimary">Editar dados</Text>
           </Pressable>
         ) : null}
-      </View>
+      </Card>
 
       {personFormOpen && personInfo ? (
         <PersonDataModal
@@ -491,7 +519,7 @@ export function FamilyView({
           accessibilityRole="button"
           accessibilityLabel="Convidar pessoa para o círculo de cuidado"
           onPress={() => setInviteOpen(true)}
-          className="min-h-[56px] flex-row items-center justify-center gap-2 rounded-2xl border border-dashed mb-6 active:opacity-70"
+          className="min-h-[56px] flex-row items-center justify-center gap-2 rounded-2xl border border-dashed mb-4 active:opacity-70"
           style={{ borderColor: colors.primary, backgroundColor: colors.tint(0.04) }}
         >
           <MaterialIcons name="person-add" size={21} color={colors.heading} />
@@ -516,7 +544,7 @@ export function FamilyView({
         <View className="mb-4">
           <SectionTitle>Aguardando aprovação</SectionTitle>
           {management.pendingMembers.map((member) => (
-            <View key={member.id} className="rounded-3xl border bg-surface p-5 mb-3" style={{ borderColor: colors.terracotta }}>
+            <Card key={member.id}>
               <Text className="font-hanken-extrabold text-heading text-[17px]">{member.name}</Text>
               <Text className="font-hanken text-muted text-[15px] mb-4">{member.role}</Text>
               {member.circleRole === 'titular' ? (
@@ -548,7 +576,7 @@ export function FamilyView({
                   />
                 </View>
               </View>
-            </View>
+            </Card>
           ))}
         </View>
       ) : null}
@@ -556,16 +584,9 @@ export function FamilyView({
       {management ? <SectionTitle>Membros</SectionTitle> : null}
       {ordered.map((member) => {
         return (
-          <View
-            key={member.id}
-            className="rounded-3xl border bg-surface p-5 mb-4"
-            style={{ borderColor: colors.hairline }}
-          >
+          <Card key={member.id}>
             <View className="flex-row items-center gap-3.5 mb-3">
-              <View
-                className="w-12 h-12 rounded-full items-center justify-center"
-                style={{ backgroundColor: colors.tint(0.08) }}
-              >
+              <View className="w-12 h-12 rounded-full items-center justify-center" style={inner}>
                 <Text
                   className="font-hanken-extrabold text-sm"
                   style={{ color: colors.heading }}
@@ -577,7 +598,7 @@ export function FamilyView({
                 <View className="flex-row flex-wrap items-center gap-2">
                   <Text className="font-hanken-extrabold text-heading text-[17px]">{member.name}</Text>
                   {member.isSelf ? (
-                    <View className="px-2 py-0.5 rounded-full bg-primary/10">
+                    <View className="px-2 py-0.5 rounded-full" style={inner}>
                       <Text className="font-hanken-bold text-heading text-xs">Você</Text>
                     </View>
                   ) : null}
@@ -606,18 +627,14 @@ export function FamilyView({
               {member.permissions
                 .filter((permission) => permission !== 'emergencia')
                 .map((permission) => (
-                <View
-                  key={permission}
-                  className="px-2.5 py-1 rounded-full"
-                  style={{ backgroundColor: colors.tint(0.08) }}
-                >
+                <View key={permission} className="px-2.5 py-1 rounded-full" style={inner}>
                   <Text className="font-hanken-bold text-xs" style={{ color: colors.heading }}>
                     {PERMISSION_LABELS[permission]}
                   </Text>
                 </View>
               ))}
             </View>
-          </View>
+          </Card>
         )
       })}
 
@@ -626,10 +643,8 @@ export function FamilyView({
         <View className="mt-2">
           <SectionTitle>Convites enviados</SectionTitle>
           {management.invites.map((invite) => (
-            <View
-              key={invite.code}
-              className="min-h-[56px] flex-row items-center gap-3 rounded-2xl border border-hairline bg-surface px-4 py-3 mb-3"
-            >
+            <Card key={invite.code}>
+              <View className="flex-row items-center gap-3">
               <View className="flex-1">
                 <Text selectable className="font-hanken-bold text-heading text-base tracking-wider">
                   {invite.code}
@@ -645,7 +660,8 @@ export function FamilyView({
                 busy={busy === `revoke:${invite.code}`}
                 onPress={() => run(`revoke:${invite.code}`, () => management.onRevokeInvite(invite.code))}
               />
-            </View>
+              </View>
+            </Card>
           ))}
         </View>
       ) : null}
