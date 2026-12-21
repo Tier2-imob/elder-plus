@@ -1,5 +1,6 @@
 import type { FirebaseApp } from 'firebase/app'
 import { CustomProvider, initializeAppCheck } from 'firebase/app-check'
+import { TurboModuleRegistry } from 'react-native'
 
 // App Check: prova ao Firebase que as chamadas vêm do NOSSO aplicativo (assinado e instalado pela
 // Play Store), não de um script com a chave de API copiada. O app usa o SDK web do Firebase, que não
@@ -56,6 +57,9 @@ function nativeAppCheck(): Promise<NativeAppCheck> {
  * carregada quando o primeiro token é pedido.
  */
 export function startAppCheck(app: FirebaseApp): void {
+  // Build sem o módulo nativo (sem google-services.json, ou antiga): nem tenta, para o JS do RN Firebase
+  // não ser carregado e estourar "Native module ... is not registered".
+  if (!TurboModuleRegistry.get('NativeRNFBTurboApp')) return
   initializeAppCheck(app, {
     provider: new CustomProvider({
       getToken: async () => {
