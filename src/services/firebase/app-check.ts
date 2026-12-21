@@ -13,7 +13,9 @@ import { CustomProvider, initializeAppCheck } from 'firebase/app-check'
 //     Firebase → App Check → Gerenciar tokens de depuração; APKs fora da loja não passam no Play Integrity.
 //
 // Sem o módulo nativo (build antiga) ou sem google-services.json, o App Check fica desligado e o app
-// segue funcionando: enquanto o console estiver em modo de monitoramento, nada é recusado.
+// segue funcionando: enquanto o console estiver em modo de monitoramento, nada é recusado. Sem o
+// arquivo, os módulos nativos nem são incluídos na build (react-native.config.js): se fossem, o app
+// fecharia ao abrir por falta do app padrão do Firebase.
 
 /** Os tokens do Play Integrity valem cerca de 1 h: pedimos outro com folga, aos 30 min. */
 const TOKEN_LIFETIME_MS = 30 * 60 * 1000
