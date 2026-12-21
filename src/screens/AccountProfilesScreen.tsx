@@ -3,7 +3,6 @@ import { useState } from 'react'
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native'
 
 import { AccountSubHeader } from '@/components/AccountSubHeader'
-import { Card } from '@/components/Card'
 import type { AccountRole } from '@/components/types'
 import { canDeactivate, roleInUse } from '@/services/profiles'
 import { toneStyle, useColors, type Tone } from '@/theme/theme-context'
@@ -98,7 +97,11 @@ export function AccountProfilesScreen({
           const badge = !has ? null : off ? BADGES.off : p.role === inUse ? BADGES.inUse : BADGES.active
           const canTurnOff = has && !off && canDeactivate(roles, inactiveRoles, p.role)
           return (
-            <Card key={p.role}>
+            <View
+              key={p.role}
+              className="rounded-3xl border bg-surface p-5 mb-3"
+              style={{ borderColor: p.role === inUse ? colors.heading : colors.hairline, borderWidth: p.role === inUse ? 1.6 : 1 }}
+            >
               <View className="flex-row items-center gap-3 mb-2">
                 <View className="w-12 h-12 rounded-2xl items-center justify-center bg-primary/10">
                   <MaterialIcons name={p.icon} size={24} color={colors.heading} />
@@ -181,7 +184,7 @@ export function AccountProfilesScreen({
                   )}
                 </View>
               )}
-            </Card>
+            </View>
           )
         })}
 

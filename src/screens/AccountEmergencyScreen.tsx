@@ -2,7 +2,6 @@ import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 import { useState } from 'react'
 import { Pressable, ScrollView, Text, View } from 'react-native'
 
-import { Card } from '@/components/Card'
 import { AccountSubHeader } from '@/components/AccountSubHeader'
 import { EmergencyContactModal } from '@/components/EmergencyContactModal'
 import { MAX_EMERGENCY_CONTACTS, canAddContact } from '@/services/emergency-contacts'
@@ -47,7 +46,11 @@ export function AccountEmergencyScreen({
           <Text className="font-hanken text-muted text-[15px] mb-4">Você ainda não cadastrou nenhum contato.</Text>
         ) : (
           contacts.map((contact) => (
-            <Card key={contact.id} className="flex-row items-center gap-3">
+            <View
+              key={contact.id}
+              className="flex-row items-center gap-3 rounded-2xl border border-hairline bg-surface px-4 py-3 mb-2"
+              style={{ minHeight: 68 }}
+            >
               <View className="w-10 h-10 rounded-full items-center justify-center" style={{ backgroundColor: colors.dangerTint(0.1) }}>
                 <MaterialIcons name="emergency" size={20} color={colors.danger} />
               </View>
@@ -69,7 +72,7 @@ export function AccountEmergencyScreen({
               >
                 <MaterialIcons name="edit" size={20} color={colors.heading} />
               </Pressable>
-            </Card>
+            </View>
           ))
         )}
 

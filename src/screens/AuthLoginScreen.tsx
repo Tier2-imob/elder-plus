@@ -2,7 +2,6 @@ import MaterialIcons from "@expo/vector-icons/MaterialIcons";
 import { useMemo, useRef, useState } from "react";
 import { ActivityIndicator, Pressable, Text, TextInput, View } from "react-native";
 
-import { useCardStyle } from "@/components/Card";
 import { PasswordInput } from "@/components/PasswordInput";
 import { useColors } from '@/theme/theme-context'
 
@@ -32,7 +31,6 @@ export function AuthLoginScreen({
   disabled?: boolean;
 }) {
   const colors = useColors()
-  const cardStyle = useCardStyle()
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const passwordRef = useRef<TextInput>(null);
@@ -64,8 +62,8 @@ export function AuthLoginScreen({
           <View
             accessible
             accessibilityRole="alert"
-            className="flex-row items-start gap-3 rounded-3xl p-5 mb-4"
-            style={cardStyle}
+            className="flex-row items-start gap-3 rounded-2xl p-4 mb-5"
+            style={{ backgroundColor: colors.tint(0.07) }}
           >
             <MaterialIcons name="lock-reset" size={22} color={colors.heading} />
             <Text className="flex-1 font-hanken text-ink text-[15px] leading-[22px]">{notice}</Text>

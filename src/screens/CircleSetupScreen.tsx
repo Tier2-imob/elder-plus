@@ -1,4 +1,3 @@
-import { Card } from '@/components/Card'
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 import { useEffect, useState } from 'react'
 import { useIsFocused } from 'expo-router'
@@ -254,7 +253,7 @@ function JoinForm({
           : `${preview.invitedByName} convidou você como ${preview.roleLabel}.`}
       </Text>
 
-      <Card>
+      <View className="rounded-3xl border border-hairline bg-surface p-5">
         <Text className="font-hanken-bold text-heading text-base mb-2">Você vai poder</Text>
         {[
           ...preview.canSee.map((label) => ({ icon: 'visibility' as const, text: `Ver ${label}` })),
@@ -267,7 +266,7 @@ function JoinForm({
           </View>
         ))}
         <Text className="font-hanken text-muted text-sm mt-3">Convite válido até {preview.expiresLabel}.</Text>
-      </Card>
+      </View>
 
       <ConsentCheckbox
         text={consent}
