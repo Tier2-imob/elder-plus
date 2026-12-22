@@ -23,9 +23,10 @@ jurídica. Itens que dependem de decisão:
 - Plano de resposta a incidentes (comunicação à ANPD e aos titulares).
 
 ## Fatos técnicos a confirmar antes de publicar
-- Região do Firestore e do Storage em produção (`elder-51970`). O texto diz apenas que o Google pode
-  processar fora do Brasil. Se ambos estiverem em São Paulo, dá para dizer isso.
-- Backups: ainda não há backup agendado nem recuperação a qualquer momento no Firestore; o item 8
+- Região do Firestore em produção (`elder-51970`): **southamerica-east1 (São Paulo)**, confirmada em
+  2026-12-22 pelo Firebase CLI. A região do Storage ainda precisa ser confirmada. O texto diz apenas
+  que o Google pode processar fora do Brasil.
+- Backups: a recuperação a qualquer momento (PITR) está desativada no Firestore e não há backup agendado; o item 8
   avisa que cópias do provedor podem demorar a sumir.
 - Captura de tela: `EXPO_PUBLIC_BLOCK_CAPTURE` está `false` nos testes. Se for `true` na versão final,
   vale citar na seção de segurança.
