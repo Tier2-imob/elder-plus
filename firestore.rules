@@ -177,6 +177,10 @@ service cloud.firestore {
         && rolesUpdateOk()
         && profileStateOk();
 
+      // Exclusão da conta: o próprio dono, e só depois de sair de todos os círculos (o app encerra ou deixa
+      // cada um antes). Sem isso o perfil apagado deixaria vínculos soltos nos círculos.
+      allow delete: if isSelf(uid) && circleIdsOf(resource.data).size() == 0;
+
       // Foto de perfil: texto pequeno (data URI JPEG de ~256 px); o limite evita lotar o documento.
       function photoOk() {
         let photo = request.resource.data.get('photo', '');
@@ -400,8 +404,9 @@ service cloud.firestore {
             && memberUid != request.auth.uid
             && !(resource.data.role == 'titular' && resource.data.status == 'ativo')
           )
-          // Sair: qualquer membro, exceto o titular.
-          || (isSelf(memberUid) && resource.data.role != 'titular')
+          // Sair: qualquer membro, exceto o titular, que só some junto com a exclusão do círculo
+          // (o doc dele guarda nome e telefone: não pode ficar solto depois).
+          || (isSelf(memberUid) && (resource.data.role != 'titular' || !existsAfter(circlePath(circleId))))
         );
       }
 
@@ -502,9 +507,12 @@ service cloud.firestore {
           && request.resource.data.authorName.size() <= 80
           && request.resource.data.createdAt == request.time;
         allow update: if false;
+        // Quem escreveu apaga o próprio recado sempre (inclusive com o círculo inativo: é o que permite
+        // levar os recados embora ao excluir a conta); quem gerencia apaga qualquer um, com o círculo ativo.
         allow delete: if (
-            isActiveMember(circleId) && isCircleActive(circleId)
-            && (resource.data.authorUid == request.auth.uid || can(circleId, 'gerenciar-membros'))
+            isActiveMember(circleId)
+            && (resource.data.authorUid == request.auth.uid
+              || (isCircleActive(circleId) && can(circleId, 'gerenciar-membros')))
           )
           || (canDeleteCircle(circleId) && !isCircleActive(circleId));
       }
@@ -532,7 +540,7 @@ service cloud.firestore {
           && request.resource.data.createdAt == request.time;
         allow update: if false;
         allow delete: if (
-            isActiveMember(circleId) && isCircleActive(circleId)
+            isActiveMember(circleId)
             && (resource.data.authorUid == request.auth.uid || resource.data.toUid == request.auth.uid)
           )
           || (canDeleteCircle(circleId) && !isCircleActive(circleId));

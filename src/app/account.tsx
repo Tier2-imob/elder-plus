@@ -1,6 +1,8 @@
 import { useRouter } from 'expo-router'
+import { useState } from 'react'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
+import { DeleteAccountModal } from '@/components/DeleteAccountModal'
 import { choosePhoto } from '@/components/photo-chooser'
 import { AVATAR_PRESET } from '@/services/photos'
 import { AccountScreen } from '@/screens/AccountScreen'
@@ -15,10 +17,12 @@ export default function Account() {
   const { account, signOut, setPhoto } = useAccount()
   const { categories } = useTaskCategories()
   const { contacts } = useEmergencyContacts()
+  const [deleting, setDeleting] = useState(false)
 
   if (!account) return null
 
   return (
+    <>
     <AccountScreen
       name={account.name}
       roles={account.roles}
@@ -42,7 +46,10 @@ export default function Account() {
       onOpenEmergency={() => router.push('/account-emergency')}
       // No navigation: RootNavigator sends a signed-out user to the start screen.
       onSignOut={() => void signOut()}
+      onDeleteAccount={() => setDeleting(true)}
       onBack={() => router.back()}
     />
+    {deleting ? <DeleteAccountModal uid={account.uid} onClose={() => setDeleting(false)} /> : null}
+    </>
   )
 }

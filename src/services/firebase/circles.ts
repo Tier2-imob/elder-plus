@@ -525,8 +525,8 @@ const DELETES_PER_BATCH = 400
  *
  * The data goes first, while the caller is still a member (the rules check membership); the last
  * batch then revokes the open invites, removes pending requests, deletes the circle, the caller's
- * own member doc (the rules keep a titular's, which is harmless once the circle is gone) and clears
- * users/{uid}.circleId — all together, so the user is never left pointing at half a circle.
+ * own member doc (the titular's too, in the same batch as the circle: it holds name and phone) and
+ * clears users/{uid}.circleId — all together, so the user is never left pointing at half a circle.
  */
 export async function dissolveCircle(
   circle: CircleDoc,
@@ -553,8 +553,51 @@ export async function dissolveCircle(
     .forEach((m) => batch.delete(memberRef(circle.id, m.uid)))
   if (circle.subjectId) batch.delete(personRef(circle.subjectId))
   batch.delete(circleRef(circle.id))
-  if (me.role !== 'titular') batch.delete(memberRef(circle.id, me.uid))
+  batch.delete(memberRef(circle.id, me.uid))
   batch.update(userRef(me.uid), leaveCircleIds(circle.id))
+  await batch.commit()
+}
+
+// ─── Exclusão de conta ──────────────────────────────────────────────────────────
+
+/** The member doc of `uid` in a circle (null when it does not exist or is not readable). */
+export async function getMemberDoc(circleId: string, uid: string): Promise<CircleMemberDoc | null> {
+  return toMember(await getDoc(memberRef(circleId, uid)))
+}
+
+/** Every member of a circle, once. Readable only by an active member. */
+export async function listMembersOnce(circleId: string): Promise<CircleMemberDoc[]> {
+  const snap = await getDocs(collection(db, 'circles', circleId, 'members'))
+  return snap.docs.map(toMember).filter((m): m is CircleMemberDoc => !!m)
+}
+
+/**
+ * Delete what `uid` wrote in a circle that stays (recados do mural, e os diretos enviados ou
+ * recebidos). Tarefas, medicamentos e documentos ficam: fazem parte do cuidado da pessoa assistida.
+ * Must run while still a member (the rules check it), so before leaveCircle.
+ */
+export async function deleteMyNotes(circleId: string, uid: string): Promise<void> {
+  const queries = [
+    query(collection(db, 'circles', circleId, 'notes'), where('authorUid', '==', uid)),
+    query(collection(db, 'circles', circleId, 'directNotes'), where('authorUid', '==', uid)),
+    query(collection(db, 'circles', circleId, 'directNotes'), where('toUid', '==', uid)),
+  ]
+  for (const q of queries) {
+    const snap = await getDocs(q)
+    for (let i = 0; i < snap.docs.length; i += DELETES_PER_BATCH) {
+      const batch = writeBatch(db)
+      snap.docs.slice(i, i + DELETES_PER_BATCH).forEach((d) => batch.delete(d.ref))
+      await batch.commit()
+    }
+  }
+}
+
+/** Revoke the open invites `uid` created in a circle (a manager leaving must not leave live codes behind). */
+export async function revokeMyOpenInvites(circleId: string, uid: string): Promise<void> {
+  const mine = (await listCircleInvites(circleId)).filter((i) => i.createdBy === uid && !i.usedBy && !i.revoked)
+  if (!mine.length) return
+  const batch = writeBatch(db)
+  mine.forEach((i) => batch.update(inviteRef(i.code), { revoked: true }))
   await batch.commit()
 }
 

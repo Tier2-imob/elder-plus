@@ -63,7 +63,8 @@ scenario('notes', async () => {
   await admin(async (db) => updateDoc(doc(db, 'circles', 'c1'), { status: 'inativo' }))
   await check('circulo inativo: o mural continua legivel', true, () => getDocs(notes(bia)))
   await check('circulo inativo: ninguem escreve', false, () => addDoc(notes(bia), fresh('bia')))
-  await check('circulo inativo: ninguem apaga', false, () => deleteDoc(n(bia, 'n3')))
+  // O autor pode apagar o próprio recado mesmo inativo (exclusão de conta; ver account-deletion.test.mjs); os demais não.
+  await check('circulo inativo: quem nao e o autor nao apaga', false, () => deleteDoc(n(cho, 'n3')))
   await admin(async (db) => updateDoc(doc(db, 'circles', 'c1'), { status: 'ativo' }))
   await check('reativado: o autor volta a apagar o proprio recado', true, () => deleteDoc(n(bia, 'n3')))
 })

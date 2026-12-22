@@ -76,7 +76,8 @@ scenario('direct-notes', async () => {
   await admin(async (db) => updateDoc(doc(db, 'circles', 'c1'), { status: 'inativo' }))
   await check('circulo inativo: continua lendo o que e seu', true, () => getDocs(query(col(cho), where('toUid', '==', 'cho'))))
   await check('circulo inativo: ninguem escreve', false, () => addDoc(col(bia), fresh('bia', 'cho')))
-  await check('circulo inativo: ninguem apaga', false, () => deleteDoc(d(bia, 'd2')))
+  // Autor e destinatário podem apagar mesmo inativo (exclusão de conta); quem é só pendente não.
+  await check('circulo inativo: quem nao e autor nem destinatario nao apaga', false, () => deleteDoc(d(as('pen'), 'd2')))
   await admin(async (db) => updateDoc(doc(db, 'circles', 'c1'), { status: 'ativo' }))
   await check('reativado: o autor volta a apagar', true, () => deleteDoc(d(bia, 'd2')))
 })

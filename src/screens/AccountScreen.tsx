@@ -134,6 +134,7 @@ export function AccountScreen({
   onChangePhoto,
   hasPhoto = false,
   onSignOut,
+  onDeleteAccount,
   onBack,
 }: {
   name: string
@@ -151,6 +152,8 @@ export function AccountScreen({
   onChangePhoto: () => void
   hasPhoto?: boolean
   onSignOut: () => void
+  /** Abre a exclusão da conta (confirmação em duas etapas). */
+  onDeleteAccount: () => void
   onBack: () => void
 }) {
   const colors = useColors()
@@ -224,6 +227,21 @@ export function AccountScreen({
         >
           <MaterialIcons name="logout" size={21} color={colors.heading} />
           <Text className="font-hanken-bold text-base text-heading">Sair da conta</Text>
+        </Pressable>
+
+        {/* Exclusão da conta (exigência da loja): discreta, no fim, e com confirmação em duas etapas. */}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Excluir minha conta"
+          accessibilityHint="Apaga a conta e os dados. Não pode ser desfeito."
+          onPress={onDeleteAccount}
+          className="min-h-[56px] flex-row items-center justify-center gap-2 rounded-2xl mt-3 active:opacity-70"
+          style={{ backgroundColor: colors.dangerTint(0.08) }}
+        >
+          <MaterialIcons name="delete-forever" size={21} color={colors.danger} />
+          <Text className="font-hanken-bold text-base" style={{ color: colors.danger }}>
+            Excluir minha conta
+          </Text>
         </Pressable>
       </ScrollView>
     </View>

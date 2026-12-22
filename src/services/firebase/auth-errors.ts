@@ -24,6 +24,14 @@ const MESSAGES: Record<string, string> = {
   'app/google-play-services-unavailable':
     'O Google Play Services está indisponível ou desatualizado. Atualize e tente novamente.',
   'app/google-signin-failed': 'Não foi possível entrar com o Google. Tente novamente.',
+  // Exclusão de conta
+  'auth/requires-recent-login': 'Por segurança, confirme sua identidade de novo para excluir a conta.',
+  'auth/user-mismatch': 'Essa não é a conta em que você está logado. Escolha a mesma conta.',
+  'auth/missing-password': 'Digite a sua senha para confirmar.',
+  'app/google-cancelled': 'A confirmação com o Google foi cancelada.',
+  'app/account-blocked':
+    'Você é a única pessoa que gerencia um círculo que continua com outras pessoas. Passe a gestão para alguém antes de excluir a conta.',
+  'app/account-not-signed-in': 'Sua sessão terminou. Entre de novo para excluir a conta.',
   'app/no-profile':
     'Não encontramos uma conta Elder para esta conta Google. Faça seu cadastro primeiro.',
 }

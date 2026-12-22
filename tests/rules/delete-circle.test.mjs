@@ -39,7 +39,7 @@ scenario('delete-circle', async () => {
     invites.docs.filter((d) => !d.data().usedBy && !d.data().revoked).forEach((d) => batch.update(d.ref, { revoked: true }))
     members.docs.filter((d) => d.id !== me).forEach((d) => batch.delete(d.ref))
     batch.delete(doc(db, 'circles', cid))
-    if (meRole !== 'titular') batch.delete(doc(db, 'circles', cid, 'members', me))
+    batch.delete(doc(db, 'circles', cid, 'members', me))
     batch.update(doc(db, 'users', me), { circleId: null })
     await batch.commit()
   }
@@ -65,6 +65,6 @@ scenario('delete-circle', async () => {
 
   await seed('eld', 'maria', 'titular', 'maria')
   await check('criador elder (titular) sai e exclui o circulo', () => dissolve(env.authenticatedContext('maria').firestore(), 'eld', 'maria', 'titular'))
-  // membros: 1 — the titular's own member doc stays (the rules keep it), harmless once the circle is gone.
-  await assertEq('elder: circulo e dados apagados, convite revogado', await leftovers('eld', 'maria'), { circulo: false, tarefas: 0, medicamentos: 0, doses: 0, membros: 1, circleIdDoUsuario: null, conviteRevogado: true })
+  // O doc de membro do titular (nome e telefone) some junto com o círculo, no mesmo batch.
+  await assertEq('elder: circulo e dados apagados, convite revogado', await leftovers('eld', 'maria'), { circulo: false, tarefas: 0, medicamentos: 0, doses: 0, membros: 0, circleIdDoUsuario: null, conviteRevogado: true })
 })
