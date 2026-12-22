@@ -1,6 +1,6 @@
 import { Tabs, useRouter, useSegments } from 'expo-router'
 import { useState, type ReactNode } from 'react'
-import { View } from 'react-native'
+import { Dimensions, Easing, View, type Animated } from 'react-native'
 import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler'
 import { runOnJS, useReducedMotion } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -11,6 +11,22 @@ import { CareTasksProvider } from '@/state/care-tasks-context'
 import { CircleProvider } from '@/state/circle-context'
 import { CircleNotesProvider, useNotes } from '@/state/circle-notes-context'
 import { TabChromeContext } from '@/state/tab-chrome'
+
+/**
+ * Troca de aba deslizando de lado, como a entrada das telas de "Minha conta": a aba nova entra pelo lado
+ * em que ela está na barra e a atual sai para o lado oposto (250 ms, desacelerando).
+ */
+const SLIDE_TRANSITION = {
+  transitionSpec: { animation: 'timing', config: { duration: 250, easing: Easing.out(Easing.cubic) } },
+  sceneStyleInterpolator: ({ current }: { current: { progress: Animated.AnimatedInterpolation<number> | Animated.Value } }) => {
+    const width = Dimensions.get('window').width
+    return {
+      sceneStyle: {
+        transform: [{ translateX: current.progress.interpolate({ inputRange: [-1, 0, 1], outputRange: [-width, 0, width] }) }],
+      },
+    }
+  },
+} as const
 
 function navKeyOf(routeName: string): NavKey {
   return routeName === 'care' ? 'care' : routeName === 'mural' ? 'mural' : 'explore'
@@ -67,14 +83,14 @@ function TabsContent() {
   // Uma tela (o Mural com uma conversa aberta) pode pedir para esconder a barra e o arrasto.
   const [chromeHidden, setChromeHidden] = useState(false)
   const order: NavKey[] = ['explore', 'care', 'mural']
-  // Troca de aba com um fade curto; sem animação para quem pediu menos movimento.
+  // Troca de aba deslizando de lado; sem animação para quem pediu menos movimento.
   const reduceMotion = useReducedMotion()
 
   return (
     <TabChromeContext.Provider value={setChromeHidden}>
     <SwipeBetweenTabs order={order} enabled={!chromeHidden}>
       <Tabs
-        screenOptions={{ headerShown: false, animation: reduceMotion ? 'none' : 'fade' }}
+        screenOptions={{ headerShown: false, animation: reduceMotion ? 'none' : 'shift', ...(reduceMotion ? {} : SLIDE_TRANSITION) }}
         tabBar={({ state, navigation }) => (
           <FloatingNav
             hidden={chromeHidden}

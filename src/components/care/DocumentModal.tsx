@@ -1,4 +1,5 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
+import { SheetCard } from '@/components/sheet-motion'
 import * as DocumentPicker from 'expo-document-picker'
 import { useState } from 'react'
 import {
@@ -155,7 +156,7 @@ export function DocumentModal({
         className="flex-1 items-center justify-center px-6"
         style={{ backgroundColor: 'rgba(22,40,58,0.45)' }}
       >
-        <View className="w-full rounded-3xl bg-surface p-5" style={{ maxHeight: '90%' }}>
+        <SheetCard className="w-full rounded-3xl bg-surface p-5" style={{ maxHeight: '90%' }}>
           <Text className="font-hanken-extrabold text-heading text-lg mb-1">
             {editing ? 'Editar documento' : 'Novo documento'}
           </Text>
@@ -268,7 +269,7 @@ export function DocumentModal({
           ) : null}
 
           <CancelButton minHeight={52} onPress={onClose} />
-        </View>
+        </SheetCard>
       </KeyboardAvoidingView>
     </Modal>
   )

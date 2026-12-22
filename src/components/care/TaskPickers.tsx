@@ -2,6 +2,7 @@ import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 import { useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
 
+import { SheetCard } from '@/components/sheet-motion'
 import { sortedTimes } from '@/services/time-input'
 import { readableOn } from '@/theme/palette'
 
@@ -125,9 +126,9 @@ export function ModalSheet({
       className="flex-1 items-center justify-center px-6"
       style={{ backgroundColor: 'rgba(22,40,58,0.45)' }}
     >
-      <Pressable accessible={false} onPress={() => {}} className="w-full rounded-3xl bg-surface p-5" style={{ maxHeight }}>
+      <SheetCard className="w-full rounded-3xl bg-surface p-5" style={{ maxHeight }}>
         {children}
-      </Pressable>
+      </SheetCard>
     </Pressable>
   )
 }

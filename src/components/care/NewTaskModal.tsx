@@ -1,4 +1,5 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
+import { SheetCard } from '@/components/sheet-motion'
 import { useRef, useState } from 'react'
 import {
   ActivityIndicator,
@@ -146,7 +147,7 @@ export function NewTaskModal({
         className="flex-1 items-center justify-center px-6"
         style={{ backgroundColor: 'rgba(22,40,58,0.45)' }}
       >
-        <View className="w-full rounded-3xl bg-surface p-5" style={{ maxHeight: '90%' }}>
+        <SheetCard className="w-full rounded-3xl bg-surface p-5" style={{ maxHeight: '90%' }}>
           <Text className="font-hanken-extrabold text-heading text-lg mb-1">Nova tarefa</Text>
 
           <ScrollView ref={scroll} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
@@ -326,7 +327,7 @@ export function NewTaskModal({
             <Text className="font-hanken-bold text-base text-onPrimary">Criar tarefa</Text>
           </Pressable>
           <CancelButton large onPress={onClose} />
-        </View>
+        </SheetCard>
 
         {categoryModalOpen ? (
           <CategoryModal

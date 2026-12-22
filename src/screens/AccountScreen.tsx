@@ -1,6 +1,7 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
-import { Pressable, ScrollView, Switch, Text, View } from 'react-native'
+import { Pressable, ScrollView, Text, View } from 'react-native'
 
+import { AnimatedSwitch } from '@/components/AnimatedSwitch'
 import { Avatar } from '@/components/Avatar'
 import { softEdge } from '@/components/care/TaskPickers'
 import type { AccountRole } from '@/components/types'
@@ -67,14 +68,7 @@ function ContrastRow() {
           {contrast ? 'Ligado' : 'Desligado'} · fundo escuro e cores mais fortes
         </Text>
       </View>
-      <Switch
-        value={contrast}
-        onValueChange={setContrast}
-        trackColor={{ false: colors.faint, true: colors.primary }}
-        thumbColor={contrast ? colors.onPrimary : colors.surface}
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-      />
+      <AnimatedSwitch value={contrast} onValueChange={setContrast} decorative />
     </Pressable>
   )
 }
@@ -104,14 +98,7 @@ function EmergencyTriggerRow() {
           {double ? 'Ligado · toque duas vezes rápido no botão' : 'Desligado · segure o botão por 1,5 segundo'}
         </Text>
       </View>
-      <Switch
-        value={double}
-        onValueChange={change}
-        trackColor={{ false: colors.faint, true: colors.primary }}
-        thumbColor={double ? colors.onPrimary : colors.surface}
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-      />
+      <AnimatedSwitch value={double} onValueChange={change} decorative />
     </Pressable>
   )
 }
