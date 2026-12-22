@@ -130,6 +130,8 @@ export function AccountScreen({
   topInset = 0,
   onOpenProfiles,
   onOpenCategories,
+  onOpenTerms,
+  onOpenPrivacy,
   onOpenEmergency,
   onChangePhoto,
   hasPhoto = false,
@@ -147,6 +149,8 @@ export function AccountScreen({
   topInset?: number
   onOpenProfiles: () => void
   onOpenCategories: () => void
+  onOpenTerms: () => void
+  onOpenPrivacy: () => void
   onOpenEmergency: () => void
   /** Abre a escolha de foto (câmera, galeria ou remover). */
   onChangePhoto: () => void
@@ -217,6 +221,13 @@ export function AccountScreen({
         />
         <EmergencyTriggerRow />
         <ContrastRow />
+        <SettingsRow icon="description" title="Termos de Uso" subtitle="As regras para usar o Elder+" onPress={onOpenTerms} />
+        <SettingsRow
+          icon="privacy-tip"
+          title="Política de Privacidade"
+          subtitle="Como cuidamos dos seus dados"
+          onPress={onOpenPrivacy}
+        />
 
         <Pressable
           accessibilityRole="button"

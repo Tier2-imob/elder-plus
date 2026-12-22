@@ -73,6 +73,8 @@ export default function Signup() {
       role={role}
       topInset={insets.top}
       onBack={() => router.back()}
+      onOpenTerms={() => router.push('/terms')}
+      onOpenPrivacy={() => router.push('/privacy')}
       onContinue={handleContinue}
       onGoogle={handleGoogle}
       submitting={submitting}

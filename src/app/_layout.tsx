@@ -15,6 +15,8 @@ import '../../global.css'
 SplashScreen.preventAutoHideAsync()
 
 const AUTH_ROUTES = ['index', 'login', 'signup', 'forgot-password'] as const
+/** Textos legais: abrem com ou sem login, sem redirecionar. */
+const PUBLIC_ROUTES = ['terms', 'privacy'] as const
 
 /**
  * Builds de produção (EXPO_PUBLIC_BLOCK_CAPTURE=true no ambiente production do EAS): bloqueia
@@ -57,6 +59,7 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
   useEffect(() => {
     if (!fontsReady || loading) return
     const current = segments[0] ?? 'index'
+    if ((PUBLIC_ROUTES as readonly string[]).includes(current)) return
     const inAuthRoute = (AUTH_ROUTES as readonly string[]).includes(current)
     // signed out on a protected route → back to the role picker/login entry
     if (!account && !inAuthRoute) {
@@ -74,6 +77,8 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
       <Stack.Screen name="login" />
       <Stack.Screen name="signup" />
       <Stack.Screen name="forgot-password" />
+      <Stack.Screen name="terms" />
+      <Stack.Screen name="privacy" />
       <Stack.Screen name="(tabs)" />
       <Stack.Screen name="account" />
       <Stack.Screen name="account-profiles" />

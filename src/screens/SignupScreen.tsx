@@ -15,6 +15,8 @@ import { useColors } from '@/theme/theme-context'
 export function SignupScreen({
   role,
   onBack,
+  onOpenTerms,
+  onOpenPrivacy,
   onContinue,
   onGoogle,
   topInset = 0,
@@ -23,6 +25,9 @@ export function SignupScreen({
 }: {
   role: AccountRole;
   onBack: () => void;
+  /** Abrem os textos legais (Termos de Uso e Política de Privacidade). */
+  onOpenTerms: () => void;
+  onOpenPrivacy: () => void;
   onContinue: (input: {
     name: string;
     email: string;
@@ -299,8 +304,15 @@ export function SignupScreen({
             {accepted ? <MaterialIcons name="check" size={15} color={colors.onPrimary} /> : null}
           </View>
           <Text className="flex-1 font-hanken text-muted text-[12px] leading-[17px]">
-            Li e aceito os <Text className="font-hanken-bold text-terracottaDark">Termos de Uso</Text> e a{" "}
-            <Text className="font-hanken-bold text-terracottaDark">Política de Privacidade</Text> do Elder+.
+            Li e aceito os{" "}
+            <Text accessibilityRole="link" onPress={onOpenTerms} className="font-hanken-bold text-terracottaDark underline">
+              Termos de Uso
+            </Text>{" "}
+            e a{" "}
+            <Text accessibilityRole="link" onPress={onOpenPrivacy} className="font-hanken-bold text-terracottaDark underline">
+              Política de Privacidade
+            </Text>{" "}
+            do Elder+.
           </Text>
         </Pressable>
         {termsError ? (

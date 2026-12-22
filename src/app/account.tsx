@@ -44,6 +44,8 @@ export default function Account() {
       onOpenProfiles={() => router.push('/account-profiles')}
       onOpenCategories={() => router.push('/account-categories')}
       onOpenEmergency={() => router.push('/account-emergency')}
+      onOpenTerms={() => router.push('/terms')}
+      onOpenPrivacy={() => router.push('/privacy')}
       // No navigation: RootNavigator sends a signed-out user to the start screen.
       onSignOut={() => void signOut()}
       onDeleteAccount={() => setDeleting(true)}
