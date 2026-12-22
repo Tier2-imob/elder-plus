@@ -2,7 +2,7 @@ import { Tabs, useRouter, useSegments } from 'expo-router'
 import { useState, type ReactNode } from 'react'
 import { View } from 'react-native'
 import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler'
-import { runOnJS } from 'react-native-reanimated'
+import { runOnJS, useReducedMotion } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { FloatingNav, type NavKey } from '@/components/FloatingNav'
@@ -67,12 +67,14 @@ function TabsContent() {
   // Uma tela (o Mural com uma conversa aberta) pode pedir para esconder a barra e o arrasto.
   const [chromeHidden, setChromeHidden] = useState(false)
   const order: NavKey[] = ['explore', 'care', 'mural']
+  // Troca de aba com um fade curto; sem animação para quem pediu menos movimento.
+  const reduceMotion = useReducedMotion()
 
   return (
     <TabChromeContext.Provider value={setChromeHidden}>
     <SwipeBetweenTabs order={order} enabled={!chromeHidden}>
       <Tabs
-        screenOptions={{ headerShown: false }}
+        screenOptions={{ headerShown: false, animation: reduceMotion ? 'none' : 'fade' }}
         tabBar={({ state, navigation }) => (
           <FloatingNav
             hidden={chromeHidden}
