@@ -1,11 +1,12 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 import { useRef, useState } from 'react'
 import { Alert, Pressable, Text, View } from 'react-native'
+import Animated, { Easing, cancelAnimation, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated'
 
 import { callAndWait } from '../../modules/direct-call'
 import { afterCall, isDoubleTap } from '@/services/emergency-chain'
 import { useEmergencyTrigger } from '@/state/emergency-trigger'
-import { useColors } from '@/theme/theme-context'
+import { useColors, useReduceMotion } from '@/theme/theme-context'
 
 /** Quanto tempo o botão precisa ficar pressionado para ligar (evita ligar sem querer no bolso). */
 const HOLD_MS = 1500
@@ -44,6 +45,20 @@ export function EmergencyCallCard({ contacts, onTrigger }: { contacts: Contact[]
   const { trigger } = useEmergencyTrigger()
   const lastTap = useRef<number | null>(null)
   const double = trigger === 'double'
+  const reduceMotion = useReduceMotion()
+  // Preenchimento do botão enquanto é segurado: de 0 a 1 em HOLD_MS (linear, para casar com o tempo de segurar).
+  const fill = useSharedValue(0)
+  const fillStyle = useAnimatedStyle(() => ({ width: `${fill.value * 100}%` }))
+  const showFill = !double && !reduceMotion
+
+  function startFill() {
+    cancelAnimation(fill)
+    fill.value = withTiming(1, { duration: HOLD_MS, easing: Easing.linear })
+  }
+  function resetFill() {
+    cancelAnimation(fill)
+    fill.value = withTiming(0, { duration: 180, easing: Easing.out(Easing.quad) })
+  }
 
   // Toque duplo: o primeiro toque só avisa; o segundo, logo em seguida, liga.
   function handleTap() {
@@ -115,12 +130,24 @@ export function EmergencyCallCard({ contacts, onTrigger }: { contacts: Contact[]
         delayLongPress={HOLD_MS}
         onLongPress={double ? undefined : run}
         onPress={handleTap}
-        onPressIn={() => setPressed(true)}
-        onPressOut={() => setPressed(false)}
-        className="min-h-[76px] flex-row items-center gap-3 rounded-2xl px-5 py-3"
+        onPressIn={() => {
+          setPressed(true)
+          if (showFill) startFill()
+        }}
+        onPressOut={() => {
+          setPressed(false)
+          if (showFill) resetFill()
+        }}
+        className="min-h-[76px] flex-row items-center gap-3 rounded-2xl px-5 py-3 overflow-hidden"
         // Estilo comum (não função): com className, o NativeWind ignora `style` em forma de função e o fundo sumia.
-        style={{ backgroundColor: pressed ? colors.dangerDark : colors.danger }}
+        style={{ backgroundColor: pressed && !showFill ? colors.dangerDark : colors.danger }}
       >
+        {showFill ? (
+          <Animated.View
+            pointerEvents="none"
+            style={[{ position: 'absolute', left: 0, top: 0, bottom: 0, backgroundColor: colors.dangerDark }, fillStyle]}
+          />
+        ) : null}
         <MaterialIcons name="emergency" size={30} color={colors.onPrimary} />
         <View className="flex-1">
           <Text className="font-hanken-extrabold text-onPrimary text-lg">Emergência</Text>
