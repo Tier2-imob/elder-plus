@@ -6,7 +6,7 @@ import Animated, { Easing, cancelAnimation, useAnimatedStyle, useSharedValue, wi
 import { callAndWait } from '../../modules/direct-call'
 import { afterCall, isDoubleTap } from '@/services/emergency-chain'
 import { useEmergencyTrigger } from '@/state/emergency-trigger'
-import { useColors, useReduceMotion } from '@/theme/theme-context'
+import { useColors, useReduceMotion, useTheme } from '@/theme/theme-context'
 
 /** Quanto tempo o botão precisa ficar pressionado para ligar (evita ligar sem querer no bolso). */
 const HOLD_MS = 1500
@@ -38,6 +38,7 @@ function askIfTalked(): Promise<boolean> {
  */
 export function EmergencyCallCard({ contacts, onTrigger }: { contacts: Contact[]; onTrigger?: () => void }) {
   const colors = useColors()
+  const { contrast } = useTheme()
   const [message, setMessage] = useState<string | undefined>(undefined)
   const [status, setStatus] = useState<string | undefined>(undefined)
   const [pressed, setPressed] = useState(false)
@@ -50,6 +51,9 @@ export function EmergencyCallCard({ contacts, onTrigger }: { contacts: Contact[]
   const fill = useSharedValue(0)
   const fillStyle = useAnimatedStyle(() => ({ width: `${fill.value * 100}%` }))
   const showFill = !double && !reduceMotion
+  // Cor bem diferente do fundo do botão (dangerDark é quase igual a danger): vinho no claro; no escuro de
+  // alto contraste, onde o botão é rosa claro, um vermelho vivo.
+  const fillColor = contrast ? '#E5483A' : '#6B1710'
 
   function startFill() {
     cancelAnimation(fill)
@@ -145,8 +149,11 @@ export function EmergencyCallCard({ contacts, onTrigger }: { contacts: Contact[]
         {showFill ? (
           <Animated.View
             pointerEvents="none"
-            style={[{ position: 'absolute', left: 0, top: 0, bottom: 0, backgroundColor: colors.dangerDark }, fillStyle]}
-          />
+            style={[{ position: 'absolute', left: 0, top: 0, bottom: 0, backgroundColor: fillColor }, fillStyle]}
+          >
+            {/* Linha na frente do preenchimento: mostra até onde já foi. */}
+            <View style={{ position: 'absolute', right: 0, top: 0, bottom: 0, width: 4, backgroundColor: colors.onPrimary, opacity: 0.85 }} />
+          </Animated.View>
         ) : null}
         <MaterialIcons name="emergency" size={30} color={colors.onPrimary} />
         <View className="flex-1">
