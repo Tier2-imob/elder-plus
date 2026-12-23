@@ -13,8 +13,9 @@
     "android": {
       "package": "com.elder.app",
       "adaptiveIcon": {
-        "backgroundColor": "#11375C",
-        "foregroundImage": "./assets/images/android-icon-foreground.png"
+        "backgroundColor": "#FDF9F6",
+        "foregroundImage": "./assets/images/android-icon-foreground.png",
+        "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
       "allowBackup": false,
