@@ -17,9 +17,28 @@ import { useColors, useReduceMotion } from '@/theme/theme-context'
 /** Lado de onde a aba nova entra: 'next' (vinda da direita) ou 'prev' (vinda da esquerda). */
 type Direction = 'next' | 'prev'
 
-/** Troca de aba: a tela atual é substituída e o lado da animação vai como parâmetro da rota. */
+/** A navegação da pilha das abas (guardada pelo `screenListeners` do Stack), para limpar o histórico. */
+type TabsNav = { getState: () => { routes: { key: string }[] }; dispatch: (action: never) => void }
+let tabsNav: TabsNav | null = null
+
+/** Deixa só a tela de cima na pilha, sem animação: a rota visível continua a mesma (mesma `key`), nada remonta. */
+function trimTabsHistory() {
+  const nav = tabsNav
+  if (!nav) return
+  const { routes } = nav.getState()
+  if (routes.length <= 1) return
+  // Mesma ação que `CommonActions.reset` produz.
+  nav.dispatch({ type: 'RESET', payload: { index: 0, routes: [routes[routes.length - 1]] } } as never)
+}
+
+/**
+ * Troca de aba: a aba nova é EMPILHADA (como "Minha conta"), então a tela antiga continua montada e visível
+ * durante a animação. Com `replace`, a antiga era desmontada na hora e deslizava em branco. Terminada a
+ * animação, o histórico é limpo (sem animação) para a pilha não crescer a cada troca.
+ */
 function goToTab(router: ReturnType<typeof useRouter>, key: NavKey, dir: Direction) {
-  router.replace({ pathname: `/${key}`, params: { dir } } as never)
+  router.push({ pathname: `/${key}`, params: { dir } } as never)
+  setTimeout(trimTabsHistory, 450)
 }
 
 function navKeyOf(routeName: string): NavKey {
@@ -95,8 +114,11 @@ function TabsContent() {
             contentStyle: { backgroundColor: colors.page },
             animation: reduceMotion ? 'none' : 'slide_from_right',
             animationDuration: 190,
-            // A tela nova é a que anima (a antiga é só trocada), no lado indicado pela rota.
-            animationTypeForReplace: 'push',
+          }}
+          screenListeners={({ navigation }) => {
+            tabsNav = navigation as unknown as TabsNav
+            // Terminada a entrada de uma aba, as de baixo saem da pilha (sem animação).
+            return { transitionEnd: (e) => { if (!(e.data as { closing?: boolean } | undefined)?.closing) trimTabsHistory() } }
           }}
         >
           <Stack.Screen name="explore" options={sideOptions} />
