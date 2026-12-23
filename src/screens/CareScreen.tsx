@@ -29,7 +29,8 @@ import type {
 } from '@/components/care/types'
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 import { Pressable, ScrollView, Text, View } from 'react-native'
-import { SegmentedTabs } from '@/components/SegmentedTabs'
+import { SegmentPane, SegmentedTabs } from '@/components/SegmentedTabs'
+import { useSharedValue } from 'react-native-reanimated'
 import { useColors } from '@/theme/theme-context'
 
 type CareTab = 'rotina' | 'saude' | 'familia'
@@ -175,10 +176,75 @@ export function CareScreen({
     if (careRequest.action === 'novo-cartao' && access.canEditHealth) setCardForm('new')
     if (careRequest.action === 'convidar') setInviteRequest(careRequest.id)
   }
+  // Índice escolhido na thread de interface (o seletor e o conteúdo trocam juntos, sem esperar o JS).
+  const selection = useSharedValue(Math.max(0, visibleTabs.findIndex((t) => t.key === tab)))
   const pendingRequestId = careRequest?.id
   useEffect(() => {
     if (pendingRequestId !== undefined) consumeCareRequest(pendingRequestId)
   }, [pendingRequestId])
+
+  function renderSection(key: CareTab) {
+    if (key === 'rotina') {
+      return tasksLoading && tasks.length === 0 ? (
+        <Text className="font-hanken text-muted text-sm px-1 py-4">
+          Carregando tarefas…
+        </Text>
+      ) : (
+        <>
+          {access.canEditRoutine ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Nova tarefa"
+              onPress={() => setNewTaskOpen(true)}
+              className="min-h-[56px] rounded-2xl flex-row items-center justify-center gap-2 bg-primary mb-4 active:opacity-90"
+            >
+              <MaterialIcons name="add" size={20} color={colors.onPrimary} />
+              <Text className="font-hanken-bold text-base text-onPrimary">Nova tarefa</Text>
+            </Pressable>
+          ) : null}
+          <RoutineView
+            tasks={tasks}
+            doneIds={doneIds}
+            members={familyMembers}
+            onToggleDone={(id) => onToggleDone(id, doneIds.has(id))}
+            onReschedule={onReschedule}
+            onAssign={onAssign}
+            onChangeCategory={onChangeTaskCategory}
+            onDelete={onDeleteTask}
+            readOnly={!access.canEditRoutine}
+            medications={medications}
+            canRecordDoses={access.canEditHealth}
+            onRecordDose={onRecordDose}
+          />
+        </>
+      )
+    }
+    if (key === 'saude') {
+      return (
+        <HealthView
+          medications={medications}
+          medsAdherence={medsAdherence}
+          medicationsLoading={medicationsLoading}
+          medicationsError={medicationsError}
+          healthCards={healthCards}
+          healthCardsLoading={healthCardsLoading}
+          healthCardsError={healthCardsError}
+          onAddHealthCard={() => setCardForm('new')}
+          onEditHealthCard={setCardForm}
+          weekSummary={weekSummary}
+          onRecordDose={onRecordDose}
+          onUndoDose={onUndoDose}
+          loadDoseHistory={loadDoseHistory}
+          onAddMedication={() => setMedicationForm('new')}
+          onEditMedication={setMedicationForm}
+          readOnly={!access.canEditHealth}
+          healthHidden={!access.canSeeHealth}
+          documentsSlot={access.canSeeDocuments ? documentsSlot : undefined}
+        />
+      )
+    }
+    return <FamilyView inviteRequest={inviteRequest} circleName={circleName} members={circleMembers} management={familyManagement} self={familySelf} lifecycle={familyLifecycle} personInfo={personInfo} />
+  }
 
   return (
     <View className="flex-1 bg-page">
@@ -192,6 +258,7 @@ export function CareScreen({
         <SegmentedTabs
           tabs={visibleTabs}
           active={tab}
+          selection={selection}
           onChange={(key) => {
             setTab(key)
             setInviteRequest(undefined)
@@ -200,82 +267,30 @@ export function CareScreen({
         </View>
       </View>
 
-      {/* Conteúdo */}
-      <ScrollView
-        className="flex-1"
-        contentContainerStyle={{
-          paddingHorizontal: 24,
-          paddingTop: 8,
-          paddingBottom: bottomInset + 116,
-        }}
-      >
-        {circleStatus.inactive ? (
-          <InactiveBanner
-            personName={circleName}
-            sinceLabel={circleStatus.sinceLabel}
-            onReactivate={circleStatus.onReactivate}
-          />
-        ) : null}
-
-        {tab === 'rotina' ? (
-          tasksLoading && tasks.length === 0 ? (
-            <Text className="font-hanken text-muted text-sm px-1 py-4">
-              Carregando tarefas…
-            </Text>
-          ) : (
-            <>
-              {access.canEditRoutine ? (
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityLabel="Nova tarefa"
-                  onPress={() => setNewTaskOpen(true)}
-                  className="min-h-[56px] rounded-2xl flex-row items-center justify-center gap-2 bg-primary mb-4 active:opacity-90"
-                >
-                  <MaterialIcons name="add" size={20} color={colors.onPrimary} />
-                  <Text className="font-hanken-bold text-base text-onPrimary">Nova tarefa</Text>
-                </Pressable>
+      {/* Conteúdo: as três seções ficam montadas e a escolhida aparece na hora (ver SegmentPane). */}
+      <View style={{ flex: 1, overflow: 'hidden' }}>
+        {visibleTabs.map((t, i) => (
+          <SegmentPane key={t.key} index={i} selection={selection} active={t.key === tab}>
+            <ScrollView
+              className="flex-1"
+              contentContainerStyle={{
+                paddingHorizontal: 24,
+                paddingTop: 8,
+                paddingBottom: bottomInset + 116,
+              }}
+            >
+              {circleStatus.inactive ? (
+                <InactiveBanner
+                  personName={circleName}
+                  sinceLabel={circleStatus.sinceLabel}
+                  onReactivate={circleStatus.onReactivate}
+                />
               ) : null}
-              <RoutineView
-                tasks={tasks}
-                doneIds={doneIds}
-                members={familyMembers}
-                onToggleDone={(id) => onToggleDone(id, doneIds.has(id))}
-                onReschedule={onReschedule}
-                onAssign={onAssign}
-                onChangeCategory={onChangeTaskCategory}
-                onDelete={onDeleteTask}
-                readOnly={!access.canEditRoutine}
-                medications={medications}
-                canRecordDoses={access.canEditHealth}
-                onRecordDose={onRecordDose}
-              />
-            </>
-          )
-        ) : tab === 'saude' ? (
-          <HealthView
-            medications={medications}
-            medsAdherence={medsAdherence}
-            medicationsLoading={medicationsLoading}
-            medicationsError={medicationsError}
-            healthCards={healthCards}
-            healthCardsLoading={healthCardsLoading}
-            healthCardsError={healthCardsError}
-            onAddHealthCard={() => setCardForm('new')}
-            onEditHealthCard={setCardForm}
-            weekSummary={weekSummary}
-            onRecordDose={onRecordDose}
-            onUndoDose={onUndoDose}
-            loadDoseHistory={loadDoseHistory}
-            onAddMedication={() => setMedicationForm('new')}
-            onEditMedication={setMedicationForm}
-            readOnly={!access.canEditHealth}
-            healthHidden={!access.canSeeHealth}
-            documentsSlot={access.canSeeDocuments ? documentsSlot : undefined}
-          />
-        ) : (
-          <FamilyView inviteRequest={inviteRequest} circleName={circleName} members={circleMembers} management={familyManagement} self={familySelf} lifecycle={familyLifecycle} personInfo={personInfo} />
-        )}
-      </ScrollView>
+              {renderSection(t.key)}
+            </ScrollView>
+          </SegmentPane>
+        ))}
+      </View>
 
       {/* Rendered only while open so each opening starts with a clean form. */}
       {newTaskOpen ? (
