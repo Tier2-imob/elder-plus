@@ -9,6 +9,7 @@ import {
 
 import { useCareTasks } from '@/state/care-tasks-context'
 
+import { ProofButton } from './ProofButton'
 import { AwaitingNote, TaskCompletionActions } from './TaskCompletionActions'
 import { CancelButton, Chip, GhostButton, MemberOptions, ModalSheet, TimeOptions } from './TaskPickers'
 import {
@@ -29,11 +30,13 @@ function formatCreatedAt(date: Date) {
   return `${pad(date.getDate())}/${pad(date.getMonth() + 1)}/${date.getFullYear()} às ${pad(date.getHours())}:${pad(date.getMinutes())}`
 }
 
-function DetailRow({ icon, label, value, muted = false }: {
+function DetailRow({ icon, label, value, muted = false, action }: {
   icon: string
   label: string
   value: string
   muted?: boolean
+  /** Botão sob o valor (ex.: "Ver comprovante"). */
+  action?: React.ReactNode
 }) {
   const colors = useColors()
   return (
@@ -44,6 +47,7 @@ function DetailRow({ icon, label, value, muted = false }: {
         <Text className={`text-[14.5px] leading-5 ${muted ? 'font-hanken text-muted' : 'font-hanken-medium text-ink'}`}>
           {value}
         </Text>
+        {action ? <View className="flex-row mt-2">{action}</View> : null}
       </View>
     </View>
   )
@@ -83,7 +87,9 @@ export function TaskDetailsModal({
   const { contrast } = useTheme()
   const [view, setView] = useState<'details' | 'reschedule' | 'assign' | 'category'>('details')
   const [confirmSeriesDelete, setConfirmSeriesDelete] = useState(false)
-  const { removeSeriesFrom } = useCareTasks()
+  const { removeSeriesFrom, canComplete, me } = useCareTasks()
+  // O comprovante só abre para quem criou a tarefa e para quem conclui tarefas (a regra do Storage é a mesma).
+  const canSeeProof = !!task.proof && (canComplete || (!!me && task.createdByUid === me.uid))
 
   const category = categoryMetaOf(task)
   const status: TaskStatus = done ? 'concluida' : task.awaiting ? 'aguardando' : (task.status ?? 'pendente')
@@ -183,6 +189,15 @@ export function TaskDetailsModal({
                   value={task.assignee ?? 'Ninguém atribuído'}
                   muted={!task.assignee}
                 />
+                {task.requireProof ? (
+                  <DetailRow
+                    icon="attach-file"
+                    label="Comprovante"
+                    value={task.proof ? 'Enviado pelo responsável' : 'Exigido: o responsável precisa anexar foto ou PDF para avisar que fez'}
+                    muted={!task.proof}
+                    action={canSeeProof ? <ProofButton task={task} /> : undefined}
+                  />
+                ) : null}
                 <DetailRow
                   icon="notes"
                   label="Descrição"

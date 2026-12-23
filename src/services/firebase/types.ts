@@ -31,6 +31,9 @@ export type UserProfile = {
 }
 
 /** users/{uid}/tasks/{taskId} document (+ its id). */
+/** Metadados do comprovante de uma tarefa (o arquivo fica no Storage). */
+export type TaskProof = { path: string; fileName: string; contentType: string; size: number }
+
 export type TaskDoc = {
   id: string
   dayKey: string
@@ -55,6 +58,10 @@ export type TaskDoc = {
   /** Set while the person in charge has reported the task as done and a manager must confirm it. */
   awaitingBy?: { uid: string; name: string }
   awaitingAt?: Timestamp | null
+  /** Quem criou a tarefa exige um comprovante (foto ou PDF) para o responsável sem `concluir-tarefas` avisar que fez. */
+  requireProof?: boolean
+  /** O comprovante enviado junto com o aviso; o arquivo está no Storage (`path`). */
+  proof?: TaskProof
   /** A user-made category (name + color); the task then also has category 'outro'. */
   customCategory?: { label: string; color: string }
   /** Free-text details (optional). */

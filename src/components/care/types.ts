@@ -86,6 +86,12 @@ export type Task = {
   repeats?: string
   /** The person in charge said it is done and a manager still has to confirm it. */
   awaiting?: { uid: string; name: string }
+  /** Quem criou a tarefa exige comprovante (foto ou PDF) do responsável sem permissão de concluir. */
+  requireProof?: boolean
+  /** O comprovante enviado com o aviso de "feita" (o arquivo está no Storage). */
+  proof?: { path: string; fileName: string; contentType: string; size: number }
+  /** uid de quem criou (só quem criou e quem conclui tarefas vê o comprovante). */
+  createdByUid?: string
   /** Set when the task has a user-made category; `category` is then only a fallback. */
   customCategory?: CustomCategory
   /** uid of the responsible circle member (only while they are an active member). */
@@ -114,6 +120,8 @@ export type NewTaskInput = {
   time: string
   /** uid of the responsible circle member. */
   assigneeId?: string
+  /** O responsável (sem permissão de concluir) precisa anexar foto ou PDF para avisar que fez. */
+  requireProof?: boolean
 }
 
 /** Time slots offered when creating or postponing a task. */

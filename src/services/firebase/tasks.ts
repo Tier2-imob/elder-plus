@@ -14,10 +14,14 @@ import {
   type DocumentData,
   type QueryDocumentSnapshot,
   type Unsubscribe,
+  getDocs,
 } from 'firebase/firestore'
+import { deleteObject, getBytes, ref as storageRef, uploadBytes } from 'firebase/storage'
 
-import { auth, db } from './config'
-import type { TaskDoc } from './types'
+import { MAX_DOCUMENT_BYTES, isDocumentType, safeFileName } from '@/services/documents'
+
+import { auth, db, storage } from './config'
+import type { TaskDoc, TaskProof } from './types'
 
 /**
  * Quem está fazendo a ação, gravado em `lastActionBy` nas mudanças da tarefa: as Cloud Functions que
@@ -41,6 +45,8 @@ export type NewTaskDoc = {
   /** Responsible member (uid + name at assignment time). */
   assigneeId?: string
   assignee?: string
+  /** O responsável (sem permissão de concluir) precisa anexar comprovante para avisar que fez. */
+  requireProof?: boolean
   createdBy: { uid: string; name: string }
 }
 
@@ -69,6 +75,8 @@ function toTaskDoc(d: QueryDocumentSnapshot<DocumentData>): TaskDoc {
     recurrence: data.recurrence,
     awaitingBy: data.awaitingBy ?? undefined,
     awaitingAt: data.awaitingAt ?? null,
+    requireProof: data.requireProof === true ? true : undefined,
+    proof: data.proof?.path ? (data.proof as TaskProof) : undefined,
     description: data.description,
     createdAt: data.createdAt ?? null,
     createdBy: data.createdBy,
@@ -116,6 +124,7 @@ export async function createTask(circleId: string, input: NewTaskDoc): Promise<T
     ...(input.recurrence ? { recurrence: input.recurrence } : {}),
     ...(input.description ? { description: input.description } : {}),
     ...(input.assigneeId ? { assigneeId: input.assigneeId, assignee: input.assignee ?? '' } : {}),
+    ...(input.requireProof ? { requireProof: true } : {}),
   }
   const ref = await addDoc(collection(db, 'circles', circleId, 'tasks'), {
     ...data,
@@ -148,13 +157,83 @@ export async function reportTaskDone(
   })
 }
 
-/** Takes the report back (the manager returns the task to pending, or the reporter undoes it). */
-export async function clearTaskReport(circleId: string, taskId: string): Promise<void> {
+/**
+ * Takes the report back (the manager returns the task to pending, or the reporter undoes it). O
+ * comprovante, se houver, é apagado: o arquivo primeiro (a regra do Storage olha a tarefa) e depois o campo.
+ */
+export async function clearTaskReport(circleId: string, taskId: string, proofPath?: string): Promise<void> {
+  if (proofPath) await removeProofFile(proofPath)
   await updateDoc(doc(db, 'circles', circleId, 'tasks', taskId), {
     awaitingBy: deleteField(),
     awaitingAt: deleteField(),
+    proof: deleteField(),
     ...actor(),
   })
+}
+
+// ─── Comprovante de conclusão (foto ou PDF) ─────────────────────────────────────
+
+/** O arquivo escolhido pelo responsável (já no aparelho). */
+export type ProofFile = { localUri: string; fileName: string; contentType: string; size: number }
+
+/** Apaga o arquivo do comprovante; arquivo que já não existe não é erro. */
+async function removeProofFile(path: string): Promise<void> {
+  try {
+    await deleteObject(storageRef(storage, path))
+  } catch (e) {
+    if ((e as { code?: string }).code !== 'storage/object-not-found') throw e
+  }
+}
+
+/**
+ * O responsável avisa que fez a tarefa, com o comprovante. O arquivo vai primeiro (a regra do Storage
+ * confere que a tarefa exige comprovante e que quem envia é o responsável); se o aviso não puder ser
+ * gravado, o arquivo enviado é removido. Um comprovante anterior (de um aviso desfeito antes) é apagado.
+ */
+export async function reportTaskWithProof(
+  circleId: string,
+  taskId: string,
+  by: { uid: string; name: string },
+  file: ProofFile,
+  previousProofPath?: string
+): Promise<void> {
+  if (file.size > MAX_DOCUMENT_BYTES) throw new Error('proof-too-large')
+  if (!isDocumentType(file.contentType)) throw new Error('proof-bad-type')
+  const fileName = `${Date.now()}-${safeFileName(file.fileName)}`.slice(0, 120)
+  const path = `circles/${circleId}/tasks/${taskId}/proof/${fileName}`
+  const fileRef = storageRef(storage, path)
+
+  const blob = await (await fetch(file.localUri)).blob()
+  await uploadBytes(fileRef, blob, { contentType: file.contentType })
+  try {
+    await updateDoc(doc(db, 'circles', circleId, 'tasks', taskId), {
+      awaitingBy: { uid: by.uid, name: by.name },
+      awaitingAt: serverTimestamp(),
+      proof: { path, fileName, contentType: file.contentType, size: blob.size },
+      ...actor(),
+    })
+  } catch (e) {
+    await deleteObject(fileRef).catch(() => undefined)
+    throw e
+  }
+  if (previousProofPath && previousProofPath !== path) await removeProofFile(previousProofPath).catch(() => undefined)
+}
+
+/**
+ * Baixa o comprovante pelo SDK (com o login da pessoa, passando pela regra do Storage: só vê quem criou
+ * a tarefa e quem conclui tarefas). Não se usa link de download, que vale para quem o tiver.
+ */
+export async function downloadTaskProof(proof: Pick<TaskProof, 'path'>): Promise<Uint8Array> {
+  return new Uint8Array(await getBytes(storageRef(storage, proof.path), MAX_DOCUMENT_BYTES))
+}
+
+/** Exclusão definitiva do círculo: apaga os comprovantes de todas as tarefas. */
+export async function deleteAllTaskProofs(circleId: string): Promise<void> {
+  const snap = await getDocs(collection(db, 'circles', circleId, 'tasks'))
+  for (const d of snap.docs) {
+    const path = d.data().proof?.path
+    if (typeof path === 'string' && path) await removeProofFile(path)
+  }
 }
 
 /** Unmark a task complete (revert to pending). */
@@ -216,18 +295,21 @@ export async function createTasks(circleId: string, inputs: NewTaskDoc[]): Promi
       ...(input.recurrence ? { recurrence: input.recurrence } : {}),
       ...(input.description ? { description: input.description } : {}),
       ...(input.assigneeId ? { assigneeId: input.assigneeId, assignee: input.assignee ?? '' } : {}),
+      ...(input.requireProof ? { requireProof: true } : {}),
     })
   })
   await batch.commit()
 }
 
 /** Deletes several tasks in one batch (the rest of a series). */
-export async function deleteTasks(circleId: string, taskIds: string[]): Promise<void> {
+export async function deleteTasks(circleId: string, taskIds: string[], proofPaths: string[] = []): Promise<void> {
+  for (const path of proofPaths) await removeProofFile(path)
   const batch = writeBatch(db)
   taskIds.forEach((id) => batch.delete(doc(db, 'circles', circleId, 'tasks', id)))
   await batch.commit()
 }
 
-export async function deleteTask(circleId: string, taskId: string): Promise<void> {
+export async function deleteTask(circleId: string, taskId: string, proofPath?: string): Promise<void> {
+  if (proofPath) await removeProofFile(proofPath)
   await deleteDoc(doc(db, 'circles', circleId, 'tasks', taskId))
 }

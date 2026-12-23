@@ -4,6 +4,7 @@ rules_version = '2';
 // permissões do círculo (guardadas em circles/{circleId}/members/{uid}, no Firestore):
 //   ver-documentos    → baixar
 //   editar-documentos → enviar e excluir (e só em círculo ativo)
+// Também guarda os comprovantes de conclusão de tarefas (ver mais abaixo).
 // Quem sai do círculo ou perde a permissão perde o acesso na hora. Todo o resto é negado.
 service firebase.storage {
   match /b/{bucket}/o {
@@ -32,6 +33,26 @@ service firebase.storage {
       return request.resource.size > 0
         && request.resource.size <= 10 * 1024 * 1024
         && request.resource.contentType in ['application/pdf', 'image/jpeg', 'image/png'];
+    }
+
+    function taskData(circleId, taskId) {
+      return firestore.get(/databases/(default)/documents/circles/$(circleId)/tasks/$(taskId)).data;
+    }
+
+    // Comprovante de conclusão de tarefa: circles/{circleId}/tasks/{taskId}/proof/{nome}.
+    //   enviar   → só o responsável pela tarefa, e só se quem a criou exigiu comprovante (requireProof)
+    //   ver      → quem criou a tarefa e quem pode concluir tarefas (confirma o aviso)
+    //   excluir  → quem confirma/edita a rotina, ou o próprio responsável (ao desfazer o aviso)
+    match /circles/{circleId}/tasks/{taskId}/proof/{fileName} {
+      allow read: if can(circleId, 'ver-rotina')
+        && (taskData(circleId, taskId).get('createdBy', {}).get('uid', null) == request.auth.uid
+            || can(circleId, 'concluir-tarefas'));
+      allow create: if resource == null && can(circleId, 'ver-rotina') && circleActive(circleId) && validUpload()
+        && taskData(circleId, taskId).get('requireProof', false) == true
+        && taskData(circleId, taskId).get('assigneeId', null) == request.auth.uid
+        && taskData(circleId, taskId).get('done', false) == false;
+      allow delete: if can(circleId, 'concluir-tarefas') || can(circleId, 'editar-rotina')
+        || (can(circleId, 'ver-rotina') && taskData(circleId, taskId).get('assigneeId', null) == request.auth.uid);
     }
 
     match /circles/{circleId}/documents/{docId}/{fileName} {

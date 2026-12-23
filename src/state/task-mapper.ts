@@ -40,6 +40,9 @@ export function toTask(doc: TaskDoc, names: Map<string, string>, now: Date = new
     repeats: doc.recurrence ? describeRecurrence(recurrenceOf(doc.recurrence), dayKey) : undefined,
     // Waiting for confirmation only while the task is not concluded.
     awaiting: !doc.done && doc.awaitingBy?.uid ? { uid: doc.awaitingBy.uid, name: doc.awaitingBy.name } : undefined,
+    requireProof: doc.requireProof === true ? true : undefined,
+    proof: doc.proof?.path ? doc.proof : undefined,
+    createdByUid: doc.createdBy?.uid,
     description: doc.description,
     createdAt: doc.createdAt ? doc.createdAt.toDate() : null,
     createdBy: doc.createdBy?.name,

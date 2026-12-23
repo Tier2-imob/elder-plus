@@ -151,6 +151,19 @@ service cloud.firestore {
         && data.storagePath.matches('^circles/' + circleId + '/documents/' + docId + '/[^/]+$');
     }
 
+    // Comprovante de conclusão de uma tarefa (foto ou PDF): só os metadados ficam na tarefa; o arquivo está
+    // no Storage em circles/{circleId}/tasks/{taskId}/proof/{nome} (ver storage.rules).
+    function validProof(p, circleId, taskId) {
+      return p is map
+        && p.keys().hasOnly(['path', 'fileName', 'contentType', 'size'])
+        && p.keys().hasAll(['path', 'fileName', 'contentType', 'size'])
+        && p.fileName is string && p.fileName.size() >= 1 && p.fileName.size() <= 120
+        && p.path is string
+        && p.path == 'circles/' + circleId + '/tasks/' + taskId + '/proof/' + p.fileName
+        && p.contentType in ['application/pdf', 'image/jpeg', 'image/png']
+        && p.size is int && p.size > 0 && p.size <= 10485760;
+    }
+
     function changed() {
       return request.resource.data.diff(resource.data).affectedKeys();
     }
@@ -415,40 +428,49 @@ service cloud.firestore {
       // Tarefas. Concluir (done) e confirmar o aviso de "feita" são decisões de quem tem
       // `concluir-tarefas`; quem só edita a rotina não mexe nesses campos. A pessoa responsável pela
       // tarefa pode avisar que a fez (awaitingBy/awaitingAt) e desfazer o próprio aviso: o gestor então
-      // confirma (done = true) ou devolve (apaga o aviso, a tarefa volta a pendente).
+      // confirma (done = true) ou devolve (apaga o aviso, a tarefa volta a pendente). Se quem criou a tarefa
+      // exigiu comprovante (`requireProof`), o aviso precisa trazer o comprovante (`proof`); devolver ou desfazer
+      // o aviso apaga o comprovante, e confirmar o mantém. `requireProof` e `proof` não mudam por edição comum.
       match /tasks/{taskId} {
         allow read: if can(circleId, 'ver-rotina');
         // Inativo = somente leitura; apagar só na exclusão definitiva do círculo.
         allow create: if can(circleId, 'editar-rotina') && isCircleActive(circleId)
           && request.resource.data.get('done', false) == false
-          && request.resource.data.get('awaitingBy', null) == null;
+          && request.resource.data.get('awaitingBy', null) == null
+          && request.resource.data.get('proof', null) == null
+          && request.resource.data.get('requireProof', false) is bool;
         allow update: if isCircleActive(circleId) && (
           // Editar a tarefa (horário, responsável, categoria...), sem tocar na conclusão.
           (
             can(circleId, 'editar-rotina')
-            && !changed().hasAny(['done', 'awaitingBy', 'awaitingAt'])
+            && !changed().hasAny(['done', 'awaitingBy', 'awaitingAt', 'proof', 'requireProof'])
           )
           // Concluir, desmarcar, confirmar ou devolver um aviso.
           || (
             can(circleId, 'concluir-tarefas')
-            && changed().hasOnly(['done', 'awaitingBy', 'awaitingAt', 'lastActionBy'])
+            && changed().hasOnly(['done', 'awaitingBy', 'awaitingAt', 'proof', 'lastActionBy'])
           )
           // A pessoa responsável avisa que fez (só se ainda não está concluída).
           || (
             can(circleId, 'ver-rotina')
             && resource.data.get('assigneeId', null) == request.auth.uid
             && resource.data.get('done', false) == false
-            && changed().hasOnly(['awaitingBy', 'awaitingAt', 'lastActionBy'])
+            && changed().hasOnly(['awaitingBy', 'awaitingAt', 'proof', 'lastActionBy'])
             && request.resource.data.get('awaitingBy', null) != null
             && request.resource.data.awaitingBy.uid == request.auth.uid
+            // Tarefa que exige comprovante: o aviso só vale com o comprovante junto. Sem a exigência, nada de comprovante.
+            && (resource.data.get('requireProof', false)
+              ? validProof(request.resource.data.get('proof', null), circleId, taskId)
+              : !changed().hasAny(['proof']))
           )
           // Quem avisou desfaz o próprio aviso.
           || (
             can(circleId, 'ver-rotina')
             && resource.data.get('awaitingBy', null) != null
             && resource.data.awaitingBy.uid == request.auth.uid
-            && changed().hasOnly(['awaitingBy', 'awaitingAt', 'lastActionBy'])
+            && changed().hasOnly(['awaitingBy', 'awaitingAt', 'proof', 'lastActionBy'])
             && request.resource.data.get('awaitingBy', null) == null
+            && request.resource.data.get('proof', null) == null
           )
         );
         allow delete: if (can(circleId, 'editar-rotina') && isCircleActive(circleId))

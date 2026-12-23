@@ -38,6 +38,7 @@ import {
   type NewTaskInput,
   type TaskCategory,
 } from './types'
+import { AnimatedSwitch } from '@/components/AnimatedSwitch'
 import { Modal, useColors } from '@/theme/theme-context'
 
 type Selection = { kind: 'builtin'; key: TaskCategory } | { kind: 'custom'; custom: CustomCategory }
@@ -74,6 +75,7 @@ export function NewTaskModal({
   const [repeatDays, setRepeatDays] = useState<WeekdayIndex[]>(() => [weekdayIndexOf(todayKey)])
   const [repeatWeeks, setRepeatWeeks] = useState(4)
   const [assignee, setAssignee] = useState<string | undefined>(undefined)
+  const [requireProof, setRequireProof] = useState(false)
   const [attempted, setAttempted] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState<string | undefined>(undefined)
@@ -85,6 +87,11 @@ export function NewTaskModal({
 
   // The user's own categories, offered next to the built-in ones.
   const customs: CustomCategory[] = categories.map((c) => ({ label: c.label, color: c.color }))
+
+  // A exigência só faz sentido para um responsável que NÃO pode concluir a tarefa sozinho: ele é quem avisa
+  // que fez, e o aviso passa a exigir o comprovante. Quem pode concluir não é afetado.
+  const assigneeMember = members.find((m) => m.id === assignee)
+  const proofApplies = !!assigneeMember && !assigneeMember.permissions.includes('concluir-tarefas')
 
   const titleError = title.trim().length >= 2 ? undefined : 'Digite um título, com pelo menos 2 letras.'
   const time = parseTimeInput(timeText)
@@ -130,6 +137,7 @@ export function NewTaskModal({
         time,
         recurrence: repeat === 'none' ? undefined : recurrence,
         assigneeId: assignee,
+        requireProof: proofApplies && requireProof ? true : undefined,
       })
       onClose()
     } catch (e) {
@@ -296,6 +304,25 @@ export function NewTaskModal({
                 />
               ))}
             </View>
+
+            {proofApplies ? (
+              <Pressable
+                accessibilityRole="switch"
+                accessibilityLabel="Exigir comprovante de conclusão"
+                accessibilityState={{ checked: requireProof }}
+                onPress={() => setRequireProof((v) => !v)}
+                className="flex-row items-center gap-3 mt-4 rounded-2xl bg-field px-4 py-3 active:opacity-80"
+              >
+                <MaterialIcons name="attach-file" size={22} color={colors.heading} />
+                <View className="flex-1">
+                  <Text className="font-hanken-bold text-ink text-[15px]">Exigir comprovante</Text>
+                  <Text className="font-hanken text-muted text-[13px] leading-[18px]">
+                    {assigneeMember?.name} não conclui tarefas sozinho(a). Para avisar que fez, vai precisar anexar uma foto ou PDF.
+                  </Text>
+                </View>
+                <AnimatedSwitch value={requireProof} onValueChange={setRequireProof} decorative />
+              </Pressable>
+            ) : null}
           </ScrollView>
 
           {submitError ? (

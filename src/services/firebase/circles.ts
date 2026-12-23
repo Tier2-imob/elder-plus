@@ -1,6 +1,7 @@
 import { getRandomBytes } from 'expo-crypto'
 
 import { deleteAllDocuments } from './documents'
+import { deleteAllTaskProofs } from './tasks'
 import {
   arrayRemove,
   collection,
@@ -535,6 +536,7 @@ export async function dissolveCircle(
 ): Promise<void> {
   // Prontuário primeiro: os arquivos do Storage só se apagam enquanto ainda há permissão de membro.
   await deleteAllDocuments(circle.id)
+  await deleteAllTaskProofs(circle.id)
 
   for (const name of ['tasks', 'medications', 'medicationDoses', 'healthCards', 'notes', 'directNotes'] as const) {
     const snap = await getDocs(collection(db, 'circles', circle.id, name))

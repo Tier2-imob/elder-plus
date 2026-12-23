@@ -52,6 +52,11 @@ type CareTasksValue = {
   complete: (taskId: string) => Promise<void>
   /** The person in charge reports the task as done; a manager must confirm. */
   report: (taskId: string) => Promise<void>
+  /**
+   * O responsável avisa que fez a tarefa que exige comprovante, enviando a foto ou o PDF. Lança erro se o
+   * envio falhar (a janela do comprovante mostra a mensagem e mantém o arquivo escolhido).
+   */
+  reportWithProof: (taskId: string, file: tasks.ProofFile) => Promise<void>
   /** Takes a report back: a manager returning the task to pending, or the reporter undoing it. */
   clearReport: (taskId: string) => Promise<void>
   uncomplete: (taskId: string) => Promise<void>
@@ -157,16 +162,25 @@ export function CareTasksProvider({ children }: { children: ReactNode }) {
     [circleId, membership]
   )
 
+  const reportWithProof = useCallback(
+    async (taskId: string, file: tasks.ProofFile): Promise<void> => {
+      if (!circleId || !membership) throw new Error('No circle to report in')
+      const previous = docs.find((d) => d.id === taskId)?.proof?.path
+      await tasks.reportTaskWithProof(circleId, taskId, { uid: membership.uid, name: membership.name }, file, previous)
+    },
+    [circleId, membership, docs]
+  )
+
   const clearReport = useCallback(
     async (taskId: string): Promise<void> => {
       if (!circleId) return
       try {
-        await tasks.clearTaskReport(circleId, taskId)
+        await tasks.clearTaskReport(circleId, taskId, docs.find((d) => d.id === taskId)?.proof?.path)
       } catch (e) {
         console.warn('clearTaskReport failed', e)
       }
     },
-    [circleId]
+    [circleId, docs]
   )
 
   const uncomplete = useCallback(
@@ -223,12 +237,12 @@ export function CareTasksProvider({ children }: { children: ReactNode }) {
     async (taskId: string): Promise<void> => {
       if (!circleId) return
       try {
-        await tasks.deleteTask(circleId, taskId)
+        await tasks.deleteTask(circleId, taskId, docs.find((d) => d.id === taskId)?.proof?.path)
       } catch (e) {
         console.warn('deleteTask failed', e)
       }
     },
-    [circleId]
+    [circleId, docs]
   )
 
   const create = useCallback(
@@ -273,9 +287,11 @@ export function CareTasksProvider({ children }: { children: ReactNode }) {
       if (!circleId) return
       const from = docs.find((d) => d.id === taskId)
       if (!from?.seriesId) return
-      const ids = docs.filter((d) => d.seriesId === from.seriesId && d.dayKey >= from.dayKey).map((d) => d.id)
+      const series = docs.filter((d) => d.seriesId === from.seriesId && d.dayKey >= from.dayKey)
+      const ids = series.map((d) => d.id)
+      const proofPaths = series.flatMap((d) => (d.proof?.path ? [d.proof.path] : []))
       try {
-        await tasks.deleteTasks(circleId, ids)
+        await tasks.deleteTasks(circleId, ids, proofPaths)
       } catch (e) {
         console.warn('deleteTasks failed', e)
       }
@@ -298,6 +314,7 @@ export function CareTasksProvider({ children }: { children: ReactNode }) {
       create,
       complete,
       report,
+      reportWithProof,
       clearReport,
       uncomplete,
       rescheduleTime,
@@ -306,7 +323,7 @@ export function CareTasksProvider({ children }: { children: ReactNode }) {
       remove,
       removeSeriesFrom,
     }),
-    [docs, names, tasksLoading, membership, create, complete, report, clearReport, uncomplete, rescheduleTime, assignTo, changeCategory, remove, removeSeriesFrom]
+    [docs, names, tasksLoading, membership, create, complete, report, reportWithProof, clearReport, uncomplete, rescheduleTime, assignTo, changeCategory, remove, removeSeriesFrom]
   )
 
   return <CareTasksContext.Provider value={value}>{children}</CareTasksContext.Provider>

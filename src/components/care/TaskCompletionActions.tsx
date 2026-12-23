@@ -1,8 +1,11 @@
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
+import { useState } from 'react'
 import { Pressable, Text, View } from 'react-native'
 
 import { useCareTasks } from '@/state/care-tasks-context'
 
+import { ProofButton } from './ProofButton'
+import { ProofModal } from './ProofModal'
 import { GhostButton } from './TaskPickers'
 import type { Task } from './types'
 import { useColors } from '@/theme/theme-context'
@@ -63,7 +66,8 @@ export function TaskCompletionActions({
   onToggleDone: () => void
 }) {
   const colors = useColors()
-  const { canComplete, me, report, clearReport } = useCareTasks()
+  const { canComplete, me, report, reportWithProof, clearReport } = useCareTasks()
+  const [proofOpen, setProofOpen] = useState(false)
   const awaiting = !done ? task.awaiting : undefined
   const isAssignee = !!me && task.assigneeId === me.uid
   const reportedByMe = !!awaiting && !!me && awaiting.uid === me.uid
@@ -92,6 +96,7 @@ export function TaskCompletionActions({
             onPress={onToggleDone}
           />
           <GhostButton label="Voltar a pendente" icon="undo" onPress={() => void clearReport(task.id)} />
+          <ProofButton task={task} />
         </>
       )
     }
@@ -100,6 +105,22 @@ export function TaskCompletionActions({
 
   if (canComplete) {
     return <GreenButton icon="check" label="Concluir" accessibilityLabel="Marcar como concluída" onPress={onToggleDone} />
+  }
+  if (isAssignee && task.requireProof) {
+    // Quem criou a tarefa exigiu comprovante: o aviso só sai com a foto ou o PDF anexado.
+    return (
+      <>
+        <GreenButton
+          icon="attach-file"
+          label="Anexar comprovante"
+          accessibilityLabel="Anexar o comprovante para avisar que a tarefa foi feita"
+          onPress={() => setProofOpen(true)}
+        />
+        {proofOpen ? (
+          <ProofModal taskTitle={task.title} onClose={() => setProofOpen(false)} onSend={(file) => reportWithProof(task.id, file)} />
+        ) : null}
+      </>
+    )
   }
   if (isAssignee) {
     return (
