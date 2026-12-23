@@ -26,6 +26,8 @@ export type Palette = {
   muted: string
   /** Bordas e divisórias. */
   hairline: string
+  /** Borda dos cartões (família, tarefas, Minha conta): azul acinzentado discreto no claro; no alto contraste, a mesma `hairline`. */
+  cardEdge: string
   /** Fundo dos campos de texto e a cor do texto de dica (placeholder). */
   field: string
   placeholder: string
@@ -71,6 +73,7 @@ export const PALETTES: Record<ThemeName, Palette> = {
     ink: '#16283A',
     muted: '#606E78',
     hairline: '#E4DCD3',
+    cardEdge: '#B4C1CF',
     field: '#ECEBEB',
     placeholder: '#4F5D68',
     terracotta: '#DD7C54',
@@ -98,6 +101,7 @@ export const PALETTES: Record<ThemeName, Palette> = {
     ink: '#FFFFFF',
     muted: '#C9D5E0',
     hairline: '#9DB4CB',
+    cardEdge: '#9DB4CB',
     field: '#0E2E50',
     placeholder: '#C9D5E0',
     terracotta: '#FFA27F',

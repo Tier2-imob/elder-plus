@@ -29,6 +29,7 @@ import type {
 } from '@/components/care/types'
 import MaterialIcons from '@expo/vector-icons/MaterialIcons'
 import { Pressable, ScrollView, Text, View } from 'react-native'
+import { SegmentedTabs } from '@/components/SegmentedTabs'
 import { useColors } from '@/theme/theme-context'
 
 type CareTab = 'rotina' | 'saude' | 'familia'
@@ -188,39 +189,14 @@ export function CareScreen({
         <CircleSwitcher {...circleSwitcher} />
 
         {/* Abas: Rotina / Saúde / Família */}
-        <View
-          className="flex-row rounded-2xl p-1.5"
-          style={{ backgroundColor: colors.tint(0.07) }}
-        >
-          {visibleTabs.map(({ key, label, icon }) => {
-            const isActive = tab === key
-            return (
-              <Pressable
-                key={key}
-                accessibilityRole="button"
-                accessibilityLabel={label}
-                onPress={() => {
-                  setTab(key)
-                  setInviteRequest(undefined)
-                }}
-                className="flex-1 items-center py-2.5 rounded-xl active:opacity-80"
-                style={{ backgroundColor: isActive ? colors.heading : 'transparent' }}
-              >
-                <MaterialIcons
-                  name={icon as never}
-                  size={16}
-                  color={isActive ? colors.onPrimary : colors.muted}
-                />
-                <Text
-                  className="font-hanken-bold text-xs mt-0.5"
-                  style={{ color: isActive ? colors.onPrimary : colors.muted }}
-                >
-                  {label}
-                </Text>
-              </Pressable>
-            )
-          })}
-        </View>
+        <SegmentedTabs
+          tabs={visibleTabs}
+          active={tab}
+          onChange={(key) => {
+            setTab(key)
+            setInviteRequest(undefined)
+          }}
+        />
         </View>
       </View>
 

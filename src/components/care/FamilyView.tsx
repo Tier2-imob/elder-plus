@@ -15,8 +15,7 @@ import {
   type InviteSummary,
   type PermissionKey,
 } from './types'
-import { softEdge } from './TaskPickers'
-import { useColors, useTheme } from '@/theme/theme-context'
+import { useColors } from '@/theme/theme-context'
 
 /** Everything the Família tab needs to manage the circle (present only for managers). */
 export type FamilyManagement = {
@@ -313,14 +312,13 @@ function SelfSection({ self }: { self: FamilySelf }) {
  */
 function Card({ children, soft = false }: { children: ReactNode; soft?: boolean }) {
   const colors = useColors()
-  const { contrast } = useTheme()
   return (
     <View
       className="rounded-3xl p-5 mb-4"
       style={{
         backgroundColor: soft ? colors.tint(0.05) : colors.surface,
         borderWidth: 1.4,
-        borderColor: softEdge(colors, contrast),
+        borderColor: colors.cardEdge,
       }}
     >
       {children}

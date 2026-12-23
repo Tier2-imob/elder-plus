@@ -140,7 +140,7 @@ export function TaskCard({
       style={{
         ...(flat
           ? {}
-          : { borderColor: done ? colors.successFill : colors.hairline }),
+          : { borderColor: done ? colors.successFill : colors.cardEdge }),
         backgroundColor: done ? colors.successSoft : colors.onPrimary,
       }}
     >

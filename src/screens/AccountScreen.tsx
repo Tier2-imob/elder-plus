@@ -3,7 +3,6 @@ import { Pressable, ScrollView, Text, View } from 'react-native'
 
 import { AnimatedSwitch } from '@/components/AnimatedSwitch'
 import { Avatar } from '@/components/Avatar'
-import { softEdge } from '@/components/care/TaskPickers'
 import type { AccountRole } from '@/components/types'
 import { roleInUse } from '@/services/profiles'
 import { useEmergencyTrigger } from '@/state/emergency-trigger'
@@ -23,14 +22,13 @@ function SettingsRow({
   onPress: () => void
 }) {
   const colors = useColors()
-  const { contrast } = useTheme()
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`${title}. ${subtitle}`}
       onPress={onPress}
       className="min-h-[72px] flex-row items-center gap-4 rounded-3xl bg-surface px-5 mb-3 active:opacity-70"
-      style={{ borderWidth: 1.4, borderColor: softEdge(colors, contrast) }}
+      style={{ borderWidth: 1.4, borderColor: colors.cardEdge }}
     >
       <View className="w-12 h-12 rounded-2xl items-center justify-center bg-primary/10">
         <MaterialIcons name={icon} size={24} color={colors.heading} />
@@ -57,7 +55,7 @@ function ContrastRow() {
       accessibilityState={{ checked: contrast }}
       onPress={() => setContrast(!contrast)}
       className="min-h-[72px] flex-row items-center gap-4 rounded-3xl bg-surface px-5 mb-3 active:opacity-70"
-      style={{ borderWidth: 1.4, borderColor: softEdge(colors, contrast) }}
+      style={{ borderWidth: 1.4, borderColor: colors.cardEdge }}
     >
       <View className="w-12 h-12 rounded-2xl items-center justify-center bg-primary/10">
         <MaterialIcons name="contrast" size={24} color={colors.heading} />
@@ -76,7 +74,7 @@ function ContrastRow() {
 /** O interruptor das animações do aplicativo (fica lembrado no aparelho). */
 function AnimationsRow() {
   const colors = useColors()
-  const { contrast, animations, setAnimations } = useTheme()
+  const { animations, setAnimations } = useTheme()
   return (
     <Pressable
       accessibilityRole="switch"
@@ -84,7 +82,7 @@ function AnimationsRow() {
       accessibilityState={{ checked: animations }}
       onPress={() => setAnimations(!animations)}
       className="min-h-[72px] flex-row items-center gap-4 rounded-3xl bg-surface px-5 mb-3 active:opacity-70"
-      style={{ borderWidth: 1.4, borderColor: softEdge(colors, contrast) }}
+      style={{ borderWidth: 1.4, borderColor: colors.cardEdge }}
     >
       <View className="w-12 h-12 rounded-2xl items-center justify-center bg-primary/10">
         <MaterialIcons name="animation" size={24} color={colors.heading} />
@@ -103,7 +101,6 @@ function AnimationsRow() {
 /** Como o botão de emergência liga: segurando (padrão) ou com dois toques rápidos. */
 function EmergencyTriggerRow() {
   const colors = useColors()
-  const { contrast } = useTheme()
   const { trigger, setTrigger } = useEmergencyTrigger()
   const double = trigger === 'double'
   const change = (on: boolean) => setTrigger(on ? 'double' : 'hold')
@@ -114,7 +111,7 @@ function EmergencyTriggerRow() {
       accessibilityState={{ checked: double }}
       onPress={() => change(!double)}
       className="min-h-[72px] flex-row items-center gap-4 rounded-3xl bg-surface px-5 mb-3 active:opacity-70"
-      style={{ borderWidth: 1.4, borderColor: softEdge(colors, contrast) }}
+      style={{ borderWidth: 1.4, borderColor: colors.cardEdge }}
     >
       <View className="w-12 h-12 rounded-2xl items-center justify-center bg-primary/10">
         <MaterialIcons name="touch-app" size={24} color={colors.heading} />
