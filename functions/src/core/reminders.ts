@@ -44,7 +44,8 @@ export function dueTaskReminders(tasks: ReminderTask[], dayKey: string, nowMinut
     const at = parseMinutes(task.time)
     if (at === null) continue
     const until = at - nowMinutes
-    if (task.assigneeId && until > 0 && until <= TASK_SOON_MINUTES) {
+    // Com responsável, o aviso vai a ele; sem responsável, aos gerentes (ver planTaskReminder).
+    if (until > 0 && until <= TASK_SOON_MINUTES) {
       out.push({ task, kind: 'soon', key: `tarefa_${task.circleId}_${task.id}_${dayKey}_soon` })
     }
     const late = nowMinutes - at
@@ -59,13 +60,15 @@ export function dueTaskReminders(tasks: ReminderTask[], dayKey: string, nowMinut
 export function planTaskReminder(reminder: TaskReminder, members: Member[]): Outgoing[] {
   const { task, kind } = reminder
   const assignee = withPermission(members, 'ver-rotina').filter((m) => m.uid === task.assigneeId)
+  // Tarefa sem responsável: o aviso de horário vai só aos gerentes (não ao círculo inteiro).
+  const unassigned = !task.assigneeId
   const n: Note =
     kind === 'soon'
       ? {
           category: 'tarefas',
           urgent: false,
           route: '/care',
-          neutral: text(APP, 'Você tem uma tarefa chegando'),
+          neutral: text(APP, unassigned ? 'Há uma tarefa chegando' : 'Você tem uma tarefa chegando'),
           detailed: text(`Tarefa às ${task.time}`, clip(task.title, 100)),
         }
       : {
@@ -75,7 +78,7 @@ export function planTaskReminder(reminder: TaskReminder, members: Member[]): Out
           neutral: text(APP, 'Uma tarefa está atrasada'),
           detailed: text('Tarefa atrasada', `${clip(task.title, 80)} · era para as ${task.time}`),
         }
-  if (kind === 'soon') return toEach(assignee, n)
+  if (kind === 'soon') return unassigned ? toEach(managersOf(members), n) : toEach(assignee, n)
   // Atrasada: o responsável e os gerentes.
   return merge(toEach(assignee, n), toEach(managersOf(members), n))
 }

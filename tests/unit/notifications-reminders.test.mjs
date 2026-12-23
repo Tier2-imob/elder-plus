@@ -26,7 +26,8 @@ test('tarefa chegando: até 30 min antes, só com responsável', () => {
   assert.deepEqual(dueTaskReminders([task()], '2026-12-22', 9 * 60 + 30).map((r) => r.kind), ['soon']) // 30 min antes
   assert.equal(dueTaskReminders([task()], '2026-12-22', 9 * 60 + 55).length, 1)
   assert.equal(dueTaskReminders([task()], '2026-12-22', 9 * 60).length, 0) // 60 min antes
-  assert.equal(dueTaskReminders([task({ assigneeId: undefined })], '2026-12-22', 9 * 60 + 40).length, 0)
+  // Sem responsável também há aviso (vai aos gerentes).
+  assert.deepEqual(dueTaskReminders([task({ assigneeId: undefined })], '2026-12-22', 9 * 60 + 40).map((r) => r.kind), ['soon'])
 })
 
 test('tarefa atrasada: de 30 min a 4 h depois, nunca se concluída ou já avisada como feita', () => {
@@ -54,6 +55,17 @@ test('tarefa atrasada vai ao responsável e aos gerentes; chegando, só ao respo
   assert.deepEqual(soon.map((i) => i.uid), ['bia'])
   const late = planTaskReminder({ task: task(), kind: 'late', key: 'k' }, members)
   assert.deepEqual(late.map((i) => i.uid).sort(), ['ana', 'bia'])
+})
+
+test('tarefa sem responsável: o aviso de horário vai só aos gerentes, nunca ao círculo todo', () => {
+  const members = [
+    { uid: 'ana', permissions: ['ver-rotina', 'gerenciar-membros'], status: 'ativo' },
+    { uid: 'bia', permissions: ['ver-rotina'], status: 'ativo' },
+    { uid: 'caio', permissions: ['ver-rotina'], status: 'ativo' },
+  ]
+  const open = task({ assigneeId: undefined })
+  assert.deepEqual(planTaskReminder({ task: open, kind: 'soon', key: 'k' }, members).map((i) => i.uid), ['ana'])
+  assert.deepEqual(planTaskReminder({ task: open, kind: 'late', key: 'k' }, members).map((i) => i.uid), ['ana'])
 })
 
 const med = (over = {}) => ({ id: 'm1', circleId: 'c1', name: 'Losartana', times: ['08:00', '20:00'], createdAtMs: new Date('2026-12-01T00:00:00-03:00').getTime(), ...over })
