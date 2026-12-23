@@ -83,7 +83,7 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
         headerShown: false,
         contentStyle: { backgroundColor: colors.page },
         animation: push,
-        animationDuration: 250,
+        animationDuration: 190,
       }}
     >
       <Stack.Screen name="index" options={{ animation: fade }} />

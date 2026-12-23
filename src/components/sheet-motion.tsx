@@ -6,7 +6,7 @@ import { useEffect } from 'react'
 import { useReduceMotion } from '@/theme/theme-context'
 
 /** Duração e curva da entrada dos modais: curta e sem repique, para não cansar. */
-const ENTER_MS = 300
+const ENTER_MS = 240
 
 /**
  * Cartão de modal que sobe da base da tela ("bottom sheet transition"). O fundo escurecido e a saída

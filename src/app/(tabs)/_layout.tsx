@@ -14,6 +14,14 @@ import { CircleNotesProvider, useNotes } from '@/state/circle-notes-context'
 import { TabChromeContext } from '@/state/tab-chrome'
 import { useColors, useReduceMotion } from '@/theme/theme-context'
 
+/** Lado de onde a aba nova entra: 'next' (vinda da direita) ou 'prev' (vinda da esquerda). */
+type Direction = 'next' | 'prev'
+
+/** Troca de aba: a tela atual é substituída e o lado da animação vai como parâmetro da rota. */
+function goToTab(router: ReturnType<typeof useRouter>, key: NavKey, dir: Direction) {
+  router.replace({ pathname: `/${key}`, params: { dir } } as never)
+}
+
 function navKeyOf(routeName: string): NavKey {
   return routeName === 'care' ? 'care' : routeName === 'mural' ? 'mural' : 'explore'
 }
@@ -29,7 +37,7 @@ function SwipeBetweenTabs({ order, enabled, children }: { order: NavKey[]; enabl
   const segments = useSegments()
   const current = navKeyOf(segments[segments.length - 1] ?? '')
 
-  const go = (key: NavKey) => router.navigate(`/${key}` as never)
+  const go = (key: NavKey, dir: Direction) => goToTab(router, key, dir)
 
   const pan = Gesture.Pan()
     .enabled(enabled)
@@ -43,7 +51,7 @@ function SwipeBetweenTabs({ order, enabled, children }: { order: NavKey[]; enabl
       // última vem a primeira, e antes da primeira vem a última.
       if (at < 0 || order.length < 2) return
       const step = e.translationX < 0 ? 1 : -1
-      runOnJS(go)(order[(at + step + order.length) % order.length])
+      runOnJS(go)(order[(at + step + order.length) % order.length], step === 1 ? 'next' : 'prev')
     })
 
   return (
@@ -71,9 +79,12 @@ function TabsContent() {
   // Uma tela (o Mural com uma conversa aberta) pode pedir para esconder a barra e o arrasto.
   const [chromeHidden, setChromeHidden] = useState(false)
   const order: NavKey[] = ['explore', 'care', 'mural']
-  // Mesma animação nativa de "Minha conta" (deslizar de lado, 250 ms); sem movimento para quem pediu menos.
+  // Mesma animação nativa de "Minha conta" (deslizar de lado, 190 ms); sem movimento para quem pediu menos.
   const reduceMotion = useReduceMotion()
   const colors = useColors()
+  const sideOptions = ({ route }: { route: { params?: object } }) => ({
+    animation: reduceMotion ? ('none' as const) : (route.params as { dir?: string } | undefined)?.dir === 'prev' ? ('slide_from_left' as const) : ('slide_from_right' as const),
+  })
 
   return (
     <TabChromeContext.Provider value={setChromeHidden}>
@@ -83,17 +94,23 @@ function TabsContent() {
             headerShown: false,
             contentStyle: { backgroundColor: colors.page },
             animation: reduceMotion ? 'none' : 'slide_from_right',
-            animationDuration: 250,
+            animationDuration: 190,
+            // A tela nova é a que anima (a antiga é só trocada), no lado indicado pela rota.
+            animationTypeForReplace: 'push',
           }}
         >
-          <Stack.Screen name="explore" />
-          <Stack.Screen name="care" />
-          <Stack.Screen name="mural" />
+          <Stack.Screen name="explore" options={sideOptions} />
+          <Stack.Screen name="care" options={sideOptions} />
+          <Stack.Screen name="mural" options={sideOptions} />
         </Stack>
         <FloatingNav
           hidden={chromeHidden}
           active={navKeyOf(segments[segments.length - 1] ?? '')}
-          onPress={(key) => router.navigate(`/${key}` as never)}
+          onPress={(key) => {
+            const from = order.indexOf(navKeyOf(segments[segments.length - 1] ?? ''))
+            const to = order.indexOf(key)
+            if (to !== from) goToTab(router, key, to > from ? 'next' : 'prev')
+          }}
           bottomInset={insets.bottom}
           items={order}
           badges={{ mural: unreadTotal }}
