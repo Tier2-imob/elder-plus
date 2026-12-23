@@ -1,8 +1,15 @@
-import { Stack, useRouter, useSegments } from 'expo-router'
-import { useState, type ReactNode } from 'react'
-import { View } from 'react-native'
+import { Slot, useRouter, useSegments } from 'expo-router'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { StyleSheet, View, useWindowDimensions } from 'react-native'
 import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler'
-import { runOnJS } from 'react-native-reanimated'
+import Animated, {
+  Easing,
+  runOnJS,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+  type SharedValue,
+} from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { NotificationPrompt } from '@/components/NotificationPrompt'
@@ -12,37 +19,30 @@ import { CareTasksProvider } from '@/state/care-tasks-context'
 import { CircleProvider } from '@/state/circle-context'
 import { CircleNotesProvider, useNotes } from '@/state/circle-notes-context'
 import { TabChromeContext } from '@/state/tab-chrome'
+import { CareTab } from '@/tabs/CareTab'
+import { ExploreTab } from '@/tabs/ExploreTab'
+import { MuralTab } from '@/tabs/MuralTab'
 import { useColors, useReduceMotion } from '@/theme/theme-context'
 
-/** Lado de onde a aba nova entra: 'next' (vinda da direita) ou 'prev' (vinda da esquerda). */
-type Direction = 'next' | 'prev'
+const ORDER: NavKey[] = ['explore', 'care', 'mural']
 
-/** A navegação da pilha das abas (guardada pelo `screenListeners` do Stack), para limpar o histórico. */
-type TabsNav = { getState: () => { routes: { key: string }[] }; dispatch: (action: never) => void }
-let tabsNav: TabsNav | null = null
-
-/** Deixa só a tela de cima na pilha, sem animação: a rota visível continua a mesma (mesma `key`), nada remonta. */
-function trimTabsHistory() {
-  const nav = tabsNav
-  if (!nav) return
-  const { routes } = nav.getState()
-  if (routes.length <= 1) return
-  // Mesma ação que `CommonActions.reset` produz.
-  nav.dispatch({ type: 'RESET', payload: { index: 0, routes: [routes[routes.length - 1]] } } as never)
-}
-
-/**
- * Troca de aba: a aba nova é EMPILHADA (como "Minha conta"), então a tela antiga continua montada e visível
- * durante a animação. Com `replace`, a antiga era desmontada na hora e deslizava em branco. Terminada a
- * animação, o histórico é limpo (sem animação) para a pilha não crescer a cada troca.
- */
-function goToTab(router: ReturnType<typeof useRouter>, key: NavKey, dir: Direction) {
-  router.push({ pathname: `/${key}`, params: { dir } } as never)
-  setTimeout(trimTabsHistory, 450)
-}
+/** Duração do deslize entre abas (a mesma das telas empilhadas). */
+const SLIDE_MS = 190
 
 function navKeyOf(routeName: string): NavKey {
   return routeName === 'care' ? 'care' : routeName === 'mural' ? 'mural' : 'explore'
+}
+
+/** Lado de onde a aba nova entra: 1 = vem da direita, -1 = vem da esquerda. */
+type Direction = 1 | -1
+
+/** Dito por quem troca de aba (barra, arrasto) logo antes de navegar; sem ele, vale a posição na barra. */
+let requestedDirection: Direction | null = null
+
+/** Troca de aba: a rota só muda de lugar (as telas ficam montadas); `replace` mantém a pilha com uma só entrada. */
+function goToTab(router: ReturnType<typeof useRouter>, key: NavKey, dir: Direction) {
+  requestedDirection = dir
+  router.replace(`/${key}` as never)
 }
 
 /**
@@ -51,7 +51,7 @@ function navKeyOf(routeName: string): NavKey {
  * (rolagem da página). Listas horizontais internas (círculos, cartões de saúde) rolam por conta
  * própria e têm prioridade.
  */
-function SwipeBetweenTabs({ order, enabled, children }: { order: NavKey[]; enabled: boolean; children: ReactNode }) {
+function SwipeBetweenTabs({ enabled, children }: { enabled: boolean; children: ReactNode }) {
   const router = useRouter()
   const segments = useSegments()
   const current = navKeyOf(segments[segments.length - 1] ?? '')
@@ -65,12 +65,12 @@ function SwipeBetweenTabs({ order, enabled, children }: { order: NavKey[]; enabl
     .onEnd((e) => {
       const far = Math.abs(e.translationX) > 80 || Math.abs(e.velocityX) > 800
       if (!far) return
-      const at = order.indexOf(current)
+      const at = ORDER.indexOf(current)
       // Arrastar para a esquerda leva à aba da direita e vice-versa. As pontas se ligam: depois da
       // última vem a primeira, e antes da primeira vem a última.
-      if (at < 0 || order.length < 2) return
+      if (at < 0) return
       const step = e.translationX < 0 ? 1 : -1
-      runOnJS(go)(order[(at + step + order.length) % order.length], step === 1 ? 'next' : 'prev')
+      runOnJS(go)(ORDER[(at + step + ORDER.length) % ORDER.length], step)
     })
 
   return (
@@ -83,10 +83,99 @@ function SwipeBetweenTabs({ order, enabled, children }: { order: NavKey[]; enabl
 }
 
 /**
- * Explorar, Cuidados e Mural numa pilha nativa (a animação é a mesma de "Minha conta", feita pelo sistema,
- * por isso fluida). A FloatingNav é a barra de abas e é desenhada uma vez aqui (não por
- * cada tela), então ela persiste enquanto as telas mudam e a seleção anima. Os providers do círculo, das
- * tarefas e do mural envolvem todas as abas para que dividam um só estado ao vivo.
+ * Uma das telas das abas. Ela fica SEMPRE montada: a que entra desliza da lateral e a que sai desliza para
+ * o lado oposto, as duas visíveis durante o movimento; as outras ficam fora da tela. O movimento é calculado
+ * na thread de interface (Reanimated), então não depende do JavaScript, que pode estar ocupado.
+ */
+function TabScene({
+  index,
+  width,
+  from,
+  to,
+  dir,
+  progress,
+  active,
+  children,
+}: {
+  index: number
+  width: number
+  from: SharedValue<number>
+  to: SharedValue<number>
+  dir: SharedValue<number>
+  progress: SharedValue<number>
+  active: boolean
+  children: ReactNode
+}) {
+  const colors = useColors()
+  const style = useAnimatedStyle(() => {
+    let x = width * 3 // fora da tela
+    if (to.value === index) x = (1 - progress.value) * dir.value * width
+    else if (from.value === index && progress.value < 1) x = -progress.value * dir.value * width
+    return { transform: [{ translateX: x }] }
+  })
+  return (
+    <Animated.View
+      pointerEvents={active ? 'auto' : 'none'}
+      style={[StyleSheet.absoluteFill, { backgroundColor: colors.page }, style]}
+    >
+      {children}
+    </Animated.View>
+  )
+}
+
+/** As três abas montadas ao mesmo tempo, com o deslize entre elas. */
+function TabsHost({ current }: { current: NavKey }) {
+  const { width } = useWindowDimensions()
+  const reduceMotion = useReduceMotion()
+  const index = ORDER.indexOf(current)
+  const from = useSharedValue(index)
+  const to = useSharedValue(index)
+  const dir = useSharedValue(1)
+  const progress = useSharedValue(1)
+  const previous = useRef(index)
+
+  useEffect(() => {
+    if (previous.current === index) return
+    const side: Direction = requestedDirection ?? (index > previous.current ? 1 : -1)
+    requestedDirection = null
+    from.value = previous.current
+    to.value = index
+    dir.value = side
+    previous.current = index
+    if (reduceMotion) {
+      progress.value = 1
+    } else {
+      progress.value = 0
+      progress.value = withTiming(1, { duration: SLIDE_MS, easing: Easing.out(Easing.cubic) })
+    }
+  }, [index, reduceMotion, from, to, dir, progress])
+
+  const screens = [<ExploreTab key="explore" />, <CareTab key="care" />, <MuralTab key="mural" />]
+  return (
+    <View style={{ flex: 1, overflow: 'hidden' }}>
+      {screens.map((screen, i) => (
+        <TabScene
+          key={ORDER[i]}
+          index={i}
+          width={width}
+          from={from}
+          to={to}
+          dir={dir}
+          progress={progress}
+          active={i === index}
+        >
+          {screen}
+        </TabScene>
+      ))}
+    </View>
+  )
+}
+
+/**
+ * Explorar, Cuidados e Mural: as três telas ficam montadas, então trocar entre elas não recarrega nada
+ * nem trava o aplicativo. A FloatingNav é a barra de abas e é desenhada uma vez aqui, então ela persiste
+ * enquanto as telas mudam e a seleção anima. Os providers do círculo, das tarefas e do mural envolvem todas
+ * as abas para que dividam um só estado ao vivo.
  *
  * O Mural está sempre na barra; sem círculo, a própria tela dele avisa e leva ao Cuidados.
  */
@@ -97,44 +186,24 @@ function TabsContent() {
   const { unreadTotal } = useNotes()
   // Uma tela (o Mural com uma conversa aberta) pode pedir para esconder a barra e o arrasto.
   const [chromeHidden, setChromeHidden] = useState(false)
-  const order: NavKey[] = ['explore', 'care', 'mural']
-  // Mesma animação nativa de "Minha conta" (deslizar de lado, 190 ms); sem movimento para quem pediu menos.
-  const reduceMotion = useReduceMotion()
-  const colors = useColors()
-  const sideOptions = ({ route }: { route: { params?: object } }) => ({
-    animation: reduceMotion ? ('none' as const) : (route.params as { dir?: string } | undefined)?.dir === 'prev' ? ('slide_from_left' as const) : ('slide_from_right' as const),
-  })
+  const current = navKeyOf(segments[segments.length - 1] ?? '')
 
   return (
     <TabChromeContext.Provider value={setChromeHidden}>
-      <SwipeBetweenTabs order={order} enabled={!chromeHidden}>
-        <Stack
-          screenOptions={{
-            headerShown: false,
-            contentStyle: { backgroundColor: colors.page },
-            animation: reduceMotion ? 'none' : 'slide_from_right',
-            animationDuration: 190,
-          }}
-          screenListeners={({ navigation }) => {
-            tabsNav = navigation as unknown as TabsNav
-            // Terminada a entrada de uma aba, as de baixo saem da pilha (sem animação).
-            return { transitionEnd: (e) => { if (!(e.data as { closing?: boolean } | undefined)?.closing) trimTabsHistory() } }
-          }}
-        >
-          <Stack.Screen name="explore" options={sideOptions} />
-          <Stack.Screen name="care" options={sideOptions} />
-          <Stack.Screen name="mural" options={sideOptions} />
-        </Stack>
+      <SwipeBetweenTabs enabled={!chromeHidden}>
+        {/* As rotas das abas não desenham nada (ver src/tabs); o Slot só mantém a navegação por URL. */}
+        <Slot />
+        <TabsHost current={current} />
         <FloatingNav
           hidden={chromeHidden}
-          active={navKeyOf(segments[segments.length - 1] ?? '')}
+          active={current}
           onPress={(key) => {
-            const from = order.indexOf(navKeyOf(segments[segments.length - 1] ?? ''))
-            const to = order.indexOf(key)
-            if (to !== from) goToTab(router, key, to > from ? 'next' : 'prev')
+            const from = ORDER.indexOf(current)
+            const to = ORDER.indexOf(key)
+            if (to !== from) goToTab(router, key, to > from ? 1 : -1)
           }}
           bottomInset={insets.bottom}
-          items={order}
+          items={ORDER}
           badges={{ mural: unreadTotal }}
         />
       </SwipeBetweenTabs>
