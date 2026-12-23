@@ -103,16 +103,35 @@ export type RegisterResult = 'ok' | 'no-permission' | 'unsupported'
 
 const deviceRef = (uid: string, token: string) => doc(db, 'users', uid, 'devices', token)
 
-/** Grava o token deste aparelho em users/{uid}/devices (o servidor manda os avisos para esses aparelhos). */
-export async function registerDevice(uid: string): Promise<RegisterResult> {
+/** Último token gravado nesta sessão (uid + token), para não gravar o mesmo de novo. */
+let lastRegistered: string | null = null
+
+/**
+ * Grava o token deste aparelho em users/{uid}/devices (o servidor manda os avisos para esses aparelhos).
+ * `knownToken` vem do aviso de troca de token; sem ele, o token é pedido ao sistema.
+ *
+ * Só grava se o token for novo nesta sessão. Isso é o que impede um laço: no Android, PEDIR o token
+ * (getDevicePushTokenAsync) também dispara o aviso de "token novo" (addPushTokenListener), e esse aviso
+ * chama esta função de novo.
+ */
+export async function registerDevice(uid: string, knownToken?: string): Promise<RegisterResult> {
   const N = await load()
   if (!N) return 'unsupported'
   try {
     await setupChannels()
     if ((await getPermissionState()) !== 'granted') return 'no-permission'
-    const token = await N.getDevicePushTokenAsync()
-    if (typeof token.data !== 'string' || !token.data) return 'unsupported'
-    await setDoc(deviceRef(uid, token.data), { token: token.data, platform: 'android', updatedAt: serverTimestamp() })
+    const token = knownToken ?? (await N.getDevicePushTokenAsync()).data
+    if (typeof token !== 'string' || !token) return 'unsupported'
+    const key = `${uid}:${token}`
+    if (lastRegistered === key) return 'ok'
+    lastRegistered = key
+    try {
+      await setDoc(deviceRef(uid, token), { token, platform: 'android', updatedAt: serverTimestamp() })
+    } catch (e) {
+      // Falhou: deixa tentar de novo na próxima vez.
+      if (lastRegistered === key) lastRegistered = null
+      throw e
+    }
     return 'ok'
   } catch (e) {
     // Sem o google-services.json na build não há token do FCM: o app segue funcionando, sem push.
@@ -127,19 +146,23 @@ export async function unregisterDevice(uid: string): Promise<void> {
   if (!N) return
   try {
     const token = await N.getDevicePushTokenAsync()
+    lastRegistered = null
     if (typeof token.data === 'string' && token.data) await deleteDoc(deviceRef(uid, token.data))
   } catch (e) {
     console.warn('unregisterDevice failed', e)
   }
 }
 
-/** Avisa quando o token do aparelho muda (o FCM pode trocá-lo); devolve a função que cancela. */
-export function onTokenChange(callback: () => void): () => void {
+/**
+ * Avisa quando o token do aparelho muda (o FCM pode trocá-lo), já com o token; devolve a função que cancela.
+ * Atenção: no Android o aviso também chega a cada getDevicePushTokenAsync, mesmo sem mudança.
+ */
+export function onTokenChange(callback: (token: string | undefined) => void): () => void {
   let remove: (() => void) | undefined
   let cancelled = false
   void load().then((N) => {
     if (!N || cancelled) return
-    const sub = N.addPushTokenListener(() => callback())
+    const sub = N.addPushTokenListener((t) => callback(typeof t?.data === 'string' ? t.data : undefined))
     remove = () => sub.remove()
   })
   return () => {

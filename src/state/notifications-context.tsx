@@ -58,7 +58,7 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!uid || permission !== 'granted') return
     void registerDevice(uid)
-    return onTokenChange(() => void registerDevice(uid))
+    return onTokenChange((token) => void registerDevice(uid, token))
   }, [uid, permission])
 
   // Toque numa notificação: vai para a tela dela (se a conta ainda está carregando, espera).
