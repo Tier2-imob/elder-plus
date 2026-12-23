@@ -126,7 +126,7 @@ export function ModalSheet({
       className="flex-1 items-center justify-center px-6"
       style={{ backgroundColor: 'rgba(22,40,58,0.45)' }}
     >
-      <SheetCard className="w-full rounded-3xl bg-surface p-5" style={{ maxHeight }}>
+      <SheetCard captureTouches className="w-full rounded-3xl bg-surface p-5" style={{ maxHeight }}>
         {children}
       </SheetCard>
     </Pressable>

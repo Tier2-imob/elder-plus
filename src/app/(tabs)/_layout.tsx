@@ -91,7 +91,9 @@ function TabsContent() {
     <TabChromeContext.Provider value={setChromeHidden}>
     <SwipeBetweenTabs order={order} enabled={!chromeHidden}>
       <Tabs
-        screenOptions={{ headerShown: false, animation: reduceMotion ? 'none' : 'shift', ...(reduceMotion ? {} : SLIDE_TRANSITION) }}
+        // lazy: false monta as três abas de uma vez; assim nenhuma tela pesada renderiza pela primeira vez
+        // no meio da animação (era isso que derrubava os quadros ao trocar de aba pela primeira vez).
+        screenOptions={{ headerShown: false, lazy: false, animation: reduceMotion ? 'none' : 'shift', ...(reduceMotion ? {} : SLIDE_TRANSITION) }}
         tabBar={({ state, navigation }) => (
           <FloatingNav
             hidden={chromeHidden}

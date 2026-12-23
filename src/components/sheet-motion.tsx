@@ -14,10 +14,17 @@ const ENTER_MS = 300
 export function SheetCard({
   className,
   style,
+  captureTouches = false,
   children,
 }: {
   className?: string
   style?: StyleProp<ViewStyle>
+  /**
+   * Só para modais com fundo que fecha ao tocar: o cartão "segura" os toques para não chegarem ao fundo.
+   * NÃO ligar em cartões com rolagem sem fundo clicável: o cartão passa a disputar o gesto com o ScrollView
+   * e a rolagem trava.
+   */
+  captureTouches?: boolean
   children: ReactNode
 }) {
   const reduceMotion = useReducedMotion()
@@ -31,8 +38,12 @@ export function SheetCard({
   const enter = useAnimatedStyle(() => ({ transform: [{ translateY: (1 - progress.value) * height * 0.6 }] }))
 
   return (
-    // Responder vazio: toques nas partes sem botão do cartão não chegam ao fundo (que fecha o modal).
-    <Animated.View className={className} style={[style, enter]} onStartShouldSetResponder={() => true}>
+    // Responder vazio (opcional): toques nas partes sem botão do cartão não chegam ao fundo (que fecha o modal).
+    <Animated.View
+      className={className}
+      style={[style, enter]}
+      onStartShouldSetResponder={captureTouches ? () => true : undefined}
+    >
       {children}
     </Animated.View>
   )
