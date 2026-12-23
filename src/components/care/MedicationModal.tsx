@@ -235,15 +235,6 @@ export function MedicationModal({
               <MaterialIcons name="chevron-right" size={24} color={colors.onPrimary} />
             </Pressable>
             <FieldError message={attempted ? timesError : undefined} />
-            {timePickerOpen ? (
-              <TimePickerModal
-                onClose={() => setTimePickerOpen(false)}
-                onPick={(picked) => {
-                  addTime(picked)
-                  setTimePickerOpen(false)
-                }}
-              />
-            ) : null}
 
             {times.length > 0 ? (
               <>
@@ -388,6 +379,15 @@ export function MedicationModal({
 
           <CancelButton large onPress={onClose} />
         </SheetCard>
+        {timePickerOpen ? (
+          <TimePickerModal
+            onClose={() => setTimePickerOpen(false)}
+            onPick={(picked) => {
+              addTime(picked)
+              setTimePickerOpen(false)
+            }}
+          />
+        ) : null}
       </KeyboardAvoidingView>
     </Modal>
   )

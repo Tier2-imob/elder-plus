@@ -228,16 +228,6 @@ export function NewTaskModal({
               </Text>
               <MaterialIcons name="chevron-right" size={24} color={colors.onPrimary} />
             </Pressable>
-            {timePickerOpen ? (
-              <TimePickerModal
-                initial={time}
-                onClose={() => setTimePickerOpen(false)}
-                onPick={(picked) => {
-                  setTimeText(picked)
-                  setTimePickerOpen(false)
-                }}
-              />
-            ) : null}
             <FieldError message={attempted ? timeError : undefined} />
 
             <FieldLabel>Repetir</FieldLabel>
@@ -329,6 +319,16 @@ export function NewTaskModal({
           <CancelButton large onPress={onClose} />
         </SheetCard>
 
+        {timePickerOpen ? (
+          <TimePickerModal
+            initial={time}
+            onClose={() => setTimePickerOpen(false)}
+            onPick={(picked) => {
+              setTimeText(picked)
+              setTimePickerOpen(false)
+            }}
+          />
+        ) : null}
         {categoryModalOpen ? (
           <CategoryModal
             existing={categories}
