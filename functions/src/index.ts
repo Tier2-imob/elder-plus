@@ -48,6 +48,7 @@ import {
 import { merge } from './core/members.ts'
 import type { Outgoing } from './core/types.ts'
 import { deliver } from './runtime/send.ts'
+import { deleteFile, overCount, overStorage, trim, trimProof } from './runtime/limits.ts'
 import { circleIsActive, claim, loadMembers } from './runtime/store.ts'
 
 initializeApp()
@@ -298,5 +299,55 @@ export const contaIncompleta = onSchedule({ schedule: '0 10 * * *', timeZone: TI
     console.log('notificacoes: conta incompleta', await deliver(items))
   } catch (e) {
     console.error('notificacoes: erro no lembrete de conta', e)
+  }
+})
+
+// ─── Limites de uso por círculo ────────────────────────────────────────────────
+//
+// O app confere antes de criar (src/services/firebase/usage.ts); estas funções são a garantia de fato:
+// se um círculo passou do teto (corrida entre dois aparelhos, app adulterado), o item recém-criado é
+// removido. Os números ficam em src/services/circle-limits.ts. Erros são só registrados.
+
+export const limiteTarefas = onDocumentCreated('circles/{circleId}/tasks/{taskId}', async (event) => {
+  try {
+    if (event.data && (await overCount(event.params.circleId, 'tasks'))) await trim(event.data.ref, 'tarefas')
+  } catch (e) {
+    console.error('limites: erro em tarefas', e)
+  }
+})
+
+export const limiteMedicamentos = onDocumentCreated('circles/{circleId}/medications/{medicationId}', async (event) => {
+  try {
+    if (event.data && (await overCount(event.params.circleId, 'medications'))) await trim(event.data.ref, 'medicamentos')
+  } catch (e) {
+    console.error('limites: erro em medicamentos', e)
+  }
+})
+
+export const limiteDocumentos = onDocumentCreated('circles/{circleId}/documents/{docId}', async (event) => {
+  try {
+    const snap = event.data
+    if (!snap) return
+    const { circleId } = event.params
+    if ((await overCount(circleId, 'documents')) || (await overStorage(circleId))) {
+      const path = snap.data().storagePath
+      if (typeof path === 'string' && path) await deleteFile(path)
+      await trim(snap.ref, 'documentos ou armazenamento')
+    }
+  } catch (e) {
+    console.error('limites: erro em documentos', e)
+  }
+})
+
+/** Um comprovante recém-anexado a uma tarefa que deixou o círculo acima do teto de armazenamento. */
+export const limiteComprovantes = onDocumentUpdated('circles/{circleId}/tasks/{taskId}', async (event) => {
+  try {
+    const before = event.data?.before.data() as Doc | undefined
+    const after = event.data?.after.data() as Doc | undefined
+    const path = (after?.proof as { path?: unknown } | undefined)?.path
+    if (!event.data || typeof path !== 'string' || path === (before?.proof as { path?: unknown } | undefined)?.path) return
+    if (await overStorage(event.params.circleId)) await trimProof(event.data.after.ref, path)
+  } catch (e) {
+    console.error('limites: erro em comprovantes', e)
   }
 })

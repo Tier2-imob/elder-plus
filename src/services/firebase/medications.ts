@@ -14,6 +14,7 @@ import {
 } from 'firebase/firestore'
 
 import { auth, db } from './config'
+import { assertCanAdd } from './usage'
 import type { MedicationDoc, MedicationDoseDoc } from './types'
 
 /** Fields the user edits in the medication form. `createdAt` is stamped by `createMedication`. */
@@ -52,6 +53,7 @@ export async function listMedications(circleId: string): Promise<MedicationDoc[]
  * stand-in for the server `createdAt` until the next `listMedications`.
  */
 export async function createMedication(circleId: string, input: MedicationFields): Promise<MedicationDoc> {
+  await assertCanAdd(circleId, 'medications')
   const ref = await addDoc(collection(db, 'circles', circleId, 'medications'), {
     ...input,
     createdAt: serverTimestamp(),

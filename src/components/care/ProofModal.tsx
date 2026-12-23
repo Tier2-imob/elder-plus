@@ -3,6 +3,7 @@ import * as DocumentPicker from 'expo-document-picker'
 import { useState } from 'react'
 import { ActivityIndicator, Alert, Linking, Pressable, Text, View } from 'react-native'
 
+import { limitMessageOf } from '@/services/circle-limits'
 import {
   DOCUMENT_TYPES,
   MAX_DOCUMENT_BYTES,
@@ -80,7 +81,7 @@ export function ProofModal({
       onClose()
     } catch (e) {
       console.warn('proof send failed', e)
-      setError('Não foi possível enviar o comprovante. Verifique sua conexão e tente de novo.')
+      setError(limitMessageOf(e) ?? 'Não foi possível enviar o comprovante. Verifique sua conexão e tente de novo.')
       setSending(false)
     }
   }

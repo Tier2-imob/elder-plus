@@ -15,6 +15,7 @@ import {
   View,
 } from 'react-native'
 
+import { limitMessageOf } from '@/services/circle-limits'
 import {
   DOCUMENT_CATEGORIES,
   DOCUMENT_CATEGORY_LABELS,
@@ -124,7 +125,7 @@ export function DocumentModal({
       onClose()
     } catch (e) {
       console.warn('saveDocument failed', e)
-      setSubmitError('Não foi possível salvar o documento. Verifique sua conexão e tente novamente.')
+      setSubmitError(limitMessageOf(e) ?? 'Não foi possível salvar o documento. Verifique sua conexão e tente novamente.')
       setSubmitting(false)
     }
   }

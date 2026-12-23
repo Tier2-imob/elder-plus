@@ -11,6 +11,7 @@ import {
   View,
 } from 'react-native'
 
+import { limitMessageOf } from '@/services/circle-limits'
 import { useToday } from '@/hooks/useToday'
 import { sameName } from '@/services/task-categories'
 import {
@@ -142,7 +143,7 @@ export function NewTaskModal({
       onClose()
     } catch (e) {
       console.warn('createTask failed', e)
-      setSubmitError('Não foi possível criar a tarefa. Verifique sua conexão e tente novamente.')
+      setSubmitError(limitMessageOf(e) ?? 'Não foi possível criar a tarefa. Verifique sua conexão e tente novamente.')
       setSubmitting(false)
     }
   }

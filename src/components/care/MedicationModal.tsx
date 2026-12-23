@@ -28,6 +28,7 @@ import {
 import { useToday } from '@/hooks/useToday'
 
 import { MEDICATION_VIAS, type Medication, type MedicationInput } from './types'
+import { limitMessageOf } from '@/services/circle-limits'
 import { Modal, useColors } from '@/theme/theme-context'
 
 const STOCK_UNITS = ['comprimidos', 'cápsulas', 'ml', 'gotas', 'doses']
@@ -141,7 +142,7 @@ export function MedicationModal({
       onClose()
     } catch (e) {
       console.warn('saveMedication failed', e)
-      setSubmitError('Não foi possível salvar o medicamento. Verifique sua conexão e tente novamente.')
+      setSubmitError(limitMessageOf(e) ?? 'Não foi possível salvar o medicamento. Verifique sua conexão e tente novamente.')
       setSubmitting(false)
     }
   }

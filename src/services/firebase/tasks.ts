@@ -21,6 +21,7 @@ import { deleteObject, getBytes, ref as storageRef, uploadBytes } from 'firebase
 import { MAX_DOCUMENT_BYTES, isDocumentType, safeFileName } from '@/services/documents'
 
 import { auth, db, storage } from './config'
+import { assertCanAdd, assertCanStore } from './usage'
 import type { TaskDoc, TaskProof } from './types'
 
 /**
@@ -107,6 +108,7 @@ export function observeTasks(
  * `order` is the creation time, so tasks sort by when they were created.
  */
 export async function createTask(circleId: string, input: NewTaskDoc): Promise<TaskDoc> {
+  await assertCanAdd(circleId, 'tasks')
   const order = Date.now()
   // Firestore rejects `undefined` values, so optional fields are only written when present.
   const data = {
@@ -199,6 +201,7 @@ export async function reportTaskWithProof(
 ): Promise<void> {
   if (file.size > MAX_DOCUMENT_BYTES) throw new Error('proof-too-large')
   if (!isDocumentType(file.contentType)) throw new Error('proof-bad-type')
+  await assertCanStore(circleId, file.size)
   const fileName = `${Date.now()}-${safeFileName(file.fileName)}`.slice(0, 120)
   const path = `circles/${circleId}/tasks/${taskId}/proof/${fileName}`
   const fileRef = storageRef(storage, path)
@@ -276,6 +279,7 @@ export async function updateTaskCategory(
  * with the index so the tasks keep the order they were given.
  */
 export async function createTasks(circleId: string, inputs: NewTaskDoc[]): Promise<void> {
+  await assertCanAdd(circleId, 'tasks', inputs.length)
   const base = Date.now()
   const batch = writeBatch(db)
   inputs.forEach((input, i) => {

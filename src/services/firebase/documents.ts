@@ -21,6 +21,7 @@ import {
 } from '@/services/documents'
 
 import { db, storage } from './config'
+import { assertCanAdd, assertCanStore } from './usage'
 
 /** circles/{circleId}/documents/{docId}: os metadados; o arquivo está em `storagePath` (Storage). */
 export type DocumentDoc = DocumentFields & {
@@ -66,6 +67,8 @@ export async function uploadDocument(
   input: { fields: DocumentFields; localUri: string; fileName: string; contentType: string; size: number }
 ): Promise<DocumentDoc> {
   if (input.size > MAX_DOCUMENT_BYTES) throw new Error('document-too-large')
+  await assertCanAdd(circleId, 'documents')
+  await assertCanStore(circleId, input.size)
   const ref = doc(docsOf(circleId))
   const storagePath = `circles/${circleId}/documents/${ref.id}/${safeFileName(input.fileName)}`
   const fileRef = storageRef(storage, storagePath)
