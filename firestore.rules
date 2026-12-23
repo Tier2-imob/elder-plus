@@ -239,7 +239,23 @@ service cloud.firestore {
       // `{collection}/` antes do curinga: `{document=**}` sozinho casa zero segmentos e valeria
       // também para o próprio users/{uid}, anulando as restrições do perfil acima.
       match /{collection}/{document=**} {
-        allow read, write: if isSelf(uid);
+        allow read, write: if isSelf(uid) && collection != 'devices';
+      }
+
+      // Aparelhos que recebem as notificações (o id é o próprio token do FCM). Trava contra laços de gravação
+      // do app: o mesmo aparelho só é regravado depois de 1 minuto (um laço assim já gravou ~45x/s).
+      match /devices/{token} {
+        function validDevice() {
+          let d = request.resource.data;
+          return d.keys().hasOnly(['token', 'platform', 'updatedAt'])
+            && d.token == token
+            && d.platform is string && d.platform.size() <= 20
+            && d.updatedAt == request.time;
+        }
+        allow read, delete: if isSelf(uid);
+        allow create: if isSelf(uid) && validDevice();
+        allow update: if isSelf(uid) && validDevice()
+          && request.time > resource.data.get('updatedAt', timestamp.value(0)) + duration.value(60, 's');
       }
     }
 
