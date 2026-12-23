@@ -4,12 +4,11 @@ import { Pressable, Text, View, type LayoutChangeEvent } from 'react-native'
 import Animated, {
   Easing,
   useAnimatedStyle,
-  useReducedMotion,
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated'
 import { CountBadge } from '@/components/CountBadge'
-import { useColors, useTheme } from '@/theme/theme-context'
+import { useColors, useReduceMotion, useTheme } from '@/theme/theme-context'
 
 export type NavKey = 'explore' | 'care' | 'mural'
 
@@ -62,7 +61,7 @@ export function FloatingNav({
   // Sobre a barra amarela do tema escuro, o destaque da aba ativa é escuro com conteúdo amarelo.
   const highlight = contrast ? colors.onPrimary : colors.terracotta
   const activeContent = contrast ? colors.primary : colors.onPrimary
-  const reduceMotion = useReducedMotion()
+  const reduceMotion = useReduceMotion()
   const [rects, setRects] = useState<Partial<Record<NavKey, Rect>>>({})
   const target = rects[active]
 

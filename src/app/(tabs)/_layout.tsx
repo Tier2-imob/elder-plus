@@ -1,8 +1,8 @@
-import { Tabs, useRouter, useSegments } from 'expo-router'
+import { Stack, useRouter, useSegments } from 'expo-router'
 import { useState, type ReactNode } from 'react'
-import { Dimensions, Easing, View, type Animated } from 'react-native'
+import { View } from 'react-native'
 import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler'
-import { runOnJS, useReducedMotion } from 'react-native-reanimated'
+import { runOnJS } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 import { NotificationPrompt } from '@/components/NotificationPrompt'
@@ -12,22 +12,7 @@ import { CareTasksProvider } from '@/state/care-tasks-context'
 import { CircleProvider } from '@/state/circle-context'
 import { CircleNotesProvider, useNotes } from '@/state/circle-notes-context'
 import { TabChromeContext } from '@/state/tab-chrome'
-
-/**
- * Troca de aba deslizando de lado, como a entrada das telas de "Minha conta": a aba nova entra pelo lado
- * em que ela está na barra e a atual sai para o lado oposto (250 ms, desacelerando).
- */
-const SLIDE_TRANSITION = {
-  transitionSpec: { animation: 'timing', config: { duration: 250, easing: Easing.out(Easing.cubic) } },
-  sceneStyleInterpolator: ({ current }: { current: { progress: Animated.AnimatedInterpolation<number> | Animated.Value } }) => {
-    const width = Dimensions.get('window').width
-    return {
-      sceneStyle: {
-        transform: [{ translateX: current.progress.interpolate({ inputRange: [-1, 0, 1], outputRange: [-width, 0, width] }) }],
-      },
-    }
-  },
-} as const
+import { useColors, useReduceMotion } from '@/theme/theme-context'
 
 function navKeyOf(routeName: string): NavKey {
   return routeName === 'care' ? 'care' : routeName === 'mural' ? 'mural' : 'explore'
@@ -71,8 +56,8 @@ function SwipeBetweenTabs({ order, enabled, children }: { order: NavKey[]; enabl
 }
 
 /**
- * Explorar, Cuidados e Mural como abas: todas ficam montadas depois de visitadas, então trocar entre elas
- * é instantâneo e nunca recarrega. A FloatingNav é a barra de abas e é desenhada uma vez aqui (não por
+ * Explorar, Cuidados e Mural numa pilha nativa (a animação é a mesma de "Minha conta", feita pelo sistema,
+ * por isso fluida). A FloatingNav é a barra de abas e é desenhada uma vez aqui (não por
  * cada tela), então ela persiste enquanto as telas mudam e a seleção anima. Os providers do círculo, das
  * tarefas e do mural envolvem todas as abas para que dividam um só estado ao vivo.
  *
@@ -80,37 +65,41 @@ function SwipeBetweenTabs({ order, enabled, children }: { order: NavKey[]; enabl
  */
 function TabsContent() {
   const insets = useSafeAreaInsets()
+  const router = useRouter()
+  const segments = useSegments()
   const { unreadTotal } = useNotes()
   // Uma tela (o Mural com uma conversa aberta) pode pedir para esconder a barra e o arrasto.
   const [chromeHidden, setChromeHidden] = useState(false)
   const order: NavKey[] = ['explore', 'care', 'mural']
-  // Troca de aba deslizando de lado; sem animação para quem pediu menos movimento.
-  const reduceMotion = useReducedMotion()
+  // Mesma animação nativa de "Minha conta" (deslizar de lado, 250 ms); sem movimento para quem pediu menos.
+  const reduceMotion = useReduceMotion()
+  const colors = useColors()
 
   return (
     <TabChromeContext.Provider value={setChromeHidden}>
-    <SwipeBetweenTabs order={order} enabled={!chromeHidden}>
-      <Tabs
-        // lazy: false monta as três abas de uma vez; assim nenhuma tela pesada renderiza pela primeira vez
-        // no meio da animação (era isso que derrubava os quadros ao trocar de aba pela primeira vez).
-        screenOptions={{ headerShown: false, lazy: false, animation: reduceMotion ? 'none' : 'shift', ...(reduceMotion ? {} : SLIDE_TRANSITION) }}
-        tabBar={({ state, navigation }) => (
-          <FloatingNav
-            hidden={chromeHidden}
-            active={navKeyOf(state.routes[state.index].name)}
-            onPress={(key) => navigation.navigate(key)}
-            bottomInset={insets.bottom}
-            items={order}
-            badges={{ mural: unreadTotal }}
-          />
-        )}
-      >
-        <Tabs.Screen name="explore" />
-        <Tabs.Screen name="care" />
-        <Tabs.Screen name="mural" />
-      </Tabs>
-    </SwipeBetweenTabs>
-    <NotificationPrompt />
+      <SwipeBetweenTabs order={order} enabled={!chromeHidden}>
+        <Stack
+          screenOptions={{
+            headerShown: false,
+            contentStyle: { backgroundColor: colors.page },
+            animation: reduceMotion ? 'none' : 'slide_from_right',
+            animationDuration: 250,
+          }}
+        >
+          <Stack.Screen name="explore" />
+          <Stack.Screen name="care" />
+          <Stack.Screen name="mural" />
+        </Stack>
+        <FloatingNav
+          hidden={chromeHidden}
+          active={navKeyOf(segments[segments.length - 1] ?? '')}
+          onPress={(key) => router.navigate(`/${key}` as never)}
+          bottomInset={insets.bottom}
+          items={order}
+          badges={{ mural: unreadTotal }}
+        />
+      </SwipeBetweenTabs>
+      <NotificationPrompt />
     </TabChromeContext.Provider>
   )
 }

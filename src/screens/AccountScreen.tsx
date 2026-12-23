@@ -73,6 +73,33 @@ function ContrastRow() {
   )
 }
 
+/** O interruptor das animações do aplicativo (fica lembrado no aparelho). */
+function AnimationsRow() {
+  const colors = useColors()
+  const { contrast, animations, setAnimations } = useTheme()
+  return (
+    <Pressable
+      accessibilityRole="switch"
+      accessibilityLabel="Animações"
+      accessibilityState={{ checked: animations }}
+      onPress={() => setAnimations(!animations)}
+      className="min-h-[72px] flex-row items-center gap-4 rounded-3xl bg-surface px-5 mb-3 active:opacity-70"
+      style={{ borderWidth: 1.4, borderColor: softEdge(colors, contrast) }}
+    >
+      <View className="w-12 h-12 rounded-2xl items-center justify-center bg-primary/10">
+        <MaterialIcons name="animation" size={24} color={colors.heading} />
+      </View>
+      <View className="flex-1">
+        <Text className="font-hanken-extrabold text-heading text-[17px]">Animações</Text>
+        <Text className="font-hanken text-muted text-[14px]">
+          {animations ? 'Ligadas' : 'Desligadas'} · transições entre telas, janelas e botões
+        </Text>
+      </View>
+      <AnimatedSwitch value={animations} onValueChange={setAnimations} decorative />
+    </Pressable>
+  )
+}
+
 /** Como o botão de emergência liga: segurando (padrão) ou com dois toques rápidos. */
 function EmergencyTriggerRow() {
   const colors = useColors()
@@ -218,6 +245,7 @@ export function AccountScreen({
         />
         <EmergencyTriggerRow />
         <ContrastRow />
+        <AnimationsRow />
         <SettingsRow icon="description" title="Termos de Uso" subtitle="As regras para usar o Elder+" onPress={onOpenTerms} />
         <SettingsRow
           icon="privacy-tip"

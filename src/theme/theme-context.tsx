@@ -2,10 +2,12 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 import { vars } from 'nativewind'
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Modal as RNModal, View, type ModalProps } from 'react-native'
+import { useReducedMotion } from 'react-native-reanimated'
 
 import { PALETTES, cssVars, ensureContrast, hexAlpha, tint, type Palette, type ThemeName } from './palette'
 
 const STORAGE_KEY = 'elder.theme'
+const ANIMATIONS_KEY = 'elder.animations'
 
 /** As cores do tema atual, mais os tons translúcidos já na cor certa do tema. */
 export type Colors = Palette & {
@@ -42,6 +44,9 @@ type ThemeValue = {
   /** O tema escuro de alto contraste está ligado. */
   contrast: boolean
   setContrast: (on: boolean) => void
+  /** As animações do aplicativo estão ligadas (escolha da pessoa em Minha conta; padrão: ligadas). */
+  animations: boolean
+  setAnimations: (on: boolean) => void
   colors: Colors
   /** As variáveis CSS do tema, para quem renderiza fora da árvore principal (ex.: janelas). */
   cssVars: ReturnType<typeof vars>
@@ -70,6 +75,7 @@ function buildColors(theme: ThemeName): Colors {
  */
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState<ThemeName>('light')
+  const [animations, setAnimationsState] = useState(true)
 
   useEffect(() => {
     let active = true
@@ -83,6 +89,23 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
+  useEffect(() => {
+    let active = true
+    AsyncStorage.getItem(ANIMATIONS_KEY)
+      .then((saved) => {
+        if (active && saved === 'off') setAnimationsState(false)
+      })
+      .catch((e) => console.warn('animations load failed', e))
+    return () => {
+      active = false
+    }
+  }, [])
+
+  const setAnimations = useCallback((on: boolean) => {
+    setAnimationsState(on)
+    AsyncStorage.setItem(ANIMATIONS_KEY, on ? 'on' : 'off').catch((e) => console.warn('animations save failed', e))
+  }, [])
+
   const setContrast = useCallback((on: boolean) => {
     const next: ThemeName = on ? 'contrast' : 'light'
     setTheme(next)
@@ -90,8 +113,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const value = useMemo<ThemeValue>(
-    () => ({ theme, contrast: theme === 'contrast', setContrast, colors: buildColors(theme), cssVars: vars(cssVars(theme)) }),
-    [theme, setContrast]
+    () => ({ theme, contrast: theme === 'contrast', setContrast, animations, setAnimations, colors: buildColors(theme), cssVars: vars(cssVars(theme)) }),
+    [theme, setContrast, animations, setAnimations]
   )
 
   return (
@@ -107,6 +130,16 @@ export function useTheme(): ThemeValue {
   return value
 }
 
+/**
+ * Deve-se evitar movimento? Verdadeiro quando o Android pede "remover animações" OU a pessoa desligou as
+ * animações em Minha conta. Todas as animações do app consultam este hook.
+ */
+export function useReduceMotion(): boolean {
+  const system = useReducedMotion()
+  const { animations } = useTheme()
+  return system || !animations
+}
+
 /** As cores do tema atual, para estilos e ícones (`style={{ color: c.heading }}`). */
 export function useColors(): Colors {
   return useTheme().colors
@@ -118,8 +151,10 @@ export function useColors(): Colors {
  */
 export function Modal({ children, ...props }: ModalProps) {
   const { cssVars: themeVars } = useTheme()
+  const reduceMotion = useReduceMotion()
   return (
-    <RNModal {...props}>
+    // Com as animações desligadas, a janela aparece e some sem o fade.
+    <RNModal {...props} animationType={reduceMotion ? 'none' : props.animationType}>
       <View style={[{ flex: 1 }, themeVars]}>{children}</View>
     </RNModal>
   )

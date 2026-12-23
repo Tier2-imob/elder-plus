@@ -5,12 +5,11 @@ import Animated, {
   interpolate,
   interpolateColor,
   useAnimatedStyle,
-  useReducedMotion,
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated'
 
-import { useColors } from '@/theme/theme-context'
+import { useColors, useReduceMotion } from '@/theme/theme-context'
 
 const TRACK_W = 52
 const TRACK_H = 32
@@ -34,7 +33,7 @@ export function AnimatedSwitch({
   decorative?: boolean
 }) {
   const colors = useColors()
-  const reduceMotion = useReducedMotion()
+  const reduceMotion = useReduceMotion()
   const progress = useSharedValue(value ? 1 : 0)
 
   useEffect(() => {

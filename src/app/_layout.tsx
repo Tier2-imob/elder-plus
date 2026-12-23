@@ -4,14 +4,13 @@ import { Stack, useRouter, useSegments } from 'expo-router'
 import * as SplashScreen from 'expo-splash-screen'
 import { StatusBar } from 'expo-status-bar'
 import { useEffect } from 'react'
-import { useReducedMotion } from 'react-native-reanimated'
 
 import { AccountProvider, useAccount } from '@/state/account-context'
 import { EmergencyContactsProvider } from '@/state/emergency-contacts-context'
 import { TaskCategoriesProvider } from '@/state/task-categories-context'
 import { NotificationsProvider } from '@/state/notifications-context'
 import { EmergencyTriggerProvider } from '@/state/emergency-trigger'
-import { ThemeProvider, useColors, useTheme } from '@/theme/theme-context'
+import { ThemeProvider, useColors, useReduceMotion, useTheme } from '@/theme/theme-context'
 import '../../global.css'
 
 SplashScreen.preventAutoHideAsync()
@@ -75,7 +74,7 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
   const colors = useColors()
   // Movimento sutil (curto e sem efeitos chamativos). Quem ligou "remover animações" no Android
   // (ou "reduzir movimento") vê só trocas instantâneas.
-  const reduceMotion = useReducedMotion()
+  const reduceMotion = useReduceMotion()
   const push = reduceMotion ? 'none' : 'slide_from_right'
   const fade = reduceMotion ? 'none' : 'fade'
   return (

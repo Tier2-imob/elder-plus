@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react'
 import { useWindowDimensions, type StyleProp, type ViewStyle } from 'react-native'
-import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated'
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated'
 import { useEffect } from 'react'
+
+import { useReduceMotion } from '@/theme/theme-context'
 
 /** Duração e curva da entrada dos modais: curta e sem repique, para não cansar. */
 const ENTER_MS = 300
@@ -27,7 +29,7 @@ export function SheetCard({
   captureTouches?: boolean
   children: ReactNode
 }) {
-  const reduceMotion = useReducedMotion()
+  const reduceMotion = useReduceMotion()
   const { height } = useWindowDimensions()
   const progress = useSharedValue(reduceMotion ? 1 : 0)
 
