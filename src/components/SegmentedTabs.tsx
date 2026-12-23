@@ -7,14 +7,18 @@ import { useColors, useReduceMotion } from '@/theme/theme-context'
 
 /** Mesma duração e curva do destaque da barra flutuante de abas (FloatingNav). */
 const SLIDE_MS = 280
-
-type Rect = { x: number; y: number; width: number; height: number }
+/** Borda interna do seletor (p-1.5). */
+const PAD = 6
 
 export type SegmentedTab<K extends string> = { key: K; label: string; icon: string }
 
 /**
  * Seletor em segmentos (Rotina / Saúde / Família): o destaque desliza até o segmento escolhido, como o da
  * barra flutuante de navegação. Sem deslize para quem desligou as animações (o destaque só aparece no novo).
+ *
+ * Os segmentos têm a mesma largura, então a posição do destaque é uma conta (borda + índice × largura)
+ * sobre a largura do seletor, que é medida uma vez e não muda ao trocar de segmento. Nada depende de medir
+ * os segmentos durante a troca.
  */
 export function SegmentedTabs<K extends string>({
   tabs,
@@ -27,46 +31,40 @@ export function SegmentedTabs<K extends string>({
 }) {
   const colors = useColors()
   const reduceMotion = useReduceMotion()
-  const [rects, setRects] = useState<Partial<Record<K, Rect>>>({})
-  const target = rects[active]
+  const [boxWidth, setBoxWidth] = useState(0)
+  const segment = boxWidth > 0 ? (boxWidth - PAD * 2) / tabs.length : 0
+  const index = Math.max(0, tabs.findIndex((tab) => tab.key === active))
 
   const x = useSharedValue(0)
-  const width = useSharedValue(0)
   const placed = useRef(false)
 
   useEffect(() => {
-    if (!target) return
+    if (segment <= 0) return
+    const target = PAD + index * segment
     if (!placed.current || reduceMotion) {
       // Primeira medida (ou sem animações): posiciona o destaque direto.
-      x.value = target.x
-      width.value = target.width
+      x.value = target
       placed.current = true
       return
     }
-    const timing = { duration: SLIDE_MS, easing: Easing.out(Easing.cubic) }
-    x.value = withTiming(target.x, timing)
-    width.value = withTiming(target.width, timing)
-  }, [target, reduceMotion, x, width])
+    x.value = withTiming(target, { duration: SLIDE_MS, easing: Easing.out(Easing.cubic) })
+  }, [index, segment, reduceMotion, x])
 
-  const highlightStyle = useAnimatedStyle(() => ({ width: width.value, transform: [{ translateX: x.value }] }))
+  const highlightStyle = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }))
 
-  function handleLayout(key: K, event: LayoutChangeEvent) {
-    const { x: left, y, width: w, height } = event.nativeEvent.layout
-    setRects((prev) => {
-      const old = prev[key]
-      if (old && old.x === left && old.y === y && old.width === w && old.height === height) return prev
-      return { ...prev, [key]: { x: left, y, width: w, height } }
-    })
+  function handleLayout(event: LayoutChangeEvent) {
+    const { width } = event.nativeEvent.layout
+    if (width > 0) setBoxWidth((prev) => (prev === width ? prev : width))
   }
 
   return (
-    <View className="flex-row rounded-2xl p-1.5" style={{ backgroundColor: colors.tint(0.07) }}>
+    <View className="flex-row rounded-2xl" style={{ padding: PAD, backgroundColor: colors.tint(0.07) }} onLayout={handleLayout}>
       {/* O destaque fica atrás dos segmentos e acompanha o escolhido. */}
-      {target ? (
+      {segment > 0 ? (
         <Animated.View
           pointerEvents="none"
           style={[
-            { position: 'absolute', left: 0, top: target.y, height: target.height, borderRadius: 12, backgroundColor: colors.heading },
+            { position: 'absolute', left: 0, top: PAD, bottom: PAD, width: segment, borderRadius: 12, backgroundColor: colors.heading },
             highlightStyle,
           ]}
         />
@@ -79,7 +77,6 @@ export function SegmentedTabs<K extends string>({
             accessibilityRole="button"
             accessibilityLabel={label}
             accessibilityState={{ selected: isActive }}
-            onLayout={(e) => handleLayout(key, e)}
             onPress={() => onChange(key)}
             className="flex-1 items-center py-2.5 rounded-xl active:opacity-80"
           >

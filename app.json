@@ -29,6 +29,7 @@
     },
     "plugins": [
       "expo-router",
+      "./plugins/with-screen-slide-speed",
       [
         "expo-splash-screen",
         {
