@@ -162,7 +162,6 @@ export function ExploreScreen({
                 }
                 onDelete={onDeleteTask ? () => onDeleteTask(nearestTask.id) : undefined}
                 readOnly={taskReadOnly}
-                flat
               />
               </>
             ) : (

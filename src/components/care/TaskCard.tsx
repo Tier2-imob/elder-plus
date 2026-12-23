@@ -88,7 +88,6 @@ export function TaskCard({
   onChangeCategory,
   onDelete,
   readOnly = false,
-  flat = false,
 }: {
   task: Task
   done: boolean
@@ -101,8 +100,6 @@ export function TaskCard({
   onDelete?: () => void
   /** Viewer without `editar-rotina`: no actions, no delete, details without edits. */
   readOnly?: boolean
-  /** No border and no shadow (Explore). */
-  flat?: boolean
 }) {
   const colors = useColors()
   const { contrast } = useTheme()
@@ -136,11 +133,10 @@ export function TaskCard({
       onPress={() => setDetailsOpen(true)}
       onLongPress={canDelete ? enterDeleteMode : undefined}
       delayLongPress={450}
-      className={flat ? 'rounded-3xl mb-4 p-5 active:opacity-90' : 'rounded-3xl border mb-4 p-5 active:opacity-90'}
+      className="rounded-3xl mb-4 p-5 active:opacity-90"
       style={{
-        ...(flat
-          ? {}
-          : { borderColor: done ? colors.successFill : colors.cardEdge }),
+        borderWidth: 1.4,
+        borderColor: done ? colors.successFill : colors.cardEdge,
         backgroundColor: done ? colors.successSoft : colors.onPrimary,
       }}
     >
