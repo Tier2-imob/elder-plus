@@ -431,14 +431,14 @@ service cloud.firestore {
           // Concluir, desmarcar, confirmar ou devolver um aviso.
           || (
             can(circleId, 'concluir-tarefas')
-            && changed().hasOnly(['done', 'awaitingBy', 'awaitingAt'])
+            && changed().hasOnly(['done', 'awaitingBy', 'awaitingAt', 'lastActionBy'])
           )
           // A pessoa responsável avisa que fez (só se ainda não está concluída).
           || (
             can(circleId, 'ver-rotina')
             && resource.data.get('assigneeId', null) == request.auth.uid
             && resource.data.get('done', false) == false
-            && changed().hasOnly(['awaitingBy', 'awaitingAt'])
+            && changed().hasOnly(['awaitingBy', 'awaitingAt', 'lastActionBy'])
             && request.resource.data.get('awaitingBy', null) != null
             && request.resource.data.awaitingBy.uid == request.auth.uid
           )
@@ -447,7 +447,7 @@ service cloud.firestore {
             can(circleId, 'ver-rotina')
             && resource.data.get('awaitingBy', null) != null
             && resource.data.awaitingBy.uid == request.auth.uid
-            && changed().hasOnly(['awaitingBy', 'awaitingAt'])
+            && changed().hasOnly(['awaitingBy', 'awaitingAt', 'lastActionBy'])
             && request.resource.data.get('awaitingBy', null) == null
           )
         );
@@ -552,6 +552,17 @@ service cloud.firestore {
         allow create, update: if can(circleId, 'editar-saude') && isCircleActive(circleId);
         allow delete: if (can(circleId, 'editar-saude') && isCircleActive(circleId))
           || (canDeleteCircle(circleId) && !isCircleActive(circleId));
+      }
+
+      // Alerta de emergência: quem aciona o botão grava um documento e as Cloud Functions avisam o círculo
+      // (notificação push). Ninguém lê nem altera pelo app; o servidor apaga junto com o círculo.
+      match /emergencyEvents/{eventId} {
+        allow create: if isActiveMember(circleId) && isCircleActive(circleId)
+          && request.resource.data.keys().hasOnly(['by', 'byName', 'at'])
+          && request.resource.data.by == request.auth.uid
+          && request.resource.data.byName is string
+          && request.resource.data.byName.size() <= 80
+          && request.resource.data.at == request.time;
       }
 
       // Registro de atividade: só acrescenta.

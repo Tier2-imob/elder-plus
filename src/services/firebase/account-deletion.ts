@@ -117,7 +117,7 @@ export async function loadDeletionPlan(uid: string): Promise<PlanEntry[]> {
   return entries
 }
 
-const OWN_COLLECTIONS = ['emergencyContacts', 'taskCategories', 'noteReads', 'tasks', 'medications', 'medicationDoses'] as const
+const OWN_COLLECTIONS = ['emergencyContacts', 'taskCategories', 'noteReads', 'tasks', 'medications', 'medicationDoses', 'devices', 'settings'] as const
 const DELETES_PER_BATCH = 400
 
 async function deleteOwnCollections(uid: string): Promise<void> {

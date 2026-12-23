@@ -16,8 +16,14 @@ import {
   type Unsubscribe,
 } from 'firebase/firestore'
 
-import { db } from './config'
+import { auth, db } from './config'
 import type { TaskDoc } from './types'
+
+/**
+ * Quem está fazendo a ação, gravado em `lastActionBy` nas mudanças da tarefa: as Cloud Functions que
+ * mandam as notificações usam isso para não avisar a própria pessoa do que ela mesma fez.
+ */
+const actor = () => ({ lastActionBy: auth.currentUser?.uid ?? '' })
 
 /** Input for a user-created task. `createdAt`/`order`/`done` are filled by `createTask`. */
 export type NewTaskDoc = {
@@ -125,6 +131,7 @@ export async function completeTask(circleId: string, taskId: string): Promise<vo
     done: true,
     awaitingBy: deleteField(),
     awaitingAt: deleteField(),
+    ...actor(),
   })
 }
 
@@ -137,6 +144,7 @@ export async function reportTaskDone(
   await updateDoc(doc(db, 'circles', circleId, 'tasks', taskId), {
     awaitingBy: { uid: by.uid, name: by.name },
     awaitingAt: serverTimestamp(),
+    ...actor(),
   })
 }
 
@@ -145,12 +153,13 @@ export async function clearTaskReport(circleId: string, taskId: string): Promise
   await updateDoc(doc(db, 'circles', circleId, 'tasks', taskId), {
     awaitingBy: deleteField(),
     awaitingAt: deleteField(),
+    ...actor(),
   })
 }
 
 /** Unmark a task complete (revert to pending). */
 export async function uncompleteTask(circleId: string, taskId: string): Promise<void> {
-  await updateDoc(doc(db, 'circles', circleId, 'tasks', taskId), { done: false })
+  await updateDoc(doc(db, 'circles', circleId, 'tasks', taskId), { done: false, ...actor() })
 }
 
 /** Move a task to a new time (postpone). */
@@ -159,7 +168,7 @@ export async function rescheduleTaskTime(
   taskId: string,
   time: string
 ): Promise<void> {
-  await updateDoc(doc(db, 'circles', circleId, 'tasks', taskId), { time })
+  await updateDoc(doc(db, 'circles', circleId, 'tasks', taskId), { time, ...actor() })
 }
 
 /** Assign a family member as the task's responsible person. */
@@ -169,7 +178,7 @@ export async function assignTask(
   assigneeId: string,
   assigneeName: string
 ): Promise<void> {
-  await updateDoc(doc(db, 'circles', circleId, 'tasks', taskId), { assigneeId, assignee: assigneeName })
+  await updateDoc(doc(db, 'circles', circleId, 'tasks', taskId), { assigneeId, assignee: assigneeName, ...actor() })
 }
 
 /** Change a task's category; the icon follows it (TASK_CATEGORIES[category].icon). */
@@ -180,7 +189,7 @@ export async function updateTaskCategory(
   icon: string
 ): Promise<void> {
   // A built-in category replaces a custom one, so the custom name is dropped.
-  await updateDoc(doc(db, 'circles', circleId, 'tasks', taskId), { category, icon, customCategory: deleteField() })
+  await updateDoc(doc(db, 'circles', circleId, 'tasks', taskId), { category, icon, customCategory: deleteField(), ...actor() })
 }
 
 /**

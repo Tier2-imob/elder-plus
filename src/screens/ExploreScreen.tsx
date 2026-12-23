@@ -42,6 +42,7 @@ export function ExploreScreen({
   onRetry,
   emergencyMissing = false,
   emergencyContacts,
+  onEmergencyTrigger,
   onCreateEmergencyContact,
   searchCapabilities = NO_CAPABILITIES,
   onSearchSelect,
@@ -70,6 +71,8 @@ export function ExploreScreen({
   emergencyMissing?: boolean
   /** O primeiro contato de emergência cadastrado: o botão de emergência liga para ele. */
   emergencyContacts?: { name: string; phone: string }[]
+  /** O botão de emergência foi acionado (o círculo é avisado por notificação). */
+  onEmergencyTrigger?: () => void
   /** Registers the contact typed in the card's form. Rejects on failure. */
   onCreateEmergencyContact?: (fields: { name: string; phone: string; relation: string }) => Promise<void>
   /** O que a pessoa pode usar (decide quais atalhos a busca mostra). */
@@ -108,7 +111,7 @@ export function ExploreScreen({
         {emergencyMissing && onCreateEmergencyContact ? (
           <EmergencyMissingCard onPress={() => setEmergencyFormOpen(true)} />
         ) : emergencyContacts && emergencyContacts.length > 0 ? (
-          <EmergencyCallCard contacts={emergencyContacts} />
+          <EmergencyCallCard contacts={emergencyContacts} onTrigger={onEmergencyTrigger} />
         ) : null}
 
         {/* Próxima tarefa — só quando há usuário logado */}

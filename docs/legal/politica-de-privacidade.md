@@ -25,6 +25,7 @@ Guardamos apenas o que o aplicativo precisa para funcionar. Os dados vêm de voc
 - Rotina do cuidado: tarefas, categorias, recados do mural e recados diretos entre membros.
 - Saúde: medicamentos (nome, dose, horários, estoque), registro de doses tomadas, cartão de saúde e documentos do prontuário (arquivos como exames, receitas e laudos, com título, categoria e data).
 - Círculo de cuidado: quem participa, o papel e as permissões de cada pessoa, e os convites gerados.
+- Notificações: o código (token) do seu aparelho, necessário para enviar os avisos, e as suas escolhas (quais avisos receber, silêncio à noite e se o texto mostra detalhes).
 - Dados técnicos: o aplicativo usa o Firebase App Check (Play Integrity) para confirmar que o acesso vem de um aplicativo legítimo, o que pode envolver informações do aparelho. Não usamos ferramentas de publicidade nem de análise de comportamento.
 
 ## 3. Dados de saúde e seu consentimento
@@ -39,7 +40,7 @@ Você pode retirar o consentimento a qualquer momento, excluindo os dados ou a c
 
 - Criar e manter a sua conta e identificar você no aplicativo.
 - Organizar a rotina, os medicamentos e os documentos do cuidado e compartilhá-los com os membros do círculo.
-- Mostrar avisos e lembretes dentro do aplicativo e permitir ligar para os seus contatos de emergência.
+- Enviar notificações com lembretes (remédios e tarefas) e avisos do círculo (recados, pedidos de entrada, emergência), conforme as suas escolhas, e permitir ligar para os seus contatos de emergência.
 - Proteger o serviço contra acessos indevidos e uso abusivo.
 - Cumprir obrigações legais e atender pedidos dos titulares.
 
@@ -48,7 +49,7 @@ Não vendemos dados pessoais e não os usamos para publicidade.
 ## 5. Com quem os dados são compartilhados
 
 - Membros do círculo de cuidado: veem o que as permissões de cada um permitem. O titular e os gerentes definem essas permissões.
-- Google (Firebase e Google Cloud): é o nosso operador de infraestrutura, que hospeda autenticação, banco de dados e arquivos. Ele trata os dados apenas para nos prestar o serviço, conforme contrato.
+- Google (Firebase e Google Cloud): é o nosso operador de infraestrutura, que hospeda autenticação, banco de dados e arquivos e entrega as notificações (Firebase Cloud Messaging). Ele trata os dados apenas para nos prestar o serviço, conforme contrato.
 - Autoridades públicas: somente quando a lei ou uma ordem judicial exigir.
 
 Os dados podem ser processados em servidores do Google fora do Brasil. Nesse caso, a transferência se apoia nas garantias contratuais do Google e na LGPD (art. 33).
@@ -59,6 +60,7 @@ Os dados podem ser processados em servidores do Google fora do Brasil. Nesse cas
 - O acesso aos dados é controlado por regras no servidor: cada pessoa só lê e altera o que as permissões do seu círculo permitem.
 - Os dados guardados no aparelho (sessão, conta e tarefas) são criptografados com uma chave protegida pelo sistema Android.
 - Documentos do prontuário ficam em armazenamento privado, acessível apenas a membros autorizados.
+- Notificações: por padrão, o texto na tela bloqueada é neutro, sem nomes nem dados de saúde (por exemplo, “Hora do medicamento”). Você pode ligar os detalhes e desligar qualquer tipo de aviso em Minha conta > Notificações.
 
 Nenhum sistema é totalmente imune a falhas. Se houver um incidente que possa causar dano relevante, avisaremos os titulares afetados e a ANPD, como a lei determina.
 
@@ -73,7 +75,7 @@ Você pode excluir a conta no próprio aplicativo: Minha conta > Excluir minha c
 - Se você é o titular do círculo (a pessoa assistida com conta), o círculo é encerrado para todos e seus dados são apagados: tarefas, medicamentos, doses, recados, cartão de saúde e documentos com os arquivos.
 - Se você é apenas um membro, você sai do círculo. Seus recados (do mural e diretos) são apagados. Tarefas, medicamentos e documentos ficam, porque fazem parte do cuidado da pessoa assistida.
 - Se você é o único gerente de um círculo que continua com outras pessoas, a exclusão é bloqueada até que outra pessoa assuma a gestão.
-- Seus dados pessoais da conta (perfil, contatos de emergência, categorias) e o login são apagados.
+- Seus dados pessoais da conta (perfil, contatos de emergência, categorias, aparelhos e preferências de notificação) e o login são apagados.
 
 Cópias de segurança do provedor podem levar um tempo adicional para serem removidas definitivamente.
 

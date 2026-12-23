@@ -5,6 +5,7 @@ import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-g
 import { runOnJS, useReducedMotion } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
+import { NotificationPrompt } from '@/components/NotificationPrompt'
 import { FloatingNav, type NavKey } from '@/components/FloatingNav'
 import { useAccount } from '@/state/account-context'
 import { CareTasksProvider } from '@/state/care-tasks-context'
@@ -107,6 +108,7 @@ function TabsContent() {
         <Tabs.Screen name="mural" />
       </Tabs>
     </SwipeBetweenTabs>
+    <NotificationPrompt />
     </TabChromeContext.Provider>
   )
 }

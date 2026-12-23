@@ -13,7 +13,7 @@ import {
   writeBatch,
 } from 'firebase/firestore'
 
-import { db } from './config'
+import { auth, db } from './config'
 import type { MedicationDoc, MedicationDoseDoc } from './types'
 
 /** Fields the user edits in the medication form. `createdAt` is stamped by `createMedication`. */
@@ -55,6 +55,8 @@ export async function createMedication(circleId: string, input: MedicationFields
   const ref = await addDoc(collection(db, 'circles', circleId, 'medications'), {
     ...input,
     createdAt: serverTimestamp(),
+    // Quem cadastrou: as notificações não avisam a própria pessoa (ver tasks.ts).
+    lastActionBy: auth.currentUser?.uid ?? '',
   })
   return { id: ref.id, ...input, createdAt: Timestamp.now() }
 }
@@ -65,7 +67,10 @@ export async function updateMedication(
   medicationId: string,
   input: MedicationFields
 ): Promise<void> {
-  await updateDoc(doc(db, 'circles', circleId, 'medications', medicationId), { ...input })
+  await updateDoc(doc(db, 'circles', circleId, 'medications', medicationId), {
+    ...input,
+    lastActionBy: auth.currentUser?.uid ?? '',
+  })
 }
 
 /** Delete a medication and every dose registered for it. */

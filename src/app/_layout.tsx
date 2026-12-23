@@ -9,6 +9,7 @@ import { useReducedMotion } from 'react-native-reanimated'
 import { AccountProvider, useAccount } from '@/state/account-context'
 import { EmergencyContactsProvider } from '@/state/emergency-contacts-context'
 import { TaskCategoriesProvider } from '@/state/task-categories-context'
+import { NotificationsProvider } from '@/state/notifications-context'
 import { EmergencyTriggerProvider } from '@/state/emergency-trigger'
 import { ThemeProvider, useColors, useTheme } from '@/theme/theme-context'
 import '../../global.css'
@@ -97,6 +98,7 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
       <Stack.Screen name="account-profiles" />
       <Stack.Screen name="account-categories" />
       <Stack.Screen name="account-emergency" />
+      <Stack.Screen name="account-notifications" />
     </Stack>
   )
 }
@@ -122,7 +124,9 @@ export default function RootLayout() {
         <TaskCategoriesProvider>
           <EmergencyContactsProvider>
             <EmergencyTriggerProvider>
-              <RootNavigator fontsReady={!!(fontsLoaded || fontError)} />
+              <NotificationsProvider>
+                <RootNavigator fontsReady={!!(fontsLoaded || fontError)} />
+              </NotificationsProvider>
             </EmergencyTriggerProvider>
           </EmergencyContactsProvider>
         </TaskCategoriesProvider>

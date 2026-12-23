@@ -15,6 +15,7 @@
       ]
     }
   },
+  "exclude": ["functions", "node_modules"],
   "include": [
     "**/*.ts",
     "**/*.tsx",

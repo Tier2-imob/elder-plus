@@ -117,6 +117,8 @@ export function AccountScreen({
   topInset = 0,
   onOpenProfiles,
   onOpenCategories,
+  onOpenNotifications,
+  notificationsSubtitle,
   onOpenTerms,
   onOpenPrivacy,
   onOpenEmergency,
@@ -136,6 +138,8 @@ export function AccountScreen({
   topInset?: number
   onOpenProfiles: () => void
   onOpenCategories: () => void
+  onOpenNotifications: () => void
+  notificationsSubtitle: string
   onOpenTerms: () => void
   onOpenPrivacy: () => void
   onOpenEmergency: () => void
@@ -205,6 +209,12 @@ export function AccountScreen({
           title="Minhas categorias"
           subtitle={categoriesSubtitle}
           onPress={onOpenCategories}
+        />
+        <SettingsRow
+          icon="notifications"
+          title="Notificações"
+          subtitle={notificationsSubtitle}
+          onPress={onOpenNotifications}
         />
         <EmergencyTriggerRow />
         <ContrastRow />

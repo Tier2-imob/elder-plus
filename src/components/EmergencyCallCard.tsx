@@ -35,7 +35,7 @@ function askIfTalked(): Promise<boolean> {
  * de emergência. Se a ligação for curta (ninguém atendeu), liga sozinho para o próximo; se for longa,
  * pergunta se a pessoa conseguiu falar com alguém. Segue até o último contato.
  */
-export function EmergencyCallCard({ contacts }: { contacts: Contact[] }) {
+export function EmergencyCallCard({ contacts, onTrigger }: { contacts: Contact[]; onTrigger?: () => void }) {
   const colors = useColors()
   const [message, setMessage] = useState<string | undefined>(undefined)
   const [status, setStatus] = useState<string | undefined>(undefined)
@@ -61,6 +61,12 @@ export function EmergencyCallCard({ contacts }: { contacts: Contact[] }) {
     if (running.current || contacts.length === 0) return
     running.current = true
     setMessage(undefined)
+    // Avisa o círculo (notificação) assim que o botão é acionado; se falhar, a ligação segue normalmente.
+    try {
+      onTrigger?.()
+    } catch (e) {
+      console.warn('emergency notify failed', e)
+    }
     try {
       for (let i = 0; i < contacts.length; i++) {
         const contact = contacts[i]

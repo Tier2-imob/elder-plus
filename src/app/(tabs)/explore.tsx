@@ -9,6 +9,7 @@ import { useEmergencyContacts } from '@/state/emergency-contacts-context'
 import { toFamilyMember, useCircle } from '@/state/circle-context'
 import type { SearchCapabilities, SearchEntry } from '@/services/search'
 import { requestCare } from '@/state/care-request'
+import { notifyEmergency } from '@/services/firebase/emergency-events'
 
 export default function Explore() {
   const insets = useSafeAreaInsets()
@@ -72,6 +73,12 @@ export default function Explore() {
       emergencyMissing={!emergency.loading && emergency.contacts.length === 0}
       onCreateEmergencyContact={emergency.create}
       emergencyContacts={emergency.contacts}
+      onEmergencyTrigger={() => {
+        // Só o círculo em que a pessoa assistida é ela mesma: é o alerta de "o idoso acionou a emergência".
+        if (!account || !circle || membership?.status !== 'ativo' || circle.status !== 'ativo') return
+        if (circle.subject.uid !== account.uid) return
+        notifyEmergency(circle.id, account.uid, account.name).catch((e) => console.warn('notifyEmergency failed', e))
+      }}
       searchCapabilities={searchCapabilities}
       onSearchSelect={openSearchResult}
       connectionError={circleLoadError}

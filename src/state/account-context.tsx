@@ -19,7 +19,8 @@ import {
 } from '@/services/auth-lockout';
 import type { AuthUser } from '@/services/firebase/auth';
 import * as auth from '@/services/firebase/auth';
-import { TimeoutError } from '@/services/with-timeout';
+import { unregisterDevice } from '@/services/notifications/push';
+import { TimeoutError, withTimeout } from '@/services/with-timeout';
 import type { UserProfile } from '@/services/firebase/types';
 import { withRoleActive } from '@/services/profiles';
 import { canAddContact, isDuplicatePhone } from '@/services/emergency-contacts';
@@ -287,8 +288,11 @@ export function AccountProvider({ children }: { children: ReactNode }){
     )
 
     const signOut = useCallback(async () => {
+        // Tira este aparelho da conta antes de sair, para ele parar de receber os avisos dela (sem travar se estiver sem rede).
+        const uid = account?.uid
+        if (uid) await withTimeout(unregisterDevice(uid), 4000).catch(() => undefined)
         await auth.logout()
-    }, [])
+    }, [account?.uid])
 
     const addProfile = useCallback(
         async (role: AccountRole) => {
