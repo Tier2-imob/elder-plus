@@ -11,9 +11,11 @@ import { TaskCategoriesProvider } from '@/state/task-categories-context'
 import { NotificationsProvider } from '@/state/notifications-context'
 import { EmergencyTriggerProvider } from '@/state/emergency-trigger'
 import { ThemeProvider, useColors, useReduceMotion, useTheme } from '@/theme/theme-context'
+import { startCrashReporting } from '@/services/crash-reporting'
 import '../../global.css'
 
 SplashScreen.preventAutoHideAsync()
+startCrashReporting()
 
 const AUTH_ROUTES = ['index', 'login', 'signup', 'forgot-password'] as const
 /** Textos legais: abrem com ou sem login, sem redirecionar. */

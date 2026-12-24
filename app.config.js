@@ -1,6 +1,6 @@
 // Configuração dinâmica do Expo: parte do app.json e acrescenta o que muda por ambiente.
 //
-// App Check (@react-native-firebase) precisa do google-services.json do app Android registrado no
+// App Check e Crashlytics (@react-native-firebase) precisam do google-services.json do app Android registrado no
 // projeto Firebase de cada ambiente. Ele não vai para o repositório: nas builds do EAS vem da variável
 // de ambiente de arquivo GOOGLE_SERVICES_JSON (uma por ambiente: development/preview → homologação,
 // production → produção); localmente, de secrets/google-services.json (pasta fora do Git).
@@ -8,7 +8,7 @@
 // (o app funciona do mesmo jeito; o App Check apenas fica desligado).
 const fs = require('node:fs')
 
-const RNFB_PLUGINS = ['@react-native-firebase/app', '@react-native-firebase/app-check']
+const RNFB_PLUGINS = ['@react-native-firebase/app', '@react-native-firebase/app-check', '@react-native-firebase/crashlytics']
 const LOCAL_FILE = './secrets/google-services.json'
 
 module.exports = ({ config }) => {

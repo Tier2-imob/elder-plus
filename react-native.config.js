@@ -2,7 +2,7 @@
 //
 // O @react-native-firebase/app-check inicializa o app padrão do Firebase assim que o aplicativo abre.
 // Sem google-services.json esse app nativo não existe e o aplicativo fecha na abertura
-// ("Default FirebaseApp is not initialized"). Por isso, sem o arquivo os dois módulos nativos nem
+// ("Default FirebaseApp is not initialized"). Por isso, sem o arquivo os módulos nativos do RN Firebase nem
 // entram na build (mesma regra do app.config.js); com o arquivo, entram normalmente.
 const fs = require('node:fs')
 
@@ -15,5 +15,6 @@ module.exports = hasGoogleServices
       dependencies: {
         '@react-native-firebase/app': { platforms: { android: null } },
         '@react-native-firebase/app-check': { platforms: { android: null } },
+        '@react-native-firebase/crashlytics': { platforms: { android: null } },
       },
     }

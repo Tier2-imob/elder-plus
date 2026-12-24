@@ -27,6 +27,7 @@ Guardamos apenas o que o aplicativo precisa para funcionar. Os dados vêm de voc
 - Círculo de cuidado: quem participa, o papel e as permissões de cada pessoa, e os convites gerados.
 - Notificações: o código (token) do seu aparelho, necessário para enviar os avisos, e as suas escolhas (quais avisos receber, silêncio à noite e se o texto mostra detalhes).
 - Dados técnicos: o aplicativo usa o Firebase App Check (Play Integrity) para confirmar que o acesso vem de um aplicativo legítimo, o que pode envolver informações do aparelho. Não usamos ferramentas de publicidade nem de análise de comportamento.
+- Relatórios de erro: quando o aplicativo trava ou encontra um erro, o Firebase Crashlytics envia um relatório técnico com o modelo e a versão do sistema do aparelho, a versão do aplicativo, o ponto do código onde o erro aconteceu e um identificador aleatório da instalação. O relatório não leva seu nome, e-mail nem o conteúdo do cuidado (tarefas, saúde, recados).
 
 ## 3. Dados de saúde e seu consentimento
 
@@ -42,6 +43,7 @@ Você pode retirar o consentimento a qualquer momento, excluindo os dados ou a c
 - Organizar a rotina, os medicamentos e os documentos do cuidado e compartilhá-los com os membros do círculo.
 - Enviar notificações com lembretes (remédios e tarefas) e avisos do círculo (recados, pedidos de entrada, emergência), conforme as suas escolhas, e permitir ligar para os seus contatos de emergência.
 - Proteger o serviço contra acessos indevidos e uso abusivo.
+- Encontrar e corrigir erros e travamentos do aplicativo (relatórios de erro).
 - Cumprir obrigações legais e atender pedidos dos titulares.
 
 Não vendemos dados pessoais e não os usamos para publicidade.
@@ -67,6 +69,8 @@ Nenhum sistema é totalmente imune a falhas. Se houver um incidente que possa ca
 ## 7. Por quanto tempo guardamos
 
 Mantemos os dados enquanto a sua conta e o círculo existirem. Ao excluir a conta, os dados são apagados conforme o item 8. Registros que a lei obrigue a manter podem ficar guardados pelo prazo legal.
+
+Os relatórios de erro ficam guardados por até 90 dias e depois são apagados automaticamente.
 
 ## 8. Excluir a conta e os dados
 
