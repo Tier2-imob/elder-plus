@@ -9,6 +9,7 @@ import { deleteDoc, doc, serverTimestamp, setDoc } from 'firebase/firestore'
 
 import { db } from '@/services/firebase/config'
 import { CATEGORY_INFO, NOTIFICATION_CATEGORIES } from './categories.ts'
+import { createDeviceRegistrar } from './device-registration.ts'
 
 type Notifications = typeof import('expo-notifications')
 
@@ -103,16 +104,19 @@ export type RegisterResult = 'ok' | 'no-permission' | 'unsupported'
 
 const deviceRef = (uid: string, token: string) => doc(db, 'users', uid, 'devices', token)
 
-/** Último token gravado nesta sessão (uid + token), para não gravar o mesmo de novo. */
-let lastRegistered: string | null = null
+/** Só grava token novo nesta sessão (ver device-registration.ts: é o que impede o laço de gravações). */
+const registrar = createDeviceRegistrar({
+  getToken: async () => {
+    const N = await load()
+    const data = N ? (await N.getDevicePushTokenAsync()).data : undefined
+    return typeof data === 'string' ? data : undefined
+  },
+  save: (uid, token) => setDoc(deviceRef(uid, token), { token, platform: 'android', updatedAt: serverTimestamp() }),
+})
 
 /**
  * Grava o token deste aparelho em users/{uid}/devices (o servidor manda os avisos para esses aparelhos).
  * `knownToken` vem do aviso de troca de token; sem ele, o token é pedido ao sistema.
- *
- * Só grava se o token for novo nesta sessão. Isso é o que impede um laço: no Android, PEDIR o token
- * (getDevicePushTokenAsync) também dispara o aviso de "token novo" (addPushTokenListener), e esse aviso
- * chama esta função de novo.
  */
 export async function registerDevice(uid: string, knownToken?: string): Promise<RegisterResult> {
   const N = await load()
@@ -120,19 +124,7 @@ export async function registerDevice(uid: string, knownToken?: string): Promise<
   try {
     await setupChannels()
     if ((await getPermissionState()) !== 'granted') return 'no-permission'
-    const token = knownToken ?? (await N.getDevicePushTokenAsync()).data
-    if (typeof token !== 'string' || !token) return 'unsupported'
-    const key = `${uid}:${token}`
-    if (lastRegistered === key) return 'ok'
-    lastRegistered = key
-    try {
-      await setDoc(deviceRef(uid, token), { token, platform: 'android', updatedAt: serverTimestamp() })
-    } catch (e) {
-      // Falhou: deixa tentar de novo na próxima vez.
-      if (lastRegistered === key) lastRegistered = null
-      throw e
-    }
-    return 'ok'
+    return await registrar.register(uid, knownToken)
   } catch (e) {
     // Sem o google-services.json na build não há token do FCM: o app segue funcionando, sem push.
     console.warn('registerDevice failed', e)
@@ -146,7 +138,7 @@ export async function unregisterDevice(uid: string): Promise<void> {
   if (!N) return
   try {
     const token = await N.getDevicePushTokenAsync()
-    lastRegistered = null
+    registrar.forget()
     if (typeof token.data === 'string' && token.data) await deleteDoc(deviceRef(uid, token.data))
   } catch (e) {
     console.warn('unregisterDevice failed', e)
