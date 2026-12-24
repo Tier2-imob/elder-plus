@@ -1,0 +1,31 @@
+# Troca de abas (barra flutuante e arrasto) e de seções em Cuidados. Não grava dados.
+appId: com.elder.app
+---
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible: "Próxima tarefa"
+    timeout: 20000
+# Barra flutuante
+- tapOn: "Cuidados"
+- assertVisible: "Rotina"
+- tapOn: "Saúde"
+- assertVisible: "Resumo da semana"
+- tapOn: "Família"
+- scrollUntilVisible:
+    element: "Sair do círculo"
+    direction: DOWN
+    timeout: 15000
+- tapOn: "Rotina"
+- assertVisible: "Hoje.*"
+- tapOn: "Mural"
+- assertNotVisible: "Resumo da semana"
+- tapOn: "Explorar"
+- assertVisible: "Próxima tarefa"
+# Arrasto para o lado: Explorar → Cuidados → Explorar
+- swipe:
+    direction: LEFT
+- assertVisible: "Rotina"
+- swipe:
+    direction: RIGHT
+- assertVisible: "Próxima tarefa"

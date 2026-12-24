@@ -1,0 +1,25 @@
+# Sai do app, volta e troca de aba: o app tem de responder logo (antes da correção de dez/2026, um laço de
+# gravações ocupava o JavaScript e a troca travava ao voltar). Não grava dados.
+appId: com.elder.app
+---
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible: "Cuidados"
+    timeout: 20000
+- pressKey: Home
+- waitForAnimationToEnd
+- launchApp:
+    stopApp: false
+- tapOn: "Cuidados"
+- extendedWaitUntil:
+    visible: "Rotina"
+    timeout: 3000
+- tapOn: "Saúde"
+- extendedWaitUntil:
+    visible: "Resumo da semana"
+    timeout: 3000
+- tapOn: "Explorar"
+- extendedWaitUntil:
+    visible: "Próxima tarefa"
+    timeout: 3000

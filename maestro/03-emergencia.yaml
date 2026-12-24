@@ -1,0 +1,11 @@
+# O botão de emergência está na tela inicial. NUNCA toque nele: ele liga de verdade para os contatos.
+appId: com.elder.app
+---
+- launchApp:
+    stopApp: false
+- tapOn:
+    text: "Explorar"
+    optional: true
+- extendedWaitUntil:
+    visible: "Emergência.*"
+    timeout: 20000

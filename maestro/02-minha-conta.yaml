@@ -1,0 +1,17 @@
+# Abre Minha conta e volta. Não grava dados (não toca em nenhuma opção).
+appId: com.elder.app
+---
+- launchApp:
+    stopApp: false
+- extendedWaitUntil:
+    visible: "Minha conta"
+    timeout: 20000
+- tapOn: "Minha conta"
+- assertVisible: "Voltar"
+- scrollUntilVisible:
+    element: "Excluir minha conta"
+    direction: DOWN
+    timeout: 15000
+- assertVisible: "Sair da conta"
+- tapOn: "Voltar"
+- assertVisible: "Minha conta"

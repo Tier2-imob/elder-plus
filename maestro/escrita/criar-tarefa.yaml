@@ -1,0 +1,24 @@
+# GRAVA DADOS no círculo aberto no app: cria a tarefa "Teste Maestro" para hoje e a exclui em seguida.
+# Rode só com um círculo de teste aberto (e com permissão de editar a rotina).
+appId: com.elder.app
+---
+- launchApp:
+    stopApp: false
+- tapOn: "Cuidados"
+- tapOn: "Rotina"
+- tapOn: "Nova tarefa"
+- tapOn: "Título"
+- inputText: "Teste Maestro"
+- hideKeyboard
+- tapOn: "Escolher o horário da tarefa"
+- tapOn: "Confirmar.*"
+- tapOn: "Criar tarefa"
+- extendedWaitUntil:
+    visible: "Ver detalhes de Teste Maestro"
+    timeout: 15000
+# Exclui (segurar o cartão abre a opção de excluir)
+- longPressOn: "Ver detalhes de Teste Maestro"
+- tapOn: "Excluir a tarefa Teste Maestro"
+- extendedWaitUntil:
+    notVisible: "Ver detalhes de Teste Maestro"
+    timeout: 15000
