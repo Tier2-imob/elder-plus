@@ -12,10 +12,16 @@ const { withDangerousMod } = require('expo/config-plugins')
 
 const DURATION_MS = 190
 
-/** nome do arquivo → [de, para] em porcentagem da largura. */
+/**
+ * nome do arquivo → [de, para] em porcentagem da largura.
+ *
+ * Ao ABRIR uma tela, a de baixo fica parada (0% → 0%) e a nova desliza por cima. A tela nova começa a se
+ * mover alguns milissegundos depois (o tempo de ser criada); se a de baixo também saísse, abriria um vão
+ * escuro entre as duas. Ao VOLTAR, a de baixo já existe e as duas deslizam juntas.
+ */
 const SLIDES = {
   rns_slide_in_from_right: ['100%', '0%'],
-  rns_slide_out_to_left: ['0%', '-100%'],
+  rns_slide_out_to_left: ['0%', '0%'],
   rns_slide_in_from_left: ['-100%', '0%'],
   rns_slide_out_to_right: ['0%', '100%'],
 }
