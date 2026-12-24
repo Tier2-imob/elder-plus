@@ -53,3 +53,6 @@ secrets/
 firebase-debug*.log
 firestore-debug.log
 ui-debug.log
+
+# Páginas públicas geradas por scripts/build-legal-site.mjs (Firebase Hosting)
+/site/
